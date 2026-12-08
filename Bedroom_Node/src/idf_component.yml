@@ -1,3 +1,0 @@
-dependencies:
-  idf: "==5.5.3"
-  thorrak/esp_wifi_config: "==0.4.1"
