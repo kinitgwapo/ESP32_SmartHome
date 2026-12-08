@@ -1,0 +1,5 @@
+dependencies:
+  esp_wifi_config:
+    path: ../../..
+    version: '*'
+  joltwallet/littlefs: ^1.14
