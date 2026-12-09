@@ -1,6 +1,11 @@
 #include "AppWiFi.hpp"
 
+namespace
+{
+    app::AppWiFi app_wifi;
+}
+
 extern "C" void app_main()
 {
-    AppWiFi::Init();
+    app_wifi.init();
 }

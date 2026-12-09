@@ -2,7 +2,11 @@
 
 #include "esp_err.h"
 
-namespace AppWiFi
+namespace app
 {
-    esp_err_t Init();
+    class AppWiFi
+    {
+    public:
+        esp_err_t init(void);
+    };
 }
