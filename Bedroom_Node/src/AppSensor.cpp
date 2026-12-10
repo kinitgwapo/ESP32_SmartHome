@@ -30,6 +30,8 @@ namespace app
             sensor_data.light = light;
             sensor_data.motion = is_motion ? true : false;
 
+            if (is_motion) is_motion = false;
+
             xQueueSend(static_cast<QueueHandle_t>(self->raw_sensor_data_queue), &sensor_data, 0);
 
             xTaskDelayUntil(&time_reference, pdMS_TO_TICKS(SENSOR_INTERVAL_MS));
