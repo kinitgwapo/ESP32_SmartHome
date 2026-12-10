@@ -30,7 +30,7 @@ namespace app
             sensor_data.light = light;
             sensor_data.motion = is_motion ? true : false;
 
-            if (is_motion) is_motion = false;
+            if (is_motion) is_motion = false; // Safe: Typical PIR cannot process the next rising-edge in less than 100 ms
 
             xQueueSend(static_cast<QueueHandle_t>(self->raw_sensor_data_queue), &sensor_data, 0);
 
