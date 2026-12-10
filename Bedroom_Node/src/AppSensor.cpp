@@ -41,6 +41,17 @@ namespace app
     void AppSensor::data_process_task(void *pvParameters)
     {
         AppSensor *self = static_cast<AppSensor *>(pvParameters);
+
+        sensor_data_t sensor_data;
+
+        while (true)
+        {
+            xQueueReceive(static_cast<QueueHandle_t>(self->raw_sensor_data_queue), &sensor_data, portMAX_DELAY);
+
+            if (sensor_data.temperature)
+            {
+            };
+        }
     }
 
     void AppSensor::pir_isr_handler(void *arg)
