@@ -7,6 +7,7 @@ namespace app
     class AppWiFi
     {
     public:
-        esp_err_t init(void);
+        esp_err_t wifi_init(void);
+        void time_sync(void);
     };
 }
