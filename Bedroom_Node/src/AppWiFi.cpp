@@ -5,13 +5,10 @@
 
 #include "esp_wifi_config.h"
 #include "esp_netif_sntp.h"
-#include "esp_log.h"
 #include "nvs_flash.h"
 
 namespace app
 {
-    static constexpr char TAG[] = "AppWiFi";
-
     esp_err_t AppWiFi::init(void)
     {
         esp_err_t err = nvs_flash_init();
