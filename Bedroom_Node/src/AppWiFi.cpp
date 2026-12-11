@@ -41,7 +41,7 @@ namespace app
         return ESP_OK;
     }
 
-    void time_sync(void)
+    void AppWiFi::time_sync(void)
     {
         esp_sntp_config_t sntp_config = ESP_NETIF_SNTP_DEFAULT_CONFIG("pool.ntp.org");
         sntp_config.renew_servers_after_new_IP = 1;
