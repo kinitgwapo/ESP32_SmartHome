@@ -7,5 +7,6 @@ namespace
 
 extern "C" void app_main()
 {
-    app_wifi.init();
+    app_wifi.wifi_init();
+    app_wifi.time_sync();
 }
