@@ -9,7 +9,7 @@
 
 namespace app
 {
-    esp_err_t AppWiFi::init(void)
+    esp_err_t AppWiFi::wifi_init(void)
     {
         esp_err_t err = nvs_flash_init();
 
