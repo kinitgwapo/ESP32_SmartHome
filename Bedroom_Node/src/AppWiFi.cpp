@@ -4,7 +4,7 @@
 #include "freertos/task.h"
 
 #include "esp_wifi_config.h"
-#include "esp_netif.h"
+#include "esp_netif_sntp.h"
 #include "esp_log.h"
 #include "nvs_flash.h"
 
@@ -46,7 +46,10 @@ namespace app
 
     void time_sync(void)
     {
-        esp_sntp_config_t sntp_config = ESP_NETIF_SNTP_DEFAULT_CONFIG("pool.ntp.config");
+        esp_sntp_config_t sntp_config = ESP_NETIF_SNTP_DEFAULT_CONFIG("pool.ntp.org");
+
+        esp_netif_sntp_init(&sntp_config);
+
         while (esp_netif_sntp_sync_wait(pdMS_TO_TICKS(10)) != ESP_OK) vTaskDelay(pdMS_TO_TICKS(2000));
     }
 }
