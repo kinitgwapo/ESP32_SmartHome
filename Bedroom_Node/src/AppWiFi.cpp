@@ -44,8 +44,6 @@ namespace app
     void AppWiFi::time_sync(void)
     {
         esp_sntp_config_t sntp_config = ESP_NETIF_SNTP_DEFAULT_CONFIG("pool.ntp.org");
-        sntp_config.renew_servers_after_new_IP = 1;
-
         ESP_ERROR_CHECK(esp_netif_sntp_init(&sntp_config));
 
         while (esp_netif_sntp_sync_wait(pdMS_TO_TICKS(10)) != ESP_OK) vTaskDelay(pdMS_TO_TICKS(2000));
