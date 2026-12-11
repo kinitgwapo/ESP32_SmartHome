@@ -2,6 +2,7 @@
 #include "freertos/task.h"
 #include "freertos/queue.h"
 
+#include "sys/time.h"
 #include "driver/gpio.h"
 
 #include "AppSensor.hpp"
@@ -15,22 +16,20 @@ namespace app
         TickType_t time_reference = xTaskGetTickCount();
 
         sensor_data_t sensor_data;
-        float temperature = 0.0f;
-        float humidity = 0.0f;
-        uint8_t light = 0;
-        uint8_t motion = 0;
+        timeval device_timestamp = {};
 
         while (true)
         {
-            self->dht_sensor(&temperature, &humidity);
-            self->ldr_sensor(&light);
+            self->dht_sensor(&sensor_data.temperature, &sensor_data.humidity);
+            self->ldr_sensor(&sensor_data.light);
 
-            sensor_data.temperature = temperature;
-            sensor_data.humidity = humidity;
-            sensor_data.light = light;
-            sensor_data.motion = is_motion ? true : false;
+            sensor_data.motion = self->is_motion ? true : false;
 
-            if (is_motion) is_motion = false; // Safe: Typical PIR cannot process the next rising-edge in less than 100 ms
+            gettimeofday(&device_timestamp, nullptr);
+            sensor_data.sec = device_timestamp.tv_sec + UTC_OFFSET;
+            sensor_data.usec = device_timestamp.tv_usec;
+
+            if (self->is_motion) self->is_motion = false; // Safe: Typical PIR cannot process the next rising-edge in less than 100 ms
 
             xQueueSend(static_cast<QueueHandle_t>(self->raw_sensor_data_queue), &sensor_data, 0);
 
@@ -54,7 +53,7 @@ namespace app
         }
     }
 
-    void AppSensor::pir_isr_handler(void *arg)
+    void IRAM_ATTR AppSensor::pir_isr_handler(void *arg)
     {
         is_motion = true;
     }
