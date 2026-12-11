@@ -42,14 +42,21 @@ namespace app
         AppSensor *self = static_cast<AppSensor *>(pvParameters);
 
         sensor_data_t sensor_data;
+        timeval device_timestamp_old = {};
 
         while (true)
         {
             xQueueReceive(static_cast<QueueHandle_t>(self->raw_sensor_data_queue), &sensor_data, portMAX_DELAY);
 
-            if (sensor_data.temperature)
-            {
-            };
+            if (sensor_data.sec < device_timestamp_old.tv_sec) continue;
+
+            if (sensor_data.temperature) continue;
+
+            if (sensor_data.humidity) continue;
+
+            if (sensor_data.light) continue;
+
+            xQueueSend(static_cast<QueueHandle_t>(self->verified_sensor_data_queue), &sensor_data, 0);
         }
     }
 
