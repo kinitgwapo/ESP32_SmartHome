@@ -1,6 +1,10 @@
 #include "AppWiFi.hpp"
 
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+
 #include "esp_wifi_config.h"
+#include "esp_netif.h"
 #include "esp_log.h"
 #include "nvs_flash.h"
 
@@ -38,5 +42,11 @@ namespace app
             return err;
 
         return ESP_OK;
+    }
+
+    void time_sync(void)
+    {
+        esp_sntp_config_t sntp_config = ESP_NETIF_SNTP_DEFAULT_CONFIG("pool.ntp.config");
+        while (esp_netif_sntp_sync_wait(pdMS_TO_TICKS(10)) != ESP_OK) vTaskDelay(pdMS_TO_TICKS(2000));
     }
 }
