@@ -22,18 +22,16 @@ namespace app
 
         while (true)
         {
-            dht_read_float_data(DHT_TYPE_DHT11, GPIO_NUM_18, &sensor_data.humidity, &sensor_data.temperature);
-            self->ldr_sensor(&sensor_data.light);
+            dht_read_float_data(DHT_TYPE_DHT11, (gpio_num_t)DHT_DATA_PIN, &sensor_data.humidity, &sensor_data.temperature);
 
             sensor_data.motion = self->is_motion ? true : false;
+            if (self->is_motion) self->is_motion = false; // Safe: Typical PIR cannot process the next rising-edge in less than 100 ms
 
             gettimeofday(&device_timestamp, nullptr);
             sensor_data.sec = device_timestamp.tv_sec + UTC_OFFSET;
             sensor_data.usec = device_timestamp.tv_usec;
 
-            if (self->is_motion) self->is_motion = false; // Safe: Typical PIR cannot process the next rising-edge in less than 100 ms
-
-            ESP_LOGI("AppSensor", "%.2f C, %.2f H", sensor_data.temperature, sensor_data.humidity);
+            ESP_LOGI("AppSensor", "%.2f C, %.2f H, %d l, %d m", sensor_data.temperature, sensor_data.humidity, sensor_data.light, sensor_data.motion);
 
             xQueueSend(static_cast<QueueHandle_t>(self->raw_sensor_data_queue), &sensor_data, 0);
 
@@ -68,7 +66,7 @@ namespace app
                 sensor_data_new.humidity = sensor_data_old.humidity;
             };
 
-            if (sensor_data_new.light != self->MIN_LIGHT_STATE || sensor_data_new.light != self->MAX_LIGHT_STATE)
+            if (sensor_data_new.light != self->MIN_LIGHT_STATE && sensor_data_new.light != self->MAX_LIGHT_STATE)
             {
                 sensor_data_new.light = sensor_data_old.light;
             };
@@ -93,13 +91,19 @@ namespace app
     {
         raw_sensor_data_queue = xQueueCreate(RAW_SENSOR_DATA_QUEUE_LENGTH, sizeof(sensor_data_t));
         verified_sensor_data_queue = xQueueCreate(VERIFIED_SENSOR_DATA_QUEUE_LENGTH, sizeof(sensor_data_t));
+
+        if (raw_sensor_data_queue == nullptr || verified_sensor_data_queue == nullptr)
+        {
+            ESP_LOGI("AppSensor", "Failed to create queue");
+            abort();
+        }
     }
 
     void AppSensor::pir_isr_init(void)
     {
         gpio_config_t config =
         {
-            .pin_bit_mask = (1ULL << PIR_DATA_PIN),
+            .pin_bit_mask = (1ULL << (gpio_num_t)PIR_DATA_PIN),
             .mode = GPIO_MODE_INPUT,
             .pull_up_en = GPIO_PULLUP_DISABLE,
             .pull_down_en = GPIO_PULLDOWN_ENABLE,
@@ -107,16 +111,20 @@ namespace app
         };
 
         ESP_ERROR_CHECK(gpio_config(&config));
-
-        gpio_install_isr_service(0);
-        gpio_isr_handler_add(gpio_num_t(PIR_DATA_PIN), pir_isr_handler, nullptr);
+        ESP_ERROR_CHECK(gpio_install_isr_service(0));
+        ESP_ERROR_CHECK(gpio_isr_handler_add(gpio_num_t(PIR_DATA_PIN), pir_isr_handler, nullptr));
     }
 
     void AppSensor::init(void)
     {
         queue_init();
         pir_isr_init();
-        xTaskCreatePinnedToCore(sensor_task, "sensor", 4096, this, 3, nullptr, 1);
+        BaseType_t result = xTaskCreatePinnedToCore(sensor_task, "sensor", 4096, this, 3, nullptr, 1);
+        if (result != pdPASS)
+        {
+            ESP_LOGI("AppSensor", "Failed to create sensor_task");
+            abort();
+        }
     }
 
     void AppSensor::ldr_sensor(uint8_t *light)

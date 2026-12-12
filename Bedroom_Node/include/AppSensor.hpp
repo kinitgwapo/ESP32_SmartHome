@@ -27,15 +27,17 @@ namespace app
         
         static constexpr long long UTC_OFFSET = 8 * 3600; // 28,800 seconds
 
-        static constexpr uint8_t PIR_DATA_PIN = 18;
+        static constexpr uint8_t DHT_DATA_PIN = 18;
+        static constexpr uint8_t LDR_DATA_PIN = 21;
+        static constexpr uint8_t PIR_DATA_PIN = 17;
 
         /*
             DHT11 Min & Max reading data
         */
         static constexpr uint8_t MIN_TEMP_C = 0;
-        static constexpr uint8_t MAX_TEMP_C = 50;
-        static constexpr float MIN_HUMID_PERCENT = 0.20;
-        static constexpr float MAX_HUMID_PERCENT = 0.90;
+        static constexpr uint8_t MAX_TEMP_C = 100;
+        static constexpr float MIN_HUMID_PERCENT = 0.00;
+        static constexpr float MAX_HUMID_PERCENT = 100.00;
 
         /*
             LDR Module state range
