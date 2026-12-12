@@ -37,6 +37,12 @@ namespace app
         static constexpr float MIN_HUMID_PERCENT = 0.20;
         static constexpr float MAX_HUMID_PERCENT = 0.90;
 
+        \*
+            LDR Module state range
+        *\
+        static constexpr uint8_t MIN_LIGHT_STATE = 0;
+        static constexpr uint8_t MAX_LIGHT_STATE = 1;
+
         void *raw_sensor_data_queue;
         void *verified_sensor_data_queue;
 
