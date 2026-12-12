@@ -20,30 +20,30 @@ namespace app
         void init(void);
 
     private:
-        static constexpr uint8_t RAW_SENSOR_DATA_QUEUE_LENGTH = 5;
+        static constexpr uint8_t RAW_SENSOR_DATA_QUEUE_LENGTH      = 5;
         static constexpr uint8_t VERIFIED_SENSOR_DATA_QUEUE_LENGTH = 10;
 
         static constexpr uint16_t SENSOR_INTERVAL_MS = 1000;
         
-        static constexpr long long UTC_OFFSET = 8 * 3600; // 28,800 seconds
+        static constexpr long long UTC_OFFSET        = 8 * 3600; // 28,800 seconds
 
-        static constexpr uint8_t DHT_DATA_PIN = 18;
-        static constexpr uint8_t LDR_DATA_PIN = 21;
-        static constexpr uint8_t PIR_DATA_PIN = 17;
+        static constexpr uint8_t DHT_DATA_PIN        = 18;
+        static constexpr uint8_t LDR_DATA_PIN        = 21;
+        static constexpr uint8_t PIR_DATA_PIN        = 17;
 
         /*
             DHT11 Min & Max reading data
         */
-        static constexpr uint8_t MIN_TEMP_C = 0;
-        static constexpr uint8_t MAX_TEMP_C = 100;
-        static constexpr float MIN_HUMID_PERCENT = 0.00;
-        static constexpr float MAX_HUMID_PERCENT = 100.00;
+        static constexpr uint8_t MIN_TEMP_C          = 0;
+        static constexpr uint8_t MAX_TEMP_C          = 100;
+        static constexpr float MIN_HUMID_PERCENT     = 0.00;
+        static constexpr float MAX_HUMID_PERCENT     = 100.00;
 
         /*
             LDR Module state range
         */
-        static constexpr uint8_t MIN_LIGHT_STATE = 0;
-        static constexpr uint8_t MAX_LIGHT_STATE = 1;
+        static constexpr uint8_t MIN_LIGHT_STATE     = 0;
+        static constexpr uint8_t MAX_LIGHT_STATE     = 1;
 
         void *raw_sensor_data_queue;
         void *verified_sensor_data_queue;
