@@ -2,6 +2,7 @@
 #include "freertos/task.h"
 
 #include "esp_http_client.h"
+#include "esp_crt_bundle.h"
 #include "esp_wifi_config.h"
 #include "esp_netif_sntp.h"
 #include "nvs_flash.h"
@@ -9,6 +10,7 @@
 
 #include "AppWiFi.hpp"
 #include "AppSensor.hpp"
+#include "influxDB_credentials.hpp"
 
 namespace app
 {
@@ -67,6 +69,18 @@ namespace app
         AppSensor::sensor_data_t sensor_data_new = {};
         AppSensor::sensor_data_t sensor_data_old = {};
 
+        esp_http_client_config_t cfg =
+        {
+            .url = influxDB_credentials::URL,
+            .method = HTTP_METHOD_POST,
+            .timeout_ms        = 10000,
+            .keep_alive_enable = true,
+        };
+        cfg.crt_bundle_attach = esp_crt_bundle_attach;
+
+        self->client = esp_http_client_init(&cfg);
+        if () 
+
         self->transmit_status = true;
 
         while (true)
@@ -81,6 +95,9 @@ namespace app
                     sensor_data_old.humidity = sensor_data_new.humidity;
                     sensor_data_old.light = sensor_data_new.light;
                     sensor_data_old.motion = sensor_data_new.motion;
+
+                    
+                    self->transmit_status = esp_http_client_get_status_code();
                 }
             }
         }

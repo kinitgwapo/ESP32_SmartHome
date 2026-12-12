@@ -7,6 +7,7 @@ namespace app
     class AppWiFi
     {
     private:
+        void *client;
         inline static bool transmit_status;
 
         void *verified_queue = nullptr;
