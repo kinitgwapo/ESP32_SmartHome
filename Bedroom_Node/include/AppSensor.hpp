@@ -55,8 +55,7 @@ namespace app
 
         void queue_init(void);
         void pir_isr_init(void);
-        
-        void dht_sensor(float *temperature, float *humidity);
+
         void ldr_sensor(uint8_t *light);
     };
 }

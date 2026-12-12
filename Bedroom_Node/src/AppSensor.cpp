@@ -4,8 +4,10 @@
 
 #include "sys/time.h"
 #include "driver/gpio.h"
+#include "esp_log.h"
 
 #include "AppSensor.hpp"
+#include "dht.h"
 
 namespace app
 {
@@ -20,7 +22,7 @@ namespace app
 
         while (true)
         {
-            self->dht_sensor(&sensor_data.temperature, &sensor_data.humidity);
+            dht_read_float_data(DHT_TYPE_DHT11, GPIO_NUM_18, &sensor_data.humidity, &sensor_data.temperature);
             self->ldr_sensor(&sensor_data.light);
 
             sensor_data.motion = self->is_motion ? true : false;
@@ -30,6 +32,8 @@ namespace app
             sensor_data.usec = device_timestamp.tv_usec;
 
             if (self->is_motion) self->is_motion = false; // Safe: Typical PIR cannot process the next rising-edge in less than 100 ms
+
+            ESP_LOGI("AppSensor", "%.2f C, %.2f H", sensor_data.temperature, sensor_data.humidity);
 
             xQueueSend(static_cast<QueueHandle_t>(self->raw_sensor_data_queue), &sensor_data, 0);
 
@@ -112,11 +116,7 @@ namespace app
     {
         queue_init();
         pir_isr_init();
-        xTaskCreate(sensor_task, "sensor", 4096, this, 3, nullptr);
-    }
-
-    void AppSensor::dht_sensor(float *temperature, float *humidity)
-    {
+        xTaskCreatePinnedToCore(sensor_task, "sensor", 4096, this, 3, nullptr, 1);
     }
 
     void AppSensor::ldr_sensor(uint8_t *light)
