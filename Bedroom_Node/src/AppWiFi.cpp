@@ -1,12 +1,14 @@
-#include "AppWiFi.hpp"
-
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 
+#include "esp_http_client.h"
 #include "esp_wifi_config.h"
 #include "esp_netif_sntp.h"
 #include "nvs_flash.h"
 #include "esp_log.h"
+
+#include "AppWiFi.hpp"
+#include "AppSensor.hpp"
 
 namespace app
 {
@@ -53,6 +55,34 @@ namespace app
         {
             ESP_LOGI("AppWiFi", "UTC synchronization failed. Retrying...");
             vTaskDelay(pdMS_TO_TICKS(2000));
+        }
+
+        xTaskCreate(transmit_task, "transmit", 4096, this, 3, nullptr);
+    }
+
+    void AppWiFi::transmit_task(void *pvParameters)
+    {
+        AppWiFi *self = static_cast<AppWiFi *>(pvParameters);
+
+        AppSensor::sensor_data_t sensor_data_new = {};
+        AppSensor::sensor_data_t sensor_data_old = {};
+
+        self->transmit_status = true;
+
+        while (true)
+        {
+            if (wifi_cfg_is_connected())
+            {
+                if (self->transmit_status == true)
+                {
+                    xQueueReceive(static_cast<QueueHandle_t>(self->verified_queue), &sensor_data_new, portMAX_DELAY);
+
+                    sensor_data_old.temperature = sensor_data_new.temperature;
+                    sensor_data_old.humidity = sensor_data_new.humidity;
+                    sensor_data_old.light = sensor_data_new.light;
+                    sensor_data_old.motion = sensor_data_new.motion;
+                }
+            }
         }
     }
 }
