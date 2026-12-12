@@ -19,6 +19,11 @@ namespace app
 
         void init(void);
 
+        void *get_verified_queue() const
+        {
+            return verified_sensor_data_queue;
+        }
+
     private:
         static constexpr uint8_t RAW_SENSOR_DATA_QUEUE_LENGTH      = 5;
         static constexpr uint8_t VERIFIED_SENSOR_DATA_QUEUE_LENGTH = 10;
