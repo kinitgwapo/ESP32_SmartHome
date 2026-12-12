@@ -6,6 +6,7 @@
 #include "esp_wifi_config.h"
 #include "esp_netif_sntp.h"
 #include "nvs_flash.h"
+#include "esp_log.h"
 
 namespace app
 {
@@ -48,6 +49,10 @@ namespace app
         esp_sntp_config_t sntp_config = ESP_NETIF_SNTP_DEFAULT_CONFIG("pool.ntp.org");
         ESP_ERROR_CHECK(esp_netif_sntp_init(&sntp_config));
 
-        while (esp_netif_sntp_sync_wait(pdMS_TO_TICKS(10)) != ESP_OK) vTaskDelay(pdMS_TO_TICKS(2000));
+        while (esp_netif_sntp_sync_wait(pdMS_TO_TICKS(10)) != ESP_OK)
+        {
+            ESP_LOGI("AppWiFi", "UTC synchronization failed. Retrying...");
+            vTaskDelay(pdMS_TO_TICKS(2000));
+        }
     }
 }
