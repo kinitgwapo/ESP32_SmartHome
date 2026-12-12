@@ -15,7 +15,7 @@ namespace app
 
         TickType_t time_reference = xTaskGetTickCount();
 
-        sensor_data_t sensor_data;
+        sensor_data_t sensor_data = {};
         timeval device_timestamp = {};
 
         while (true)
@@ -41,15 +41,18 @@ namespace app
     {
         AppSensor *self = static_cast<AppSensor *>(pvParameters);
 
-        sensor_data_t sensor_data_new;
-        sensor_data_t sensor_data_old;
+        sensor_data_t sensor_data_new = {};
+        sensor_data_t sensor_data_old = {};
         timeval device_timestamp_old = {};
 
         while (true)
         {
             xQueueReceive(static_cast<QueueHandle_t>(self->raw_sensor_data_queue), &sensor_data_new, portMAX_DELAY);
 
-            if (sensor_data_new.sec < device_timestamp_old.tv_sec) continue;
+            if (sensor_data_new.sec < device_timestamp_old.tv_sec)
+            {
+                sensor_data_new.sec = device_timestamp_old.tv_sec;
+            };
 
             if (sensor_data_new.temperature < self->MIN_TEMP_C || sensor_data_new.temperature > self->MAX_TEMP_C)
             {
@@ -69,6 +72,9 @@ namespace app
             sensor_data_old.temperature = sensor_data_new.temperature;
             sensor_data_old.humidity = sensor_data_new.humidity;
             sensor_data_old.light = sensor_data_new.light;
+
+            device_timestamp_old.tv_sec = sensor_data_new.sec;
+            device_timestamp_old.tv_usec = sensor_data_new.usec;
 
             xQueueSend(static_cast<QueueHandle_t>(self->verified_sensor_data_queue), &sensor_data_new, 0);
         }
