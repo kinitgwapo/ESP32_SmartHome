@@ -29,17 +29,17 @@ namespace app
 
         static constexpr uint8_t PIR_DATA_PIN = 18;
 
-        \*
+        /*
             DHT11 Min & Max reading data
-        *\
+        */
         static constexpr uint8_t MIN_TEMP_C = 0;
         static constexpr uint8_t MAX_TEMP_C = 50;
         static constexpr float MIN_HUMID_PERCENT = 0.20;
         static constexpr float MAX_HUMID_PERCENT = 0.90;
 
-        \*
+        /*
             LDR Module state range
-        *\
+        */
         static constexpr uint8_t MIN_LIGHT_STATE = 0;
         static constexpr uint8_t MAX_LIGHT_STATE = 1;
 
