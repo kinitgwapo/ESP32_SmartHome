@@ -4,4 +4,4 @@
 .vscode/launch.json
 .vscode/ipch
 
-.influxDB_credentials.hpp
+influxDB_credentials.hpp
