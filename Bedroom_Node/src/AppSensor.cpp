@@ -41,22 +41,36 @@ namespace app
     {
         AppSensor *self = static_cast<AppSensor *>(pvParameters);
 
-        sensor_data_t sensor_data;
+        sensor_data_t sensor_data_new;
+        sensor_data_t sensor_data_old;
         timeval device_timestamp_old = {};
 
         while (true)
         {
-            xQueueReceive(static_cast<QueueHandle_t>(self->raw_sensor_data_queue), &sensor_data, portMAX_DELAY);
+            xQueueReceive(static_cast<QueueHandle_t>(self->raw_sensor_data_queue), &sensor_data_new, portMAX_DELAY);
 
-            if (sensor_data.sec < device_timestamp_old.tv_sec) continue;
+            if (sensor_data_new.sec < device_timestamp_old.tv_sec) continue;
 
-            if (sensor_data.temperature < self->MIN_TEMP_C || sensor_data.temperature > self->MAX_TEMP_C) continue;
+            if (sensor_data_new.temperature < self->MIN_TEMP_C || sensor_data_new.temperature > self->MAX_TEMP_C)
+            {
+                sensor_data_new.temperature = sensor_data_old.temperature;
+            };
 
-            if (sensor_data.humidity < self->MIN_HUMID_PERCENT || sensor_data.humidity > self->MAX_HUMID_PERCENT) continue;
+            if (sensor_data_new.humidity < self->MIN_HUMID_PERCENT || sensor_data_new.humidity > self->MAX_HUMID_PERCENT)
+            {
+                sensor_data_new.humidity = sensor_data_old.humidity;
+            };
 
-            if (sensor_data.light != self->MIN_LDR_STATE || sensor_data.light != self->MAX_LDR_STATE) continue;
+            if (sensor_data_new.light != self->MIN_LIGHT_STATE || sensor_data_new.light != self->MAX_LIGHT_STATE)
+            {
+                sensor_data_new.light = sensor_data_old.light;
+            };
 
-            xQueueSend(static_cast<QueueHandle_t>(self->verified_sensor_data_queue), &sensor_data, 0);
+            sensor_data_old.temperature = sensor_data_new.temperature;
+            sensor_data_old.humidity = sensor_data_new.humidity;
+            sensor_data_old.light = sensor_data_new.light;
+
+            xQueueSend(static_cast<QueueHandle_t>(self->verified_sensor_data_queue), &sensor_data_new, 0);
         }
     }
 
