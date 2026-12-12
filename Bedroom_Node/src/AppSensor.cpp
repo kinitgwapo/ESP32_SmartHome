@@ -50,9 +50,9 @@ namespace app
 
             if (sensor_data.sec < device_timestamp_old.tv_sec) continue;
 
-            if (sensor_data.temperature) continue;
+            if (sensor_data.temperature < self->MIN_TEMP_C || sensor_data.temperature > self->MAX_TEMP_C) continue;
 
-            if (sensor_data.humidity) continue;
+            if (sensor_data.humidity < self->MIN_HUMID_PERCENT || sensor_data.humidity > self->MAX_HUMID_PERCENT) continue;
 
             if (sensor_data.light) continue;
 
