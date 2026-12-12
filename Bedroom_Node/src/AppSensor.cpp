@@ -54,7 +54,7 @@ namespace app
 
             if (sensor_data.humidity < self->MIN_HUMID_PERCENT || sensor_data.humidity > self->MAX_HUMID_PERCENT) continue;
 
-            if (sensor_data.light) continue;
+            if (sensor_data.light != MIN_LDR_STATE || sensor_data.light != MAX_LDR_STATE) continue;
 
             xQueueSend(static_cast<QueueHandle_t>(self->verified_sensor_data_queue), &sensor_data, 0);
         }
