@@ -1,0 +1,219 @@
+# Firmware setup and behavior
+
+## Hardware configuration
+
+| Room | PlatformIO environment | Board | Device ID |
+| --- | --- | --- | --- |
+| Kitchen | kitchen | Classic ESP32 | kitchen-01 |
+| Bathroom | bathroom | Classic ESP32 | bathroom-01 |
+| Bedroom | bedroom | Classic ESP32 | bedroom-01 |
+| Living room | livingroom_s3 | ESP32-S3 N16R8 | livingroom-01 |
+
+These assignments are the proposed allocation because the boards were
+unassigned. The S3 build uses 16 MB flash. It does not enable or require PSRAM;
+the N16R8 module's reserved flash/PSRAM pins are not used by the application.
+The application partition is 3 MB on both targets.
+
+Signal pin proposals, pending photographs and physical board identification:
+
+| Signal | Three classic boards | Living-room S3 |
+| --- | --- | --- |
+| DHT11 data | GPIO18 | GPIO18 |
+| PIR output | GPIO17 | GPIO17 |
+| Bare LDR divider / analog module output | GPIO34 / ADC1 channel 6 | GPIO4 / ADC1 channel 3 |
+| Servo control | None | GPIO16 |
+
+Do not wire from the mockup illustration. Verify board/module pin labels and
+signal levels first. Classic boards with PSRAM can reserve GPIO16/17; confirm
+the exact module before adopting this table. Each physical board needs its
+own pin table/photo in the final report.
+
+For a bare LDR, the proposed divider is `3.3 V -> LDR -> ADC node -> 10 kOhm
+resistor -> GND`. Its ADC reading rises with light. `light_raw` is a raw 12-bit
+ADC count (0..4095), not lux. `light` is a configurable threshold Boolean,
+initially `light_raw >= 2048`. Calibrate the threshold under actual room light.
+
+For an LDR module's digital output, override `APP_LIGHT_ANALOG` to 0 and set
+an appropriate input pin in the private configuration. Default digital active
+level is LOW. Never feed an unverified 5 V module output into an ESP32 input.
+
+DHT11 data needs an external pull-up to 3.3 V, typically 4.7..10 kOhm, unless
+the sensor board already provides one. The internal pull-up is only a fallback.
+Use a power supply compatible with the exact sensor module. The firmware
+accepts checksum-valid DHT11 values within 0..50 C and 20..90% RH. Values
+outside this conservative operating range are flagged invalid, not replaced
+with old readings. Sensor substitution and accuracy limitations belong in the
+final submission.
+
+Use a separate adequately rated servo supply if needed, with a common ground
+to the ESP32. Do not power the servo from the ESP32 3.3 V pin. Confirm the
+servo model's voltage, current and 3.3 V control compatibility before wiring.
+The proposed servo pulses are 1000 us locked and 1500 us unlocked at 50 Hz.
+These are configurable targets, not mechanically calibrated door positions.
+
+## Configure and build
+
+Use VS Code with PlatformIO. The project pins Espressif32 6.13.0 and
+ESP-IDF 5.5.3. Wi-Fi configuration is pinned to a reviewed Git commit.
+
+1. Open the repository root, which contains the shared `platformio.ini`.
+2. Copy `include/app_secrets.example.h` to `include/app_secrets.h` locally.
+3. Fill in the InfluxDB HTTPS base URL, organization, bucket and a narrowly
+   scoped write token. Do not put a trailing slash on the URL.
+4. Set a TLS MQTT URI (`mqtts://...:8883`) and broker credentials when required.
+5. Replace the topic namespace with a unique group identifier. Use this same
+   namespace in your mobile/desktop MQTT client. Change the provisioning
+   password (8..63 characters). The included password is a public placeholder.
+6. Build the environments independently:
+
+```console
+pio run -e kitchen
+pio run -e bathroom
+pio run -e bedroom
+pio run -e livingroom_s3
+```
+
+Without private credentials, local sensing still builds and runs; InfluxDB
+and MQTT are explicitly disabled. A blank URI is never treated as a live
+service. PSRAM is deliberately unused. Verify the actual S3 board's USB port
+and serial interface before choosing a port; the build does not assume native
+USB CDC for every N16R8 board.
+
+After wiring and power checks, flash only the matching board:
+
+```console
+pio run -e kitchen -t upload --upload-port YOUR_PORT
+pio device monitor --port YOUR_PORT --baud 115200
+```
+
+Substitute the corresponding environment for each other board. Do not flash
+all four environments to one connected board. On first provisioning, connect
+to `Home-ROOM-XXXX`, using your configured password, and open `192.168.4.1`.
+The HTTP configuration username is `admin`; its password is also your configured
+provisioning password. The portal stops after a successful station connection.
+Saved Wi-Fi networks are kept in NVS and automatically retried. An NVS error
+is reported without silently erasing provisioned settings.
+
+## Task allocation
+
+| Task | Priority | Stack bytes | Timing / communication |
+| --- | --- | --- | --- |
+| sensors | 4 | 4096 | Core 1; 1000 ms period; sends samples to queue |
+| motion | 6 | 3072 | Core 1; wakes on rising/falling PIR interrupt notification |
+| influx | 3 | 12288 | Waits for Wi-Fi and UTC event bits; batches up to 10 records |
+| servo | 5 | 4096 | Living room, core 1; waits on command queue or return deadline |
+| mqtt_setup | 3 | 4096 | Living room; starts client and resubscribes on connection notification |
+
+ESP-IDF and the Wi-Fi/MQTT components also have their own service tasks.
+Stack allocations are starting values; serial stack high-water diagnostics
+and physical stress tests are required before calling them tuned.
+
+The GPIO interrupt only notifies the motion task. The task logs the current
+PIR level and number of coalesced edges. Each periodic sample reads the actual
+PIR level, so a sensor that stays HIGH remains motion-detected. A PIR's module
+hold time still limits physical event resolution.
+
+RMT hardware captures DHT11 pulses, including the host start pulse. The sensor
+task yields for the 20 ms start pulse and then waits for an RMT completion
+notification. It does not disable interrupts for the full DHT transaction.
+The 25 ms RMT stop threshold permits capture of the start pulse; this adds
+bounded acquisition latency without blocking the door or network tasks.
+
+The 60-entry sample queue preserves about one minute of measurements. A full
+queue discards its oldest record and increments a counter. The uploader skips
+records acquired before UTC was known or more than 60 seconds ago. HTTP has
+a 3-second socket timeout and at most three attempts per batch, with backoff.
+DNS/TLS and Internet behavior still prevent a hard timing guarantee. Failed
+batches are counted as dropped, rather than retried forever ahead of new data.
+RAM buffering does not survive power loss.
+
+Wi-Fi power saving is disabled to reduce radio wake latency on these powered
+prototypes; this increases power consumption. Sampling begins before Wi-Fi
+provisioning and time synchronization. SNTP runs asynchronously. Disconnects
+clear the Wi-Fi event bit, while a synchronized clock continues tracking UTC.
+
+## InfluxDB and Grafana
+
+Use an InfluxDB deployment compatible with its v2 write API. Create a dedicated
+bucket with a documented retention period, for example seven days. Store only
+its scoped write token on the devices. Grafana should use separate read access.
+Grafana is the required monitoring dashboard; MQTT does not replace InfluxDB.
+
+Measurement: `environment`. Tags: `room`, `device_id`.
+
+| Fields | Meaning |
+| --- | --- |
+| temperature, humidity | C and % RH; omitted when the DHT read is invalid |
+| motion | Integer 0/1; actual PIR level |
+| light | Integer 0/1; calibrated light threshold state |
+| light_raw | ADC counts in analog mode; GPIO level in digital mode |
+| dht_valid, light_valid | Boolean validity indicators |
+| rssi | Wi-Fi signal at upload, in dBm |
+| sequence | Per-boot sample counter |
+| dropped, invalid | Cumulative per-boot diagnostic counters |
+
+Every uploaded point has an explicit UTC acquisition timestamp in microseconds.
+It is the final value of the line protocol record; `precision=us` matches it.
+Do not add a local timezone offset to Unix time. Choose the display timezone
+in Grafana. Offline diagnostics and a static dataset do not prove cloud logging.
+
+Create a single Grafana dashboard with a date/time selector and room legends.
+Add temperature and humidity time-series panels (C and %), plus room-specific
+motion and light state panels (0/1). Include `light_raw` if using analog inputs.
+Refresh at a service-supported period, initially 5 seconds. In an InfluxDB 2
+Flux data source, a temperature query can start with:
+
+```flux
+from(bucket: "YOUR_BUCKET")
+  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)
+  |> filter(fn: (r) => r._measurement == "environment" and r._field == "temperature")
+  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)
+```
+
+Use the room tag in each legend. Repeat with humidity; use `last` for motion
+and light states. Missing invalid readings must remain gaps, not synthetic
+last-known valid values. Configure an alert, for example temperature >35 C
+for one minute, and record its actual firing/recovery. Adjust the threshold
+temporarily to test safely; do not heat hardware beyond rated limits. Export
+the dashboard and alert configuration without credentials after live setup.
+
+## MQTT door sequence
+
+- Subscribe/publish topic: `YOUR_NAMESPACE/livingroom/door/set`.
+- Valid payload: exactly `UNLOCK`, uppercase, six bytes, no spaces/newline.
+- Publish the command with retain OFF. QoS 1 is supported.
+- Command target: unlocked PWM position, followed by automatic locked PWM
+  position after five seconds. Continued commands do not extend that deadline.
+- State topic: `YOUR_NAMESPACE/livingroom/door/state`; retained `LOCKED` or
+  `UNLOCKED` reports the commanded PWM target, not physical position feedback.
+- An unexpected topic, malformed/unsupported payload, retained command,
+  fragmented message or full command queue is rejected with diagnostics.
+- Reconnect is automatic, with a new subscription on each connection.
+
+The callback validates the message and enqueues its request time without
+waiting for servo movement. The servo task performs PWM changes and manages
+the monotonic deadline independently of Wi-Fi, UTC adjustments and cloud I/O.
+Commands that have waited over two seconds in the queue are discarded.
+Command-to-PWM time is a software scheduling measurement, not motor travel time.
+Retained state can be stale while a device is offline; inspect connection logs.
+Use a broker ACL permitting only your group's authorized publisher to write
+the command topic. A unique topic on a public broker is not authentication.
+This is an isolated demonstration, not a real entrance lock.
+
+## Computer-side tests
+
+With GCC installed, from the repository root:
+
+```console
+gcc -std=c11 -Wall -Wextra -Werror -I include src/app_logic.c tests/test_logic.c -o tests/logic_tests
+```
+
+Run that executable (`tests/logic_tests.exe` on Windows). Tests cover checksum
+and range rejection, pulse decoding, exact command boundaries, retained and
+fragmented message rejection, relock deadlines, URI escaping, timestamp units,
+invalid field omission and output buffer limits. They do not test GPIO timing,
+radio behavior, actual TLS, the servo mechanism or a live dashboard.
+
+Reference APIs: [RMT](https://docs.espressif.com/projects/esp-idf/en/v5.5.3/esp32/api-reference/peripherals/rmt.html),
+[MQTT](https://docs.espressif.com/projects/esp-idf/en/v5.5.3/esp32/api-reference/protocols/mqtt.html),
+[GPIO](https://docs.espressif.com/projects/esp-idf/en/v5.5.3/esp32/api-reference/peripherals/gpio.html).
