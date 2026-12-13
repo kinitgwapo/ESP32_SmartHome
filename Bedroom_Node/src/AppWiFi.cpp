@@ -58,8 +58,16 @@ namespace app
             ESP_LOGI("AppWiFi", "UTC synchronization failed. Retrying...");
             vTaskDelay(pdMS_TO_TICKS(2000));
         }
+    }
 
-        xTaskCreate(transmit_task, "transmit", 4096, this, 3, nullptr);
+    void AppWiFi::queue_init(void)
+    {
+        BaseType_t result = xTaskCreate(transmit_task, "transmit", 10240, this, 3, nullptr);
+        if (result != pdPASS)
+        {
+            ESP_LOGI("AppWiFi", "Failed to create queue");
+            abort();
+        }
     }
 
     void AppWiFi::transmit_task(void *pvParameters)
@@ -69,36 +77,96 @@ namespace app
         AppSensor::sensor_data_t sensor_data_new = {};
         AppSensor::sensor_data_t sensor_data_old = {};
 
-        esp_http_client_config_t cfg =
-        {
-            .url = influxDB_credentials::URL,
-            .method = HTTP_METHOD_POST,
-            .timeout_ms        = 10000,
-            .keep_alive_enable = true,
-        };
+        static char s_url[256];
+        static char s_auth[300];
+
+        snprintf(s_url, sizeof(s_url), "%s/api/v2/write?org=%s&bucket=%s&precision=us", influxDB_credentials::URL, influxDB_credentials::ORG, influxDB_credentials::BUCKET);
+        snprintf(s_auth, sizeof(s_auth), "Token %s", influxDB_credentials::TOKEN);
+
+        esp_http_client_config_t cfg = {};
+        cfg.url               = s_url,
+        cfg.method            = HTTP_METHOD_POST,
+        cfg.timeout_ms        = 10000,
+        cfg.keep_alive_enable = true,
         cfg.crt_bundle_attach = esp_crt_bundle_attach;
 
         self->client = esp_http_client_init(&cfg);
-        if () 
+        if (self->client == nullptr)
+        {
+            ESP_LOGE("AppWiFi", "Failed to initialize HTTP Client");
+            abort();
+        }
+
+        esp_http_client_handle_t client = static_cast<esp_http_client_handle_t>(self->client);
+        esp_http_client_set_header(client, "Authorization", s_auth);
+        esp_http_client_set_header(client, "Content-Type", "text/plain; charset=utf-8");
 
         self->transmit_status = true;
 
         while (true)
         {
-            if (wifi_cfg_is_connected())
+            if (!wifi_cfg_is_connected())
             {
-                if (self->transmit_status == true)
-                {
-                    xQueueReceive(static_cast<QueueHandle_t>(self->verified_queue), &sensor_data_new, portMAX_DELAY);
+                vTaskDelay(pdMS_TO_TICKS(1000));
+                continue;
+            }
 
-                    sensor_data_old.temperature = sensor_data_new.temperature;
-                    sensor_data_old.humidity = sensor_data_new.humidity;
-                    sensor_data_old.light = sensor_data_new.light;
-                    sensor_data_old.motion = sensor_data_new.motion;
+            // pick the sample: a fresh one normally, the failed one when retrying
+            const AppSensor::sensor_data_t *sample;
 
-                    
-                    self->transmit_status = esp_http_client_get_status_code();
-                }
+            if (self->transmit_status)
+            {
+                if (xQueueReceive(static_cast<QueueHandle_t>(self->verified_queue),
+                                &sensor_data_new, portMAX_DELAY) != pdTRUE)
+                    continue;
+                sample = &sensor_data_new;
+            }
+            else
+            {
+                sample = &sensor_data_old;
+            }
+
+            int64_t device_time_ms = (int64_t)sample->sec * 1000LL + sample->usec / 1000;
+
+            char body[192];
+            int n = snprintf(body, sizeof(body),
+                            "environment,room=%s,device_id=%s "
+                            "temperature=%.1f,humidity=%.1f,motion=%di,light=%di,device_time=%lldi",
+                            influxDB_credentials::ROOM, influxDB_credentials::DEVICE_ID,
+                            (double)sample->temperature, (double)sample->humidity,
+                            (int)sample->motion, (int)sample->light,
+                            (long long)device_time_ms);
+
+            if (n <= 0 || n >= (int)sizeof(body))
+            {
+                ESP_LOGE("AppWiFi", "line protocol buffer overflow, dropping sample");
+                self->transmit_status = true;
+                continue;
+            }
+
+            esp_http_client_set_post_field(client, body, n);          // n, not sizeof(body)
+            esp_err_t result = esp_http_client_perform(client);
+            int status = esp_http_client_get_status_code(client);
+
+            if (result == ESP_OK && status == 204)
+            {
+                self->transmit_status = true;                          // delivered
+            }
+            else if (result == ESP_OK && status >= 400 && status < 500 && status != 429)
+            {
+                // server rejected the line itself, so retrying can never work
+                ESP_LOGE("AppWiFi", "rejected with HTTP %d, dropping sample", status);
+                self->transmit_status = true;
+            }
+            else
+            {
+                ESP_LOGW("AppWiFi", "send failed: %s, status=%d", esp_err_to_name(result), status);
+
+                if (sample == &sensor_data_new)
+                    sensor_data_old = sensor_data_new;                 // keep it for the retry
+
+                self->transmit_status = false;
+                vTaskDelay(pdMS_TO_TICKS(2000));                       // back off, then retry
             }
         }
     }

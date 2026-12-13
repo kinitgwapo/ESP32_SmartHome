@@ -119,10 +119,18 @@ namespace app
     {
         queue_init();
         pir_isr_init();
+
         BaseType_t result = xTaskCreatePinnedToCore(sensor_task, "sensor", 4096, this, 3, nullptr, 1);
         if (result != pdPASS)
         {
             ESP_LOGI("AppSensor", "Failed to create sensor_task");
+            abort();
+        }
+
+        result = xTaskCreatePinnedToCore(data_process_task, "sensor", 4096, this, 3, nullptr, 1);
+        if (result != pdPASS)
+        {
+            ESP_LOGI("AppSensor", "Failed to create data_process_task");
             abort();
         }
     }

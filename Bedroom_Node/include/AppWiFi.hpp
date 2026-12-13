@@ -8,9 +8,11 @@ namespace app
     {
     private:
         void *client;
-        inline static bool transmit_status;
+        inline static bool transmit_status = true;
 
         void *verified_queue = nullptr;
+
+        static void transmit_task(void *pvParameters);
 
     public:
         void set_queue(void *q)
@@ -20,7 +22,6 @@ namespace app
 
         esp_err_t wifi_init(void);
         void time_sync(void);
-
-        static void transmit_task(void *pvParameters);
+        void queue_init(void);
     };
 }

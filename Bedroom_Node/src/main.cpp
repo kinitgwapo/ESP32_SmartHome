@@ -11,5 +11,8 @@ extern "C" void app_main()
 {
     app_wifi.wifi_init();
     app_wifi.time_sync();
+
     app_sensor.init();
+    app_wifi.set_queue(app_sensor.get_verified_queue());
+    app_wifi.queue_init();
 }
