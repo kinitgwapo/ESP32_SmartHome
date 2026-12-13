@@ -15,6 +15,7 @@ static const char *TAG = "sensors";
 static TaskHandle_t input_task_handle;
 #if APP_LIGHT_ANALOG
 static adc_oneshot_unit_handle_t adc;
+static adc_channel_t light_channel;
 #endif
 
 static void motion_interrupt(void *unused)
@@ -53,7 +54,7 @@ static void sensor_task(void *argument)
             ESP_LOGW(TAG, "DHT rejected: %s", esp_err_to_name(result));
         }
 #if APP_LIGHT_ANALOG
-        sample.light_valid = adc_oneshot_read(adc, APP_LIGHT_ADC_CHANNEL,
+        sample.light_valid = adc_oneshot_read(adc, light_channel,
                                               &sample.light_raw) == ESP_OK;
         sample.light = sample.light_raw >= APP_LIGHT_THRESHOLD;
 #else
@@ -61,6 +62,10 @@ static void sensor_task(void *argument)
         sample.light_valid = true;
         sample.light = sample.light_raw == APP_LIGHT_ACTIVE_LEVEL;
 #endif
+        if (!sample.light_valid) {
+            atomic_fetch_add(&runtime->invalid, 1);
+            ESP_LOGW(TAG, "Light ADC read rejected");
+        }
         sample.motion = gpio_get_level(APP_PIR_PIN) != 0;
         sample.acquired_us = esp_timer_get_time();
         struct timeval now;
@@ -98,11 +103,14 @@ void app_sensors_start(app_runtime_t *runtime)
         .intr_type = GPIO_INTR_ANYEDGE};
     ESP_ERROR_CHECK(gpio_config(&pir));
 #if APP_LIGHT_ANALOG
+    adc_unit_t unit_id;
+    ESP_ERROR_CHECK(adc_oneshot_io_to_channel(APP_LIGHT_PIN, &unit_id, &light_channel));
+    ESP_ERROR_CHECK(unit_id == ADC_UNIT_1 ? ESP_OK : ESP_ERR_INVALID_ARG);
     adc_oneshot_unit_init_cfg_t unit = {.unit_id = ADC_UNIT_1};
     ESP_ERROR_CHECK(adc_oneshot_new_unit(&unit, &adc));
     adc_oneshot_chan_cfg_t channel = {.atten = ADC_ATTEN_DB_12,
         .bitwidth = ADC_BITWIDTH_12};
-    ESP_ERROR_CHECK(adc_oneshot_config_channel(adc, APP_LIGHT_ADC_CHANNEL, &channel));
+    ESP_ERROR_CHECK(adc_oneshot_config_channel(adc, light_channel, &channel));
 #else
     gpio_config_t light = {.pin_bit_mask = 1ULL << APP_LIGHT_PIN,
         .mode = GPIO_MODE_INPUT};

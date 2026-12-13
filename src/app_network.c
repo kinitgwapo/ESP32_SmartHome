@@ -84,8 +84,8 @@ static void transmit_task(void *unused)
     int url_length = snprintf(url, sizeof(url), "%s/api/v2/write?org=%s&bucket=%s&precision=us",
                               APP_INFLUX_URL, org, bucket);
     int auth_length = snprintf(authorization, sizeof(authorization), "Token %s", APP_INFLUX_TOKEN);
-    if (url_length < 0 || url_length >= sizeof(url) || auth_length < 0 ||
-        auth_length >= sizeof(authorization)) {
+    if (url_length < 0 || (size_t)url_length >= sizeof(url) || auth_length < 0 ||
+        (size_t)auth_length >= sizeof(authorization)) {
         ESP_LOGE(TAG, "Influx configuration exceeds buffer limits");
         vTaskDelete(NULL);
         return;
@@ -172,6 +172,8 @@ void app_network_start(app_runtime_t *runtime)
         ESP_LOGE(TAG, "Wi-Fi init failed: %s; local sensing continues", esp_err_to_name(err));
         return;
     }
+    err = esp_wifi_set_ps(WIFI_PS_NONE);
+    if (err != ESP_OK) ESP_LOGW(TAG, "Wi-Fi power-save setting: %s", esp_err_to_name(err));
     if (strncmp(APP_INFLUX_URL, "https://", 8) || !APP_INFLUX_ORG[0] ||
         !APP_INFLUX_BUCKET[0] || !APP_INFLUX_TOKEN[0]) {
         ESP_LOGW(TAG, "Influx upload disabled: set private HTTPS configuration");

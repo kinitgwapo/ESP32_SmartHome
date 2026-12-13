@@ -15,7 +15,7 @@
 static const char *TAG = "door";
 static QueueHandle_t commands;
 static TaskHandle_t mqtt_manager_handle;
-static esp_mqtt_client_handle_t client;
+static _Atomic(esp_mqtt_client_handle_t) client;
 static atomic_bool unlocked;
 
 static void publish_position(void)
@@ -97,7 +97,6 @@ static void mqtt_manager(void *argument)
     esp_mqtt_client_config_t config = {
         .broker.address.uri = APP_MQTT_URI,
         .broker.verification.crt_bundle_attach = esp_crt_bundle_attach,
-        .credentials.client_id = APP_DEVICE_ID,
         .credentials.username = APP_MQTT_USERNAME[0] ? APP_MQTT_USERNAME : NULL,
         .credentials.authentication.password = APP_MQTT_PASSWORD[0] ? APP_MQTT_PASSWORD : NULL,
         .network.reconnect_timeout_ms = 2000,

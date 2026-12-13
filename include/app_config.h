@@ -54,10 +54,8 @@
 #ifndef APP_LIGHT_PIN
 #if CONFIG_IDF_TARGET_ESP32S3
 #define APP_LIGHT_PIN 4
-#define APP_LIGHT_ADC_CHANNEL 3
 #else
 #define APP_LIGHT_PIN 34
-#define APP_LIGHT_ADC_CHANNEL 6
 #endif
 #endif
 #ifndef APP_LIGHT_ACTIVE_LEVEL
@@ -87,3 +85,5 @@ _Static_assert(APP_ROOM_ID != 3 || (APP_SERVO_PIN != APP_DHT_PIN &&
                "Servo GPIO must be distinct");
 _Static_assert(APP_SERVO_LOCK_US >= 500 && APP_SERVO_UNLOCK_US <= 2500 &&
                APP_SERVO_LOCK_US < APP_SERVO_UNLOCK_US, "Check servo endpoints");
+_Static_assert(sizeof(APP_PORTAL_PASSWORD) >= 9 && sizeof(APP_PORTAL_PASSWORD) <= 64,
+               "Provisioning password must contain 8..63 characters");

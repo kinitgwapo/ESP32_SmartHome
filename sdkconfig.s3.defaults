@@ -1,0 +1,2 @@
+CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
+# PSRAM is not needed by this application; N16R8 PSRAM pins remain unused.
