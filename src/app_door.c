@@ -140,7 +140,7 @@ void app_door_start(app_runtime_t *runtime)
         .timer_sel = LEDC_TIMER_0};
     ESP_ERROR_CHECK(ledc_channel_config(&channel));
     commands = xQueueCreate(1, sizeof(int64_t));
-    configASSERT(commands);
+    ESP_ERROR_CHECK(commands ? ESP_OK : ESP_ERR_NO_MEM);
     if (strncmp(APP_MQTT_URI, "mqtts://", 8) ||
         strstr(APP_TOPIC_NAMESPACE, "replace-with")) {
         ESP_LOGW(TAG, "MQTT disabled: configure TLS URI and a unique group topic");

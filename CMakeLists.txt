@@ -1,3 +1,6 @@
 cmake_minimum_required(VERSION 3.16)
+if(IDF_TARGET STREQUAL "esp32s3")
+    set(SDKCONFIG_DEFAULTS "${CMAKE_CURRENT_LIST_DIR}/sdkconfig.defaults;${CMAKE_CURRENT_LIST_DIR}/sdkconfig.s3.defaults")
+endif()
 include($ENV{IDF_PATH}/tools/cmake/project.cmake)
 project(esp32_smarthome)

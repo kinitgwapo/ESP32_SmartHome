@@ -10,7 +10,7 @@ void app_main(void)
     atomic_init(&runtime.invalid, 0);
     runtime.samples = xQueueCreate(APP_SAMPLE_QUEUE_LENGTH, sizeof(app_sample_t));
     runtime.events = xEventGroupCreate();
-    configASSERT(runtime.samples && runtime.events);
+    ESP_ERROR_CHECK(runtime.samples && runtime.events ? ESP_OK : ESP_ERR_NO_MEM);
     ESP_LOGI("main", "room=%s device=%s DHT=%d PIR=%d light=%d analog=%d servo=%d",
              APP_ROOM, APP_DEVICE_ID, APP_DHT_PIN, APP_PIR_PIN, APP_LIGHT_PIN,
              APP_LIGHT_ANALOG, APP_ROOM_ID == 3 ? APP_SERVO_PIN : -1);
