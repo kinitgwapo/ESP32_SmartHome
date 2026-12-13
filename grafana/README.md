@@ -7,9 +7,9 @@ importing into another Grafana stack. No API tokens are included.
 
 ## Behavior
 
-- Four data-status cards show whether each room has a stored sample from the
-  last 30 seconds. They do not prove that every sensor or actuator works.
-- Live temperature, humidity and light cards hide readings older than 30
+- Four room cards show temperature, humidity and whether each room has a stored
+  sample from the last 30 seconds. They do not prove every sensor or actuator works.
+- Live temperature/humidity cards and the light table hide states older than 30
   seconds. Live cards intentionally ignore the historical time selector.
 - History uses the selected range and adapts bucket size to limit the number
   of results. Temperature/humidity use averages; motion/light use the maximum
@@ -21,9 +21,16 @@ importing into another Grafana stack. No API tokens are included.
 - Light labels describe a photoresistor threshold, not a lamp's ON/OFF state.
 - The default view is 24 hours, refresh is 5 seconds, and timestamps display
   in Singapore time. Historical panels remain usable when boards are idle.
-- Native text, stat, time-series and state-timeline panels use grayscale.
-  Room names and line styles distinguish series; custom fonts/plugins are
-  not required. Grafana controls the application's font and overall theme.
+- Kitchen uses amber (`#F5A623`), bathroom aqua (`#38BDF8`), bedroom lavender
+  (`#B39DDB`) and living room sage (`#8DBF9B`). Cards use native Stat background
+  gradients; history charts use opacity-gradient fills and distinct line styles.
+- Motion segments and light history use each room's color for positive states,
+  gray for negative states, and gaps for unknown data. Room labels remain visible.
+- The light table contains real last-sample timestamps. Historical light states
+  remain available in the expandable Light history row below the main overview.
+- Native text, stat, table, time-series and state-timeline panels require no
+  additional plugins. Grafana controls application fonts, panel chrome, the
+  sidebar and overall background; those are not custom CSS copies of the mockup.
 
 ## Alert
 
@@ -40,6 +47,26 @@ contact points or send messages to other people without explicit instruction.
 
 ## Verification and remaining checks
 
+Published on December 14, 2026 (Singapore time), gradient dashboard version 45:
+[Smart Home Monitoring](https://gracefuldahlia3470.grafana.net/d/levzskv/smart-home-monitoring).
+The saved dashboard was read back and its panels matched the tested export.
+Its actual rendered screenshot was inspected; header spacing, live text sizes
+and state legends were corrected from that review. The screenshot is saved
+locally outside the repository. The grayscale verification screenshot is
+`tmp/grafana-published.png`; the approved gradient version is
+`tmp/grafana-gradient-published.png` when rendering is available.
+
+All nine gradient-dashboard SQL queries passed against the actual data source
+before publication. The light table returned four room rows with stored sample
+timestamps; histories returned bounded, gap-marked results. Stale room cards
+return empty measurements and an explicit `No recent data` status.
+
+The alert was created in folder `bca152-smart-home` and confirmed paused by
+API readback. A read-only expression check over existing 24-hour history
+returned one temperature result per room and four false threshold results,
+without changing records or running the alert scheduler. This does not prove
+firing, recovery, or notification delivery. Notification settings were not changed.
+
 The draft panel queries were executed through the real Grafana data source
 over 5-minute, 24-hour and 7-day ranges. Live queries correctly returned no
 recent data while boards were inactive. The prior movement query returned
@@ -47,18 +74,17 @@ recent data while boards were inactive. The prior movement query returned
 See the local sanitized `tmp/grafana-draft-verification.json` report outside
 the repository for exact results.
 
-Before marking deployment complete:
+Completed cloud checks and remaining physical checks:
 
-1. Publish with an Editor service account, preserving the original dashboard
-   UID and checking its current version to avoid overwriting a teammate's edit.
-2. Read the saved dashboard back and inspect the actual rendered panels.
+1. Completed: published with Editor access after checking for concurrent edits;
+   preserved the original UID and backed up the previous version.
+2. Completed: verified saved panels and inspected the rendered dashboard.
 3. Run all four boards and confirm status cards, live values and history update.
 4. Disconnect one board; its live values must clear within 30 seconds plus
    the dashboard refresh delay and network latency.
 5. Exercise motion and light, and inspect short and long history ranges.
 6. Enable the alert when ready; demonstrate its firing and recovery with
-   controlled readings. No physical upload, alert firing, or visual browser
-   validation is proven by query execution alone.
+   controlled readings. Physical upload and alert firing remain unverified.
 
 The original dashboard export is backed up locally at
 `tmp/smart-home-dashboard-backup.json`, outside this Git repository.
