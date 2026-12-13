@@ -4,8 +4,64 @@
 #include <stdio.h>
 #include <string.h>
 
+static void test_command_mutations(void)
+{
+    const char *topic = "group/livingroom/door/set";
+    const size_t topic_length = strlen(topic);
+    char payload[] = "UNLOCK";
+    for (size_t position = 0; position < 6; ++position) {
+        char original = payload[position];
+        for (unsigned byte = 0; byte <= 255; ++byte) {
+            payload[position] = (char)byte;
+            bool accepted = app_unlock_valid(topic, topic_length, payload, 6,
+                                               6, 0, false, topic);
+            assert(accepted == (payload[position] == original));
+        }
+        payload[position] = original;
+    }
+    for (size_t length = 0; length < topic_length; ++length)
+        assert(!app_unlock_valid(topic, length, payload, 6, 6, 0, false, topic));
+    assert(!app_unlock_valid(topic, topic_length, payload, 6, 7, 0, false, topic));
+    assert(!app_unlock_valid(topic, topic_length, payload, 6, 6, 1, false, topic));
+    assert(!app_unlock_valid(topic, topic_length, NULL, 0, 0, 0, false, topic));
+}
+
+static void test_sensor_and_record_boundaries(void)
+{
+    float temperature = -999, humidity = -999;
+    const uint8_t below_humidity[] = {19, 0, 26, 0, 45};
+    const uint8_t above_humidity[] = {91, 0, 26, 0, 117};
+    const uint8_t above_temperature[] = {55, 0, 51, 0, 106};
+    const uint8_t invalid_fraction[] = {55, 10, 26, 0, 91};
+    assert(!app_dht11_decode(below_humidity, &temperature, &humidity));
+    assert(!app_dht11_decode(above_humidity, &temperature, &humidity));
+    assert(!app_dht11_decode(above_temperature, &temperature, &humidity));
+    assert(!app_dht11_decode(invalid_fraction, &temperature, &humidity));
+    assert(temperature == -999 && humidity == -999);
+    const uint8_t low[] = {20, 0, 0, 0, 20};
+    const uint8_t high[] = {90, 0, 50, 0, 140};
+    assert(app_dht11_decode(low, &temperature, &humidity));
+    assert(temperature == 0 && humidity == 20);
+    assert(app_dht11_decode(high, &temperature, &humidity));
+    assert(temperature == 50 && humidity == 90);
+    char buffer[512];
+    app_sample_t sample = {.timestamp_us = 1797123456789000LL};
+    int size = app_format_record(buffer, sizeof(buffer), "bedroom", "bedroom-01", &sample, -80);
+    assert(size > 0);
+    assert(!strstr(buffer, "temperature=") && !strstr(buffer, "light_raw="));
+    assert(strstr(buffer, "dht_valid=false,light_valid=false"));
+    assert(app_format_record(buffer, (size_t)size, "bedroom", "bedroom-01", &sample, -80) < 0);
+    assert(app_format_record(buffer, (size_t)size + 1, "bedroom", "bedroom-01", &sample, -80) == size);
+    assert(app_format_record(buffer, sizeof(buffer), "bedroom\ninjected", "node", &sample, -80) < 0);
+    assert(!app_uri_component(buffer, 0, "bucket"));
+    assert(app_uri_component(buffer, sizeof(buffer), "test/bucket?x=1"));
+    assert(strcmp(buffer, "test%2Fbucket%3Fx%3D1") == 0);
+}
+
 int main(void)
 {
+    test_command_mutations();
+    test_sensor_and_record_boundaries();
     app_door_state_t door = {0};
     assert(app_door_update(&door, 100, true, 5000000));
     assert(door.unlocked && door.deadline_us == 5000100);
@@ -14,6 +70,9 @@ int main(void)
     assert(!app_door_update(&door, 5000099, false, 5000000));
     assert(app_door_update(&door, 5000100, true, 5000000));
     assert(!door.unlocked); /* Deadline has priority over a simultaneous command. */
+    assert(!app_door_update(NULL, 1, true, 1));
+    assert(!app_door_update(&door, 1, true, 0));
+    assert(!door.unlocked);
     float t = -999, h = -999;
     uint8_t bytes[] = {55, 0, 26, 0, 81};
     assert(app_dht11_decode(bytes, &t, &h) && t == 26 && h == 55);
@@ -66,6 +125,6 @@ int main(void)
     assert(app_format_record(line, sizeof(line), "bad,tag", "node", &s, -55) < 0);
     s.timestamp_us = 0;
     assert(app_format_record(line, sizeof(line), "kitchen", "kitchen-01", &s, -55) < 0);
-    puts("PASS: sensor validity, command boundary checks, UTC line protocol");
+    puts("PASS: command mutations, sensor/pulse boundaries, servo deadlines and UTC records");
     return 0;
 }

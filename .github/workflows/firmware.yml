@@ -1,0 +1,54 @@
+name: Firmware verification
+
+on:
+  push:
+    branches: [feature/project3-realtime-firmware]
+    paths:
+      - 'src/**'
+      - 'include/**'
+      - 'tests/**'
+      - 'platformio.ini'
+      - 'CMakeLists.txt'
+      - 'sdkconfig*'
+      - 'partitions.csv'
+      - '.github/workflows/firmware.yml'
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: firmware-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  host-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Compile strict C tests with sanitizers
+        run: >-
+          gcc -std=c11 -Wall -Wextra -Werror -fanalyzer
+          -fsanitize=address,undefined -fno-omit-frame-pointer
+          -I include src/app_logic.c tests/test_logic.c -o tests/logic_tests
+      - name: Run boundary and protocol tests
+        run: ./tests/logic_tests
+
+  firmware:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        environment: [kitchen, bathroom, bedroom, livingroom_s3]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Install pinned PlatformIO Core
+        run: python -m pip install platformio==6.2.0
+      - name: Build native ESP-IDF firmware
+        run: pio run -e ${{ matrix.environment }}
