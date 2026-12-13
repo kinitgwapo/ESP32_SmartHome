@@ -28,6 +28,30 @@ bool app_unlock_valid(const char *topic, size_t topic_len, const char *payload,
            memcmp(payload, "UNLOCK", 6) == 0;
 }
 
+bool app_dht11_pulses(const uint16_t *d, const uint8_t *levels, size_t count,
+                      float *temperature, float *humidity)
+{
+    if (!d || !levels) return false;
+    for (size_t start = 0; start + 82 <= count; ++start) {
+        if (levels[start] != 0 || levels[start + 1] != 1 ||
+            d[start] < 60 || d[start] > 110 ||
+            d[start + 1] < 60 || d[start + 1] > 110) continue;
+        uint8_t bytes[5] = {0};
+        bool valid = true;
+        for (size_t bit = 0; bit < 40; ++bit) {
+            size_t low = start + 2 + bit * 2, high = low + 1;
+            if (levels[low] != 0 || levels[high] != 1 ||
+                d[low] < 30 || d[low] > 80 || d[high] < 15 || d[high] > 90) {
+                valid = false;
+                break;
+            }
+            bytes[bit / 8] = (bytes[bit / 8] << 1) | (d[high] > 50);
+        }
+        if (valid && app_dht11_decode(bytes, temperature, humidity)) return true;
+    }
+    return false;
+}
+
 static bool valid_tag(const char *s)
 {
     if (!s || !*s) return false;

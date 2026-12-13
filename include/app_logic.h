@@ -12,6 +12,8 @@ typedef struct {
 } app_sample_t;
 
 bool app_dht11_decode(const uint8_t bytes[5], float *temperature, float *humidity);
+bool app_dht11_pulses(const uint16_t *durations, const uint8_t *levels,
+                      size_t count, float *temperature, float *humidity);
 bool app_unlock_valid(const char *topic, size_t topic_len, const char *payload,
                       size_t payload_len, size_t total_len, size_t offset,
                       bool retained, const char *expected_topic);

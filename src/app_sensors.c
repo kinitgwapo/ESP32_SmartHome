@@ -1,0 +1,117 @@
+#include "app_config.h"
+#include "app_dht.h"
+#include "app_logic.h"
+#include "app_runtime.h"
+#include "driver/gpio.h"
+#include "esp_adc/adc_oneshot.h"
+#include "esp_log.h"
+#include "esp_timer.h"
+#include "freertos/task.h"
+#include <inttypes.h>
+#include <math.h>
+#include <sys/time.h>
+
+static const char *TAG = "sensors";
+static TaskHandle_t input_task_handle;
+#if APP_LIGHT_ANALOG
+static adc_oneshot_unit_handle_t adc;
+#endif
+
+static void motion_interrupt(void *unused)
+{
+    (void)unused;
+    BaseType_t wake = pdFALSE;
+    vTaskNotifyGiveFromISR(input_task_handle, &wake);
+    if (wake) portYIELD_FROM_ISR();
+}
+
+static void input_task(void *unused)
+{
+    (void)unused;
+    for (;;) {
+        uint32_t edges = ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
+        ESP_LOGI("motion", "room=%s state=%d edges=%" PRIu32,
+                 APP_ROOM, gpio_get_level(APP_PIR_PIN), edges);
+    }
+}
+
+static void sensor_task(void *argument)
+{
+    app_runtime_t *runtime = argument;
+    TickType_t next;
+    uint32_t sequence = 0;
+    /* DHT11 requires a power-up settling period. This yields only this task. */
+    vTaskDelay(pdMS_TO_TICKS(1000));
+    next = xTaskGetTickCount();
+    for (;;) {
+        int64_t started = esp_timer_get_time();
+        app_sample_t sample = {.temperature = NAN, .humidity = NAN};
+        esp_err_t result = app_dht_read(&sample.temperature, &sample.humidity);
+        sample.dht_valid = result == ESP_OK;
+        if (!sample.dht_valid) {
+            atomic_fetch_add(&runtime->invalid, 1);
+            ESP_LOGW(TAG, "DHT rejected: %s", esp_err_to_name(result));
+        }
+#if APP_LIGHT_ANALOG
+        sample.light_valid = adc_oneshot_read(adc, APP_LIGHT_ADC_CHANNEL,
+                                              &sample.light_raw) == ESP_OK;
+        sample.light = sample.light_raw >= APP_LIGHT_THRESHOLD;
+#else
+        sample.light_raw = gpio_get_level(APP_LIGHT_PIN);
+        sample.light_valid = true;
+        sample.light = sample.light_raw == APP_LIGHT_ACTIVE_LEVEL;
+#endif
+        sample.motion = gpio_get_level(APP_PIR_PIN) != 0;
+        sample.acquired_us = esp_timer_get_time();
+        struct timeval now;
+        gettimeofday(&now, NULL);
+        if (xEventGroupGetBits(runtime->events) & APP_TIME_READY)
+            sample.timestamp_us = (int64_t)now.tv_sec * 1000000 + now.tv_usec;
+        sample.sequence = ++sequence;
+        sample.dropped = atomic_load(&runtime->dropped);
+        sample.invalid = atomic_load(&runtime->invalid);
+        if (xQueueSend(runtime->samples, &sample, 0) != pdTRUE) {
+            app_sample_t discarded;
+            /* One producer: discard the oldest queued record, not the newest. */
+            if (xQueueReceive(runtime->samples, &discarded, 0) == pdTRUE)
+                atomic_fetch_add(&runtime->dropped, 1);
+            if (xQueueSend(runtime->samples, &sample, 0) != pdTRUE)
+                atomic_fetch_add(&runtime->dropped, 1);
+        }
+        ESP_LOGI(TAG, "room=%s seq=%" PRIu32 " T=%.1f H=%.1f valid=%d "
+                 "motion=%d light_raw=%d light_valid=%d sample_us=%" PRId64
+                 " dropped=%u invalid=%u stack_free=%u",
+                 APP_ROOM, sequence, (double)sample.temperature, (double)sample.humidity,
+                 sample.dht_valid, sample.motion, sample.light_raw, sample.light_valid,
+                 esp_timer_get_time() - started, (unsigned)atomic_load(&runtime->dropped),
+                 (unsigned)atomic_load(&runtime->invalid),
+                 (unsigned)uxTaskGetStackHighWaterMark(NULL));
+        xTaskDelayUntil(&next, pdMS_TO_TICKS(APP_SAMPLE_INTERVAL_MS));
+    }
+}
+
+void app_sensors_start(app_runtime_t *runtime)
+{
+    ESP_ERROR_CHECK(app_dht_init(APP_DHT_PIN));
+    gpio_config_t pir = {.pin_bit_mask = 1ULL << APP_PIR_PIN,
+        .mode = GPIO_MODE_INPUT, .pull_down_en = GPIO_PULLDOWN_ENABLE,
+        .intr_type = GPIO_INTR_ANYEDGE};
+    ESP_ERROR_CHECK(gpio_config(&pir));
+#if APP_LIGHT_ANALOG
+    adc_oneshot_unit_init_cfg_t unit = {.unit_id = ADC_UNIT_1};
+    ESP_ERROR_CHECK(adc_oneshot_new_unit(&unit, &adc));
+    adc_oneshot_chan_cfg_t channel = {.atten = ADC_ATTEN_DB_12,
+        .bitwidth = ADC_BITWIDTH_12};
+    ESP_ERROR_CHECK(adc_oneshot_config_channel(adc, APP_LIGHT_ADC_CHANNEL, &channel));
+#else
+    gpio_config_t light = {.pin_bit_mask = 1ULL << APP_LIGHT_PIN,
+        .mode = GPIO_MODE_INPUT};
+    ESP_ERROR_CHECK(gpio_config(&light));
+#endif
+    configASSERT(xTaskCreatePinnedToCore(input_task, "motion", 3072, NULL, 6,
+                                         &input_task_handle, 1) == pdPASS);
+    ESP_ERROR_CHECK(gpio_install_isr_service(0));
+    ESP_ERROR_CHECK(gpio_isr_handler_add(APP_PIR_PIN, motion_interrupt, NULL));
+    configASSERT(xTaskCreatePinnedToCore(sensor_task, "sensors", 4096, runtime, 4,
+                                         NULL, 1) == pdPASS);
+}

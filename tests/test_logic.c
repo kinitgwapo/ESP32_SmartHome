@@ -14,6 +14,20 @@ int main(void)
     assert(t == 26 && h == 55); /* A failure must not manufacture new data. */
     uint8_t invalid[] = {0, 0, 0, 0, 0};
     assert(!app_dht11_decode(invalid, &t, &h));
+    uint16_t pulses[84] = {20000, 25, 80, 80};
+    uint8_t levels[84] = {0, 1, 0, 1};
+    bytes[4] = 81;
+    for (size_t bit = 0; bit < 40; ++bit) {
+        size_t low = 4 + bit * 2;
+        pulses[low] = 50;
+        pulses[low + 1] = (bytes[bit / 8] & (1 << (7 - bit % 8))) ? 70 : 27;
+        levels[low] = 0;
+        levels[low + 1] = 1;
+    }
+    assert(app_dht11_pulses(pulses, levels, 84, &t, &h));
+    assert(!app_dht11_pulses(pulses, levels, 83, &t, &h));
+    pulses[5] = 1;
+    assert(!app_dht11_pulses(pulses, levels, 84, &t, &h));
     const char *topic = "group/livingroom/door/set";
     size_t len = strlen(topic);
     assert(app_unlock_valid(topic, len, "UNLOCK", 6, 6, 0, false, topic));
