@@ -24,6 +24,8 @@ namespace app
         {
             dht_read_float_data(DHT_TYPE_DHT11, (gpio_num_t)DHT_DATA_PIN, &sensor_data.humidity, &sensor_data.temperature);
 
+            sensor_data.light = !gpio_get_level((gpio_num_t)LDR_DATA_PIN);
+            
             sensor_data.motion = self->is_motion ? true : false;
             if (self->is_motion) self->is_motion = false; // Safe: Typical PIR cannot process the next rising-edge in less than 100 ms
 
