@@ -8,26 +8,45 @@ from source inspection, generated artwork or compilation alone.
 | Check | Current result |
 | --- | --- |
 | Review all five branch tips | Completed; checkpoints in BRANCH_REVIEW.md |
-| Host C tests with warnings treated as errors | Passed |
-| Classic ESP32 firmware build | Blocked: compiler archive download interrupted |
-| ESP32-S3 firmware build | Blocked: same compiler dependency unavailable |
+| Windows host C tests, warnings as errors and GCC static analysis | Passed |
+| Linux host C tests and separate GCC static analysis | Passed in CI |
+| Linux AddressSanitizer and UndefinedBehaviorSanitizer tests | Passed in CI |
+| Kitchen / classic ESP32 build | Passed in CI |
+| Bathroom / classic ESP32 build | Passed in CI |
+| Bedroom / classic ESP32 build | Passed in CI |
+| Living room / ESP32-S3 N16R8 build | Passed in CI |
 | Firmware flashed to a physical board | Not performed |
 
-Host tests cover checksum and pulse decoding, malformed/fragmented/retained
+Verified source revision: `d9fb55b1edac1c93f9ce7f248867981b24b3a52a`.
+[GitHub verification run](https://github.com/kinitgwapo/ESP32_SmartHome/actions/runs/49083399145)
+completed successfully: all five jobs passed. Firmware uses ESP-IDF 5.5.3,
+Espressif32 6.13.0 and PlatformIO Core 6.2.0. Report-only edits after this
+revision do not change the verified source/configuration files.
+
+Host tests include 1,536 command-byte variations, checksum and pulse decoding, malformed/fragmented/retained
 MQTT commands, repeat-command relock behavior, UTC line protocol, invalid-read
 omission, URI encoding and serialization limits. Actual interrupt scheduling,
 RMT capture and network/servo behavior require the checks below.
+
+## Build investigation
 
 The exact pinned `platformio/toolchain-xtensa-esp-elf@14.2.0+20251107`
 Windows archive is 385,551,090 bytes. Standard PlatformIO downloads repeatedly
 stalled or restarted. A workspace-only cache, finite read-timeout retry and
 bounded-range transfer through official mirrors were attempted. No complete,
-checksum-verified compiler archive was obtained, so compilation was not reached.
+checksum-verified Windows compiler archive was obtained, so local firmware
+compilation was not reached. Cloud runners subsequently completed all builds.
 Download/build helpers were stopped. No global ESP-IDF installation was repaired
-or replaced, and no board was flashed. Re-run `pio run` for all environments
-once the pinned dependencies are available; resolve compile diagnostics before
-any physical test. Source review and host tests do not establish firmware
-build success.
+or replaced, and no board was flashed. Local PlatformIO still needs its pinned
+dependencies installed before local builds/uploads can run.
+
+The first CI run exposed a missing PlatformIO generation rule for the Wi-Fi
+portal's embedded assets. `board_build.embed_files` now lists the same three
+assets as the pinned Wi-Fi component's CMake configuration. The first combined
+GCC analyzer/sanitizer compile also produced an analyzer diagnostic; independent
+static-analysis and sanitizer builds now both pass without suppressing warnings.
+The application was compiled for both chip families, but compilation does not
+verify sensor timing, physical power, servo travel or live service behavior.
 
 ## Hardware and live services
 

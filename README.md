@@ -7,6 +7,8 @@ The shared application uses native ESP-IDF C and FreeRTOS. The kitchen,
 bathroom and bedroom target classic ESP32 boards; the living room targets
 ESP32-S3 N16R8. The actual sensor substitution is DHT11, as reported permitted
 by the student. Hardware and live service validation remain pending.
+All four firmware configurations and the host logic checks passed the
+[recorded verification run](https://github.com/kinitgwapo/ESP32_SmartHome/actions/runs/49083399145).
 
 - [Setup, task design and proposed pins](docs/FIRMWARE_GUIDE.md)
 - [Review of the original four room branches](docs/BRANCH_REVIEW.md)

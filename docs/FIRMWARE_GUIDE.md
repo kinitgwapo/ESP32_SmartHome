@@ -216,6 +216,12 @@ fragmented message rejection, relock deadlines, URI escaping, timestamp units,
 invalid field omission and output buffer limits. They do not test GPIO timing,
 radio behavior, actual TLS, the servo mechanism or a live dashboard.
 
+The `Firmware verification` GitHub workflow performs these checks on the
+feature branch and on pull requests targeting `main`: strict GCC static
+analysis, separate AddressSanitizer/UndefinedBehaviorSanitizer tests, and native
+ESP-IDF builds for all four environments. A successful run verifies compilation
+and host logic; record physical results separately in the test report.
+
 Reference APIs: [RMT](https://docs.espressif.com/projects/esp-idf/en/v5.5.3/esp32/api-reference/peripherals/rmt.html),
 [MQTT](https://docs.espressif.com/projects/esp-idf/en/v5.5.3/esp32/api-reference/protocols/mqtt.html),
 [GPIO](https://docs.espressif.com/projects/esp-idf/en/v5.5.3/esp32/api-reference/peripherals/gpio.html).
