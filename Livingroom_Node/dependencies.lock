@@ -1,0 +1,18 @@
+dependencies:
+  esp-idf-lib/dht:
+    component_hash: 257e0d75dc0cc7d274f64860ea389c815cfc056997e74454ac8a815d16008c10
+    dependencies: []
+    source:
+      registry_url: https://components.espressif.com/
+      type: service
+    version: 1.3.0
+  idf:
+    source:
+      type: idf
+    version: 5.5.3
+direct_dependencies:
+- esp-idf-lib/dht
+- idf
+manifest_hash: 2a9f8be464b70a3590384de1798927f7090d064c23cc5a08481daeda8e33c0f0
+target: esp32
+version: 2.0.0
