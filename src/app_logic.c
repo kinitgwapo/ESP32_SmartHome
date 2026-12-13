@@ -1,0 +1,62 @@
+#include "app_logic.h"
+#include <inttypes.h>
+#include <math.h>
+#include <stdio.h>
+#include <string.h>
+
+bool app_dht11_decode(const uint8_t b[5], float *temperature, float *humidity)
+{
+    if (!b || !temperature || !humidity ||
+        (uint8_t)(b[0] + b[1] + b[2] + b[3]) != b[4]) return false;
+    float t = b[2] + b[3] * 0.1f;
+    float h = b[0] + b[1] * 0.1f;
+    if (t < 0 || t > 50 || h < 20 || h > 90 || b[1] > 9 || b[3] > 9)
+        return false;
+    *temperature = t;
+    *humidity = h;
+    return true;
+}
+
+bool app_unlock_valid(const char *topic, size_t topic_len, const char *payload,
+                      size_t payload_len, size_t total_len, size_t offset,
+                      bool retained, const char *expected)
+{
+    return topic && payload && expected && !retained && offset == 0 &&
+           payload_len == 6 && total_len == 6 &&
+           topic_len == strlen(expected) &&
+           memcmp(topic, expected, topic_len) == 0 &&
+           memcmp(payload, "UNLOCK", 6) == 0;
+}
+
+static bool valid_tag(const char *s)
+{
+    if (!s || !*s) return false;
+    for (; *s; ++s)
+        if (!((*s >= 'a' && *s <= 'z') || (*s >= '0' && *s <= '9') ||
+              *s == '-' || *s == '_')) return false;
+    return true;
+}
+
+int app_format_record(char *buffer, size_t capacity, const char *room,
+                      const char *device, const app_sample_t *s, int rssi)
+{
+    if (!buffer || !s || !capacity || !valid_tag(room) || !valid_tag(device) ||
+        s->timestamp_us < 1700000000000000LL) return -1;
+    if (s->dht_valid && (!isfinite(s->temperature) || !isfinite(s->humidity) ||
+        s->temperature < 0 || s->temperature > 50 ||
+        s->humidity < 20 || s->humidity > 90)) return -1;
+    char dht[80] = "", light[64] = "";
+    if (s->dht_valid)
+        snprintf(dht, sizeof(dht), ",temperature=%.1f,humidity=%.1f",
+                 (double)s->temperature, (double)s->humidity);
+    if (s->light_valid)
+        snprintf(light, sizeof(light), ",light=%di,light_raw=%di", s->light, s->light_raw);
+    int n = snprintf(buffer, capacity,
+        "environment,room=%s,device_id=%s motion=%di,dht_valid=%s,light_valid=%s"
+        "%s%s,rssi=%di,sequence=%" PRIu32 "i,dropped=%" PRIu32
+        "i,invalid=%" PRIu32 "i %" PRId64 "\n",
+        room, device, s->motion, s->dht_valid ? "true" : "false",
+        s->light_valid ? "true" : "false", dht, light, rssi,
+        s->sequence, s->dropped, s->invalid, s->timestamp_us);
+    return n > 0 && (size_t)n < capacity ? n : -1;
+}

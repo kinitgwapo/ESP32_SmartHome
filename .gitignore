@@ -1,0 +1,10 @@
+.pio/
+managed_components/
+sdkconfig.*
+!sdkconfig.defaults
+!sdkconfig.s3.defaults
+include/app_secrets.h
+tests/logic_tests.exe
+tests/logic_tests
+.vscode/
+__pycache__/
