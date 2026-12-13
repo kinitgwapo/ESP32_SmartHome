@@ -39,6 +39,9 @@ int main(void)
     assert(!app_unlock_valid(NULL, 0, "UNLOCK", 6, 6, 0, false, topic));
     assert(!app_unlock_valid(topic, len, "unlock", 6, 6, 0, false, topic));
     char line[512];
+    assert(app_uri_component(line, sizeof(line), "room data&a=b"));
+    assert(strcmp(line, "room%20data%26a%3Db") == 0);
+    assert(!app_uri_component(line, 3, " "));
     app_sample_t s = {.temperature = 26, .humidity = 55, .dht_valid = true,
         .light_valid = true, .timestamp_us = 1797123456789000LL, .sequence = 2};
     assert(app_format_record(line, sizeof(line), "kitchen", "kitchen-01", &s, -55) > 0);

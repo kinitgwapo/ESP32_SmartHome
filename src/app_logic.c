@@ -61,6 +61,24 @@ static bool valid_tag(const char *s)
     return true;
 }
 
+bool app_uri_component(char *output, size_t capacity, const char *input)
+{
+    if (!output || !input || !capacity) return false;
+    static const char hex[] = "0123456789ABCDEF";
+    size_t n = 0;
+    for (const unsigned char *p = (const unsigned char *)input; *p; ++p) {
+        bool plain = (*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z') ||
+                     (*p >= '0' && *p <= '9') || strchr("-._~", *p);
+        if (n + (plain ? 1 : 3) >= capacity) return false;
+        if (plain) output[n++] = *p;
+        else {
+            output[n++] = '%'; output[n++] = hex[*p >> 4]; output[n++] = hex[*p & 15];
+        }
+    }
+    output[n] = '\0';
+    return true;
+}
+
 int app_format_record(char *buffer, size_t capacity, const char *room,
                       const char *device, const app_sample_t *s, int rssi)
 {
