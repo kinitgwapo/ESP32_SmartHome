@@ -28,9 +28,15 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
-      - name: Compile strict C tests with sanitizers
+      - name: Compile strict C tests with static analysis
         run: >-
           gcc -std=c11 -Wall -Wextra -Werror -fanalyzer
+          -I include src/app_logic.c tests/test_logic.c -o tests/logic_tests
+      - name: Run analyzed tests
+        run: ./tests/logic_tests
+      - name: Compile memory and undefined behavior checks
+        run: >-
+          gcc -std=c11 -Wall -Wextra -Werror
           -fsanitize=address,undefined -fno-omit-frame-pointer
           -I include src/app_logic.c tests/test_logic.c -o tests/logic_tests
       - name: Run boundary and protocol tests
