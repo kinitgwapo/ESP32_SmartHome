@@ -116,10 +116,10 @@ void app_sensors_start(app_runtime_t *runtime)
         .mode = GPIO_MODE_INPUT};
     ESP_ERROR_CHECK(gpio_config(&light));
 #endif
-    configASSERT(xTaskCreatePinnedToCore(input_task, "motion", 3072, NULL, 6,
-                                         &input_task_handle, 1) == pdPASS);
+    if (xTaskCreatePinnedToCore(input_task, "motion", 3072, NULL, 6,
+                                &input_task_handle, 1) != pdPASS) ESP_ERROR_CHECK(ESP_ERR_NO_MEM);
     ESP_ERROR_CHECK(gpio_install_isr_service(0));
     ESP_ERROR_CHECK(gpio_isr_handler_add(APP_PIR_PIN, motion_interrupt, NULL));
-    configASSERT(xTaskCreatePinnedToCore(sensor_task, "sensors", 4096, runtime, 4,
-                                         NULL, 1) == pdPASS);
+    if (xTaskCreatePinnedToCore(sensor_task, "sensors", 4096, runtime, 4,
+                                NULL, 1) != pdPASS) ESP_ERROR_CHECK(ESP_ERR_NO_MEM);
 }

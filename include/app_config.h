@@ -23,13 +23,23 @@
 
 #ifndef APP_INFLUX_URL
 #define APP_INFLUX_URL ""
+#endif
+#ifndef APP_INFLUX_ORG
 #define APP_INFLUX_ORG ""
+#endif
+#ifndef APP_INFLUX_BUCKET
 #define APP_INFLUX_BUCKET ""
+#endif
+#ifndef APP_INFLUX_TOKEN
 #define APP_INFLUX_TOKEN ""
 #endif
 #ifndef APP_MQTT_URI
 #define APP_MQTT_URI ""
+#endif
+#ifndef APP_MQTT_USERNAME
 #define APP_MQTT_USERNAME ""
+#endif
+#ifndef APP_MQTT_PASSWORD
 #define APP_MQTT_PASSWORD ""
 #endif
 #ifndef APP_TOPIC_NAMESPACE
@@ -66,6 +76,8 @@
 #endif
 #ifndef APP_SERVO_LOCK_US
 #define APP_SERVO_LOCK_US 1000
+#endif
+#ifndef APP_SERVO_UNLOCK_US
 #define APP_SERVO_UNLOCK_US 1500
 #endif
 #define APP_SAMPLE_INTERVAL_MS 1000

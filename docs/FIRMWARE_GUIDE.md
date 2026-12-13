@@ -194,6 +194,8 @@ The callback validates the message and enqueues its request time without
 waiting for servo movement. The servo task performs PWM changes and manages
 the monotonic deadline independently of Wi-Fi, UTC adjustments and cloud I/O.
 Commands that have waited over two seconds in the queue are discarded.
+Servo position changes notify the MQTT setup task; even MQTT outbox operations
+run there, so waiting for an MQTT mutex does not delay the servo's return.
 Command-to-PWM time is a software scheduling measurement, not motor travel time.
 Retained state can be stale while a device is offline; inspect connection logs.
 Use a broker ACL permitting only your group's authorized publisher to write

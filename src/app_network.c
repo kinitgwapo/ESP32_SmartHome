@@ -179,5 +179,6 @@ void app_network_start(app_runtime_t *runtime)
         ESP_LOGW(TAG, "Influx upload disabled: set private HTTPS configuration");
         return;
     }
-    configASSERT(xTaskCreate(transmit_task, "influx", 12288, NULL, 3, NULL) == pdPASS);
+    if (xTaskCreate(transmit_task, "influx", 12288, NULL, 3, NULL) != pdPASS)
+        ESP_ERROR_CHECK(ESP_ERR_NO_MEM);
 }

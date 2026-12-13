@@ -15,8 +15,10 @@
 static const char *TAG = "door";
 static QueueHandle_t commands;
 static TaskHandle_t mqtt_manager_handle;
-static _Atomic(esp_mqtt_client_handle_t) client;
+static esp_mqtt_client_handle_t client;
 static atomic_bool unlocked;
+#define MQTT_CONNECTED_NOTIFY BIT0
+#define POSITION_NOTIFY BIT1
 
 static void publish_position(void)
 {
@@ -24,15 +26,18 @@ static void publish_position(void)
         atomic_load(&unlocked) ? "UNLOCKED" : "LOCKED", 0, 1, true, true);
 }
 
-static void set_position(bool open)
+static int64_t set_position(bool open)
 {
     unsigned pulse = open ? APP_SERVO_UNLOCK_US : APP_SERVO_LOCK_US;
     uint32_t duty = (uint32_t)((uint64_t)pulse * (1U << 14) / 20000U);
     ESP_ERROR_CHECK(ledc_set_duty(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0, duty));
     ESP_ERROR_CHECK(ledc_update_duty(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0));
+    int64_t applied_at = esp_timer_get_time();
     atomic_store(&unlocked, open);
+    /* Even outbox enqueue can wait for an MQTT mutex: keep it off this task. */
+    if (mqtt_manager_handle) xTaskNotify(mqtt_manager_handle, POSITION_NOTIFY, eSetBits);
     ESP_LOGI(TAG, "PWM target=%s pulse_us=%u", open ? "UNLOCKED" : "LOCKED", pulse);
-    publish_position();
+    return applied_at;
 }
 
 static void door_task(void *unused)
@@ -55,8 +60,8 @@ static void door_task(void *unused)
             continue;
         }
         if (app_door_update(&door, now, true, APP_UNLOCK_DURATION_US)) {
-            set_position(door.unlocked);
-            ESP_LOGI(TAG, "Command-to-PWM scheduling_us=%" PRId64, now - requested_at);
+            int64_t applied_at = set_position(door.unlocked);
+            ESP_LOGI(TAG, "Command-to-PWM scheduling_us=%" PRId64, applied_at - requested_at);
         } else {
             ESP_LOGI(TAG, "Already unlocked; original return deadline unchanged");
         }
@@ -69,7 +74,7 @@ static void mqtt_event(void *arg, esp_event_base_t base, int32_t id, void *data)
     (void)base;
     esp_mqtt_event_handle_t event = data;
     if (id == MQTT_EVENT_CONNECTED) {
-        xTaskNotifyGive(mqtt_manager_handle);
+        xTaskNotify(mqtt_manager_handle, MQTT_CONNECTED_NOTIFY, eSetBits);
     } else if (id == MQTT_EVENT_DISCONNECTED) {
         ESP_LOGW(TAG, "MQTT disconnected; automatic reconnect enabled");
     } else if (id == MQTT_EVENT_SUBSCRIBED) {
@@ -112,11 +117,14 @@ static void mqtt_manager(void *argument)
     ESP_ERROR_CHECK(esp_mqtt_client_register_event(client, ESP_EVENT_ANY_ID, mqtt_event, NULL));
     ESP_ERROR_CHECK(esp_mqtt_client_start(client));
     for (;;) {
-        ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
+        uint32_t notifications;
+        xTaskNotifyWait(0, UINT32_MAX, &notifications, portMAX_DELAY);
         /* Subscribe outside the MQTT callback, including after reconnection. */
-        int message = esp_mqtt_client_subscribe_single(client, APP_COMMAND_TOPIC, 1);
-        if (message < 0) ESP_LOGW(TAG, "Subscribe failed; reconnect will retry");
-        else ESP_LOGI(TAG, "Subscribed to %s", APP_COMMAND_TOPIC);
+        if (notifications & MQTT_CONNECTED_NOTIFY) {
+            int message = esp_mqtt_client_subscribe_single(client, APP_COMMAND_TOPIC, 1);
+            if (message < 0) ESP_LOGW(TAG, "Subscribe failed; reconnect will retry");
+            else ESP_LOGI(TAG, "Subscribed to %s", APP_COMMAND_TOPIC);
+        }
         publish_position();
     }
 }
@@ -133,14 +141,16 @@ void app_door_start(app_runtime_t *runtime)
     ESP_ERROR_CHECK(ledc_channel_config(&channel));
     commands = xQueueCreate(1, sizeof(int64_t));
     configASSERT(commands);
-    configASSERT(xTaskCreatePinnedToCore(door_task, "servo", 4096, NULL, 5, NULL, 1) == pdPASS);
     if (strncmp(APP_MQTT_URI, "mqtts://", 8) ||
         strstr(APP_TOPIC_NAMESPACE, "replace-with")) {
         ESP_LOGW(TAG, "MQTT disabled: configure TLS URI and a unique group topic");
-        return;
+    } else {
+        /* Publish the handle before the servo task can send notifications. */
+        if (xTaskCreate(mqtt_manager, "mqtt_setup", 4096, runtime, 3,
+                        &mqtt_manager_handle) != pdPASS) ESP_ERROR_CHECK(ESP_ERR_NO_MEM);
     }
-    configASSERT(xTaskCreate(mqtt_manager, "mqtt_setup", 4096, runtime, 3,
-                             &mqtt_manager_handle) == pdPASS);
+    if (xTaskCreatePinnedToCore(door_task, "servo", 4096, NULL, 5, NULL, 1) != pdPASS)
+        ESP_ERROR_CHECK(ESP_ERR_NO_MEM);
 }
 #else
 void app_door_start(app_runtime_t *runtime) { (void)runtime; }
