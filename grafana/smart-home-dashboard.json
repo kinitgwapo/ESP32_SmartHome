@@ -1,0 +1,1167 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "description": "Four-room ESP32 monitoring. Live cards require data within 30 seconds; historical panels follow the time selector.",
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "id": 50807295094784,
+  "liveNow": false,
+  "panels": [
+    {
+      "id": 100,
+      "title": "Smart home / four rooms",
+      "type": "text",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 3
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "ag6n7vyl2sbnka"
+      },
+      "description": "",
+      "transparent": false,
+      "targets": [],
+      "maxDataPoints": 300,
+      "interval": "5s",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#FFFFFF"
+          },
+          "noValue": "No recent reading",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#A6A6A6",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "## Four rooms. One clear view.\nESP32 sensor monitoring \u00b7 DHT11 / PIR / light\n\n**Live cards:** readings received in the last 30 seconds. **History:** selected time range. Missing data stays unknown; it is never replaced with zero."
+      }
+    },
+    {
+      "id": 101,
+      "title": "Kitchen / data status",
+      "type": "stat",
+      "gridPos": {
+        "x": 0,
+        "y": 3,
+        "w": 6,
+        "h": 3
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "ag6n7vyl2sbnka"
+      },
+      "description": "Recent data means a stored sample is no more than 30 seconds old. This does not verify every sensor or the physical actuator.",
+      "transparent": false,
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "ag6n7vyl2sbnka"
+          },
+          "refId": "A",
+          "rawQuery": true,
+          "rawSql": "SELECT CASE WHEN MAX(time) >= now() - INTERVAL '30 seconds'\n        THEN 1 ELSE 0 END AS \"Kitchen\"\nFROM environment WHERE room = 'kitchen' AND time <= now()",
+          "format": "table",
+          "editorMode": "code",
+          "dataset": "iox"
+        }
+      ],
+      "maxDataPoints": 300,
+      "interval": "5s",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#FFFFFF"
+          },
+          "noValue": "No recent reading",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#A6A6A6",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "No recent data",
+                  "color": "#A6A6A6"
+                },
+                "1": {
+                  "text": "Receiving",
+                  "color": "#FFFFFF"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value"
+      }
+    },
+    {
+      "id": 102,
+      "title": "Bathroom / data status",
+      "type": "stat",
+      "gridPos": {
+        "x": 6,
+        "y": 3,
+        "w": 6,
+        "h": 3
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "ag6n7vyl2sbnka"
+      },
+      "description": "Recent data means a stored sample is no more than 30 seconds old. This does not verify every sensor or the physical actuator.",
+      "transparent": false,
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "ag6n7vyl2sbnka"
+          },
+          "refId": "A",
+          "rawQuery": true,
+          "rawSql": "SELECT CASE WHEN MAX(time) >= now() - INTERVAL '30 seconds'\n        THEN 1 ELSE 0 END AS \"Bathroom\"\nFROM environment WHERE room = 'bathroom' AND time <= now()",
+          "format": "table",
+          "editorMode": "code",
+          "dataset": "iox"
+        }
+      ],
+      "maxDataPoints": 300,
+      "interval": "5s",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#FFFFFF"
+          },
+          "noValue": "No recent reading",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#A6A6A6",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "No recent data",
+                  "color": "#A6A6A6"
+                },
+                "1": {
+                  "text": "Receiving",
+                  "color": "#FFFFFF"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value"
+      }
+    },
+    {
+      "id": 103,
+      "title": "Bedroom / data status",
+      "type": "stat",
+      "gridPos": {
+        "x": 12,
+        "y": 3,
+        "w": 6,
+        "h": 3
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "ag6n7vyl2sbnka"
+      },
+      "description": "Recent data means a stored sample is no more than 30 seconds old. This does not verify every sensor or the physical actuator.",
+      "transparent": false,
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "ag6n7vyl2sbnka"
+          },
+          "refId": "A",
+          "rawQuery": true,
+          "rawSql": "SELECT CASE WHEN MAX(time) >= now() - INTERVAL '30 seconds'\n        THEN 1 ELSE 0 END AS \"Bedroom\"\nFROM environment WHERE room = 'bedroom' AND time <= now()",
+          "format": "table",
+          "editorMode": "code",
+          "dataset": "iox"
+        }
+      ],
+      "maxDataPoints": 300,
+      "interval": "5s",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#FFFFFF"
+          },
+          "noValue": "No recent reading",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#A6A6A6",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "No recent data",
+                  "color": "#A6A6A6"
+                },
+                "1": {
+                  "text": "Receiving",
+                  "color": "#FFFFFF"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value"
+      }
+    },
+    {
+      "id": 104,
+      "title": "Living room / data status",
+      "type": "stat",
+      "gridPos": {
+        "x": 18,
+        "y": 3,
+        "w": 6,
+        "h": 3
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "ag6n7vyl2sbnka"
+      },
+      "description": "Recent data means a stored sample is no more than 30 seconds old. This does not verify every sensor or the physical actuator.",
+      "transparent": false,
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "ag6n7vyl2sbnka"
+          },
+          "refId": "A",
+          "rawQuery": true,
+          "rawSql": "SELECT CASE WHEN MAX(time) >= now() - INTERVAL '30 seconds'\n        THEN 1 ELSE 0 END AS \"Living room\"\nFROM environment WHERE room IN ('livingroom', 'living_room') AND time <= now()",
+          "format": "table",
+          "editorMode": "code",
+          "dataset": "iox"
+        }
+      ],
+      "maxDataPoints": 300,
+      "interval": "5s",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#FFFFFF"
+          },
+          "noValue": "No recent reading",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#A6A6A6",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "No recent data",
+                  "color": "#A6A6A6"
+                },
+                "1": {
+                  "text": "Receiving",
+                  "color": "#FFFFFF"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value"
+      }
+    },
+    {
+      "id": 110,
+      "title": "Temperature / live",
+      "type": "stat",
+      "gridPos": {
+        "x": 0,
+        "y": 6,
+        "w": 12,
+        "h": 5
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "ag6n7vyl2sbnka"
+      },
+      "description": "Most recent valid reading per room within the last 30 seconds, regardless of the historical time selector. Older readings are hidden.",
+      "transparent": false,
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "ag6n7vyl2sbnka"
+          },
+          "refId": "A",
+          "rawQuery": true,
+          "rawSql": "WITH recent AS (\n    SELECT room, temperature, ROW_NUMBER() OVER (\n        PARTITION BY CASE WHEN room = 'living_room' THEN 'livingroom' ELSE room END\n        ORDER BY time DESC) AS rn\n    FROM environment\n    WHERE time >= now() - INTERVAL '30 seconds' AND time <= now()\n      AND temperature IS NOT NULL\n)\nSELECT MAX(CASE WHEN room = 'kitchen' THEN temperature END) AS \"Kitchen\",\n    MAX(CASE WHEN room = 'bathroom' THEN temperature END) AS \"Bathroom\",\n    MAX(CASE WHEN room = 'bedroom' THEN temperature END) AS \"Bedroom\",\n    MAX(CASE WHEN room IN ('livingroom', 'living_room') THEN temperature END) AS \"Living room\" FROM recent WHERE rn = 1",
+          "format": "table",
+          "editorMode": "code",
+          "dataset": "iox"
+        }
+      ],
+      "maxDataPoints": 300,
+      "interval": "5s",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#FFFFFF"
+          },
+          "noValue": "No recent reading",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#A6A6A6",
+                "value": null
+              }
+            ]
+          },
+          "unit": "celsius",
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "orientation": "horizontal",
+        "textMode": "value_and_name",
+        "wideLayout": true,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 111,
+      "title": "Humidity / live",
+      "type": "stat",
+      "gridPos": {
+        "x": 12,
+        "y": 6,
+        "w": 12,
+        "h": 5
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "ag6n7vyl2sbnka"
+      },
+      "description": "Most recent valid reading per room within the last 30 seconds, regardless of the historical time selector. Older readings are hidden.",
+      "transparent": false,
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "ag6n7vyl2sbnka"
+          },
+          "refId": "A",
+          "rawQuery": true,
+          "rawSql": "WITH recent AS (\n    SELECT room, humidity, ROW_NUMBER() OVER (\n        PARTITION BY CASE WHEN room = 'living_room' THEN 'livingroom' ELSE room END\n        ORDER BY time DESC) AS rn\n    FROM environment\n    WHERE time >= now() - INTERVAL '30 seconds' AND time <= now()\n      AND humidity IS NOT NULL\n)\nSELECT MAX(CASE WHEN room = 'kitchen' THEN humidity END) AS \"Kitchen\",\n    MAX(CASE WHEN room = 'bathroom' THEN humidity END) AS \"Bathroom\",\n    MAX(CASE WHEN room = 'bedroom' THEN humidity END) AS \"Bedroom\",\n    MAX(CASE WHEN room IN ('livingroom', 'living_room') THEN humidity END) AS \"Living room\" FROM recent WHERE rn = 1",
+          "format": "table",
+          "editorMode": "code",
+          "dataset": "iox"
+        }
+      ],
+      "maxDataPoints": 300,
+      "interval": "5s",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#FFFFFF"
+          },
+          "noValue": "No recent reading",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#A6A6A6",
+                "value": null
+              }
+            ]
+          },
+          "unit": "percent",
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "orientation": "horizontal",
+        "textMode": "value_and_name",
+        "wideLayout": true,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 120,
+      "title": "Temperature / history",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 11,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "ag6n7vyl2sbnka"
+      },
+      "description": "Average per time bucket. Bucket size adapts to the selected range. Room labels include both legacy living_room and firmware livingroom tags.",
+      "transparent": false,
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "ag6n7vyl2sbnka"
+          },
+          "refId": "A",
+          "rawQuery": true,
+          "rawSql": "WITH binned AS (\nSELECT $__dateBin(time) AS time,\n    AVG(CASE WHEN room = 'kitchen' THEN temperature END) AS \"Kitchen\",\n    AVG(CASE WHEN room = 'bathroom' THEN temperature END) AS \"Bathroom\",\n    AVG(CASE WHEN room = 'bedroom' THEN temperature END) AS \"Bedroom\",\n    AVG(CASE WHEN room IN ('livingroom', 'living_room') THEN temperature END) AS \"Living room\"\nFROM environment\nWHERE $__timeFilter(time) AND temperature IS NOT NULL\nGROUP BY 1\n), gaps AS (\nSELECT time, LEAD(time) OVER (ORDER BY time) AS next_time FROM binned\n)\nSELECT * FROM binned\nUNION ALL\nSELECT time + $__interval AS time, CAST(NULL AS DOUBLE) AS \"Kitchen\", CAST(NULL AS DOUBLE) AS \"Bathroom\", CAST(NULL AS DOUBLE) AS \"Bedroom\", CAST(NULL AS DOUBLE) AS \"Living room\"\nFROM gaps WHERE next_time IS NULL OR next_time > time + $__interval\nORDER BY 1 ASC",
+          "format": "table",
+          "editorMode": "code",
+          "dataset": "iox"
+        }
+      ],
+      "maxDataPoints": 300,
+      "interval": "5s",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#FFFFFF"
+          },
+          "noValue": "No recent reading",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#A6A6A6",
+                "value": null
+              }
+            ]
+          },
+          "unit": "celsius",
+          "decimals": 1,
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "auto",
+            "spanNulls": false,
+            "lineInterpolation": "linear",
+            "axisPlacement": "auto",
+            "axisCenteredZero": false,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Kitchen"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FFFFFF"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "solid"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Bathroom"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#D1D1D1"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "solid"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Bedroom"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#A6A6A6"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "solid"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Living room"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#737373"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    6,
+                    4
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 121,
+      "title": "Humidity / history",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 11,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "ag6n7vyl2sbnka"
+      },
+      "description": "Average per time bucket. Bucket size adapts to the selected range. Room labels include both legacy living_room and firmware livingroom tags.",
+      "transparent": false,
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "ag6n7vyl2sbnka"
+          },
+          "refId": "A",
+          "rawQuery": true,
+          "rawSql": "WITH binned AS (\nSELECT $__dateBin(time) AS time,\n    AVG(CASE WHEN room = 'kitchen' THEN humidity END) AS \"Kitchen\",\n    AVG(CASE WHEN room = 'bathroom' THEN humidity END) AS \"Bathroom\",\n    AVG(CASE WHEN room = 'bedroom' THEN humidity END) AS \"Bedroom\",\n    AVG(CASE WHEN room IN ('livingroom', 'living_room') THEN humidity END) AS \"Living room\"\nFROM environment\nWHERE $__timeFilter(time) AND humidity IS NOT NULL\nGROUP BY 1\n), gaps AS (\nSELECT time, LEAD(time) OVER (ORDER BY time) AS next_time FROM binned\n)\nSELECT * FROM binned\nUNION ALL\nSELECT time + $__interval AS time, CAST(NULL AS DOUBLE) AS \"Kitchen\", CAST(NULL AS DOUBLE) AS \"Bathroom\", CAST(NULL AS DOUBLE) AS \"Bedroom\", CAST(NULL AS DOUBLE) AS \"Living room\"\nFROM gaps WHERE next_time IS NULL OR next_time > time + $__interval\nORDER BY 1 ASC",
+          "format": "table",
+          "editorMode": "code",
+          "dataset": "iox"
+        }
+      ],
+      "maxDataPoints": 300,
+      "interval": "5s",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#FFFFFF"
+          },
+          "noValue": "No recent reading",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#A6A6A6",
+                "value": null
+              }
+            ]
+          },
+          "unit": "percent",
+          "decimals": 1,
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "auto",
+            "spanNulls": false,
+            "lineInterpolation": "linear",
+            "axisPlacement": "auto",
+            "axisCenteredZero": false,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          },
+          "min": 0,
+          "max": 100
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Kitchen"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FFFFFF"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "solid"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Bathroom"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#D1D1D1"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "solid"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Bedroom"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#A6A6A6"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "solid"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Living room"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#737373"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    6,
+                    4
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 130,
+      "title": "Motion / history",
+      "type": "state-timeline",
+      "gridPos": {
+        "x": 0,
+        "y": 19,
+        "w": 24,
+        "h": 7
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "ag6n7vyl2sbnka"
+      },
+      "description": "Motion seen at least once in each adaptive time bucket. A longer range summarizes short events; use a short range for detailed inspection. Missing bins are unknown.",
+      "transparent": false,
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "ag6n7vyl2sbnka"
+          },
+          "refId": "A",
+          "rawQuery": true,
+          "rawSql": "WITH binned AS (\nSELECT $__dateBin(time) AS time,\n    MAX(CASE WHEN room = 'kitchen' THEN motion END) AS \"Kitchen\",\n    MAX(CASE WHEN room = 'bathroom' THEN motion END) AS \"Bathroom\",\n    MAX(CASE WHEN room = 'bedroom' THEN motion END) AS \"Bedroom\",\n    MAX(CASE WHEN room IN ('livingroom', 'living_room') THEN motion END) AS \"Living room\"\nFROM environment\nWHERE $__timeFilter(time) AND motion IS NOT NULL\nGROUP BY 1\n), gaps AS (\nSELECT time, LEAD(time) OVER (ORDER BY time) AS next_time FROM binned\n)\nSELECT * FROM binned\nUNION ALL\nSELECT time + $__interval AS time, CAST(NULL AS DOUBLE) AS \"Kitchen\", CAST(NULL AS DOUBLE) AS \"Bathroom\", CAST(NULL AS DOUBLE) AS \"Bedroom\", CAST(NULL AS DOUBLE) AS \"Living room\"\nFROM gaps WHERE next_time IS NULL OR next_time > time + $__interval\nORDER BY 1 ASC",
+          "format": "table",
+          "editorMode": "code",
+          "dataset": "iox"
+        }
+      ],
+      "maxDataPoints": 300,
+      "interval": "5s",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "noValue": "No recent reading",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#A6A6A6",
+                "value": null
+              }
+            ]
+          },
+          "min": 0,
+          "max": 1,
+          "decimals": 0,
+          "custom": {
+            "lineWidth": 0,
+            "fillOpacity": 90,
+            "spanNulls": false
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Clear",
+                  "color": "#737373"
+                },
+                "1": {
+                  "text": "Motion",
+                  "color": "#FFFFFF"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "mergeValues": true,
+        "showValue": "never",
+        "rowHeight": 0.7,
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 140,
+      "title": "Light level / live",
+      "type": "stat",
+      "gridPos": {
+        "x": 0,
+        "y": 26,
+        "w": 24,
+        "h": 4
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "ag6n7vyl2sbnka"
+      },
+      "description": "Photoresistor threshold state, not a lamp command or a lux measurement. Calibrate each room before interpreting bright or dark.",
+      "transparent": false,
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "ag6n7vyl2sbnka"
+          },
+          "refId": "A",
+          "rawQuery": true,
+          "rawSql": "WITH recent AS (\n    SELECT room, light, ROW_NUMBER() OVER (\n        PARTITION BY CASE WHEN room = 'living_room' THEN 'livingroom' ELSE room END\n        ORDER BY time DESC) AS rn\n    FROM environment\n    WHERE time >= now() - INTERVAL '30 seconds' AND time <= now()\n      AND light IS NOT NULL\n)\nSELECT MAX(CASE WHEN room = 'kitchen' THEN light END) AS \"Kitchen\",\n    MAX(CASE WHEN room = 'bathroom' THEN light END) AS \"Bathroom\",\n    MAX(CASE WHEN room = 'bedroom' THEN light END) AS \"Bedroom\",\n    MAX(CASE WHEN room IN ('livingroom', 'living_room') THEN light END) AS \"Living room\" FROM recent WHERE rn = 1",
+          "format": "table",
+          "editorMode": "code",
+          "dataset": "iox"
+        }
+      ],
+      "maxDataPoints": 300,
+      "interval": "5s",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#FFFFFF"
+          },
+          "noValue": "No recent reading",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#A6A6A6",
+                "value": null
+              }
+            ]
+          },
+          "min": 0,
+          "max": 1,
+          "decimals": 0,
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Below threshold",
+                  "color": "#A6A6A6"
+                },
+                "1": {
+                  "text": "Above threshold",
+                  "color": "#FFFFFF"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "orientation": "horizontal",
+        "textMode": "value_and_name",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 141,
+      "title": "Light threshold / history",
+      "type": "state-timeline",
+      "gridPos": {
+        "x": 0,
+        "y": 30,
+        "w": 24,
+        "h": 6
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "ag6n7vyl2sbnka"
+      },
+      "description": "Above threshold means at least one reading in the time bucket was 1. These are sensor states, not lamp ON/OFF states.",
+      "transparent": false,
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "ag6n7vyl2sbnka"
+          },
+          "refId": "A",
+          "rawQuery": true,
+          "rawSql": "WITH binned AS (\nSELECT $__dateBin(time) AS time,\n    MAX(CASE WHEN room = 'kitchen' THEN light END) AS \"Kitchen\",\n    MAX(CASE WHEN room = 'bathroom' THEN light END) AS \"Bathroom\",\n    MAX(CASE WHEN room = 'bedroom' THEN light END) AS \"Bedroom\",\n    MAX(CASE WHEN room IN ('livingroom', 'living_room') THEN light END) AS \"Living room\"\nFROM environment\nWHERE $__timeFilter(time) AND light IS NOT NULL\nGROUP BY 1\n), gaps AS (\nSELECT time, LEAD(time) OVER (ORDER BY time) AS next_time FROM binned\n)\nSELECT * FROM binned\nUNION ALL\nSELECT time + $__interval AS time, CAST(NULL AS DOUBLE) AS \"Kitchen\", CAST(NULL AS DOUBLE) AS \"Bathroom\", CAST(NULL AS DOUBLE) AS \"Bedroom\", CAST(NULL AS DOUBLE) AS \"Living room\"\nFROM gaps WHERE next_time IS NULL OR next_time > time + $__interval\nORDER BY 1 ASC",
+          "format": "table",
+          "editorMode": "code",
+          "dataset": "iox"
+        }
+      ],
+      "maxDataPoints": 300,
+      "interval": "5s",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "noValue": "No recent reading",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#A6A6A6",
+                "value": null
+              }
+            ]
+          },
+          "min": 0,
+          "max": 1,
+          "decimals": 0,
+          "custom": {
+            "lineWidth": 0,
+            "fillOpacity": 90,
+            "spanNulls": false
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Below threshold",
+                  "color": "#737373"
+                },
+                "1": {
+                  "text": "Above threshold",
+                  "color": "#FFFFFF"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "mergeValues": true,
+        "showValue": "never",
+        "rowHeight": 0.7,
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      }
+    }
+  ],
+  "preload": false,
+  "refresh": "5s",
+  "schemaVersion": 42,
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "timepicker": {
+    "refresh_intervals": [
+      "5s",
+      "10s",
+      "30s",
+      "1m",
+      "5m"
+    ]
+  },
+  "timezone": "Asia/Singapore",
+  "title": "Smart Home Monitoring",
+  "uid": "levzskv",
+  "version": 41,
+  "tags": [
+    "esp32",
+    "bca152",
+    "smart-home"
+  ]
+}
