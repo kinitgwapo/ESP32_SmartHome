@@ -4,6 +4,21 @@
 #include <stdio.h>
 #include <string.h>
 
+bool app_door_update(app_door_state_t *door, int64_t now, bool unlock, int64_t hold_us)
+{
+    if (!door || hold_us <= 0) return false;
+    if (door->unlocked && now >= door->deadline_us) {
+        door->unlocked = false;
+        return true;
+    }
+    if (!door->unlocked && unlock) {
+        door->unlocked = true;
+        door->deadline_us = now + hold_us;
+        return true;
+    }
+    return false;
+}
+
 bool app_dht11_decode(const uint8_t b[5], float *temperature, float *humidity)
 {
     if (!b || !temperature || !humidity ||

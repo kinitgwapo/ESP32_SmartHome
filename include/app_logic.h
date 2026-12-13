@@ -11,6 +11,9 @@ typedef struct {
     uint32_t sequence, dropped, invalid;
 } app_sample_t;
 
+typedef struct { bool unlocked; int64_t deadline_us; } app_door_state_t;
+bool app_door_update(app_door_state_t *door, int64_t now, bool unlock, int64_t hold_us);
+
 bool app_dht11_decode(const uint8_t bytes[5], float *temperature, float *humidity);
 bool app_dht11_pulses(const uint16_t *durations, const uint8_t *levels,
                       size_t count, float *temperature, float *humidity);

@@ -6,6 +6,14 @@
 
 int main(void)
 {
+    app_door_state_t door = {0};
+    assert(app_door_update(&door, 100, true, 5000000));
+    assert(door.unlocked && door.deadline_us == 5000100);
+    assert(!app_door_update(&door, 200, true, 5000000));
+    assert(door.deadline_us == 5000100); /* Repeated commands cannot extend hold. */
+    assert(!app_door_update(&door, 5000099, false, 5000000));
+    assert(app_door_update(&door, 5000100, true, 5000000));
+    assert(!door.unlocked); /* Deadline has priority over a simultaneous command. */
     float t = -999, h = -999;
     uint8_t bytes[] = {55, 0, 26, 0, 81};
     assert(app_dht11_decode(bytes, &t, &h) && t == 26 && h == 55);

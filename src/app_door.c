@@ -1,0 +1,148 @@
+#include "app_config.h"
+#include "app_runtime.h"
+
+#if APP_ROOM_ID == 3
+#include "app_logic.h"
+#include "driver/ledc.h"
+#include "esp_crt_bundle.h"
+#include "esp_log.h"
+#include "esp_timer.h"
+#include "freertos/task.h"
+#include "mqtt_client.h"
+#include <inttypes.h>
+#include <string.h>
+
+static const char *TAG = "door";
+static QueueHandle_t commands;
+static TaskHandle_t mqtt_manager_handle;
+static esp_mqtt_client_handle_t client;
+static atomic_bool unlocked;
+
+static void publish_position(void)
+{
+    if (client) esp_mqtt_client_enqueue(client, APP_STATE_TOPIC,
+        atomic_load(&unlocked) ? "UNLOCKED" : "LOCKED", 0, 1, true, true);
+}
+
+static void set_position(bool open)
+{
+    unsigned pulse = open ? APP_SERVO_UNLOCK_US : APP_SERVO_LOCK_US;
+    uint32_t duty = (uint32_t)((uint64_t)pulse * (1U << 14) / 20000U);
+    ESP_ERROR_CHECK(ledc_set_duty(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0, duty));
+    ESP_ERROR_CHECK(ledc_update_duty(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0));
+    atomic_store(&unlocked, open);
+    ESP_LOGI(TAG, "PWM target=%s pulse_us=%u", open ? "UNLOCKED" : "LOCKED", pulse);
+    publish_position();
+}
+
+static void door_task(void *unused)
+{
+    (void)unused;
+    app_door_state_t door = {0};
+    set_position(false);
+    for (;;) {
+        int64_t now = esp_timer_get_time();
+        if (app_door_update(&door, now, false, APP_UNLOCK_DURATION_US))
+            set_position(door.unlocked);
+        TickType_t wait = portMAX_DELAY;
+        if (door.unlocked)
+            wait = pdMS_TO_TICKS((door.deadline_us - now + 999) / 1000);
+        int64_t requested_at;
+        if (xQueueReceive(commands, &requested_at, wait) != pdTRUE) continue;
+        now = esp_timer_get_time();
+        if (now - requested_at > 2000000) {
+            ESP_LOGW(TAG, "Ignored stale queued command");
+            continue;
+        }
+        if (app_door_update(&door, now, true, APP_UNLOCK_DURATION_US)) {
+            set_position(door.unlocked);
+            ESP_LOGI(TAG, "Command-to-PWM scheduling_us=%" PRId64, now - requested_at);
+        } else {
+            ESP_LOGI(TAG, "Already unlocked; original return deadline unchanged");
+        }
+    }
+}
+
+static void mqtt_event(void *arg, esp_event_base_t base, int32_t id, void *data)
+{
+    (void)arg;
+    (void)base;
+    esp_mqtt_event_handle_t event = data;
+    if (id == MQTT_EVENT_CONNECTED) {
+        xTaskNotifyGive(mqtt_manager_handle);
+    } else if (id == MQTT_EVENT_DISCONNECTED) {
+        ESP_LOGW(TAG, "MQTT disconnected; automatic reconnect enabled");
+    } else if (id == MQTT_EVENT_SUBSCRIBED) {
+        ESP_LOGI(TAG, "MQTT command subscription acknowledged");
+    } else if (id == MQTT_EVENT_DATA) {
+        if (!app_unlock_valid(event->topic, event->topic_len, event->data,
+            event->data_len, event->total_data_len, event->current_data_offset,
+            event->retain, APP_COMMAND_TOPIC)) {
+            ESP_LOGW(TAG, "Rejected topic/payload, retained command or message fragment");
+            return;
+        }
+        int64_t requested_at = esp_timer_get_time();
+        if (xQueueSend(commands, &requested_at, 0) != pdTRUE)
+            ESP_LOGW(TAG, "Command queue full; ignored duplicate/burst command");
+    } else if (id == MQTT_EVENT_ERROR) {
+        ESP_LOGW(TAG, "MQTT transport error; check URI, TLS, credentials and connectivity");
+    }
+}
+
+static void mqtt_manager(void *argument)
+{
+    app_runtime_t *runtime = argument;
+    xEventGroupWaitBits(runtime->events, APP_WIFI_READY | APP_TIME_READY,
+                         pdFALSE, pdTRUE, portMAX_DELAY);
+    esp_mqtt_client_config_t config = {
+        .broker.address.uri = APP_MQTT_URI,
+        .broker.verification.crt_bundle_attach = esp_crt_bundle_attach,
+        .credentials.client_id = APP_DEVICE_ID,
+        .credentials.username = APP_MQTT_USERNAME[0] ? APP_MQTT_USERNAME : NULL,
+        .credentials.authentication.password = APP_MQTT_PASSWORD[0] ? APP_MQTT_PASSWORD : NULL,
+        .network.reconnect_timeout_ms = 2000,
+        .network.timeout_ms = 3000,
+        .session.keepalive = 15,
+    };
+    client = esp_mqtt_client_init(&config);
+    if (!client) {
+        ESP_LOGE(TAG, "MQTT allocation failed; door remains at resting position");
+        vTaskDelete(NULL);
+        return;
+    }
+    ESP_ERROR_CHECK(esp_mqtt_client_register_event(client, ESP_EVENT_ANY_ID, mqtt_event, NULL));
+    ESP_ERROR_CHECK(esp_mqtt_client_start(client));
+    for (;;) {
+        ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
+        /* Subscribe outside the MQTT callback, including after reconnection. */
+        int message = esp_mqtt_client_subscribe_single(client, APP_COMMAND_TOPIC, 1);
+        if (message < 0) ESP_LOGW(TAG, "Subscribe failed; reconnect will retry");
+        else ESP_LOGI(TAG, "Subscribed to %s", APP_COMMAND_TOPIC);
+        publish_position();
+    }
+}
+
+void app_door_start(app_runtime_t *runtime)
+{
+    ledc_timer_config_t timer = {.speed_mode = LEDC_LOW_SPEED_MODE,
+        .duty_resolution = LEDC_TIMER_14_BIT, .timer_num = LEDC_TIMER_0,
+        .freq_hz = 50, .clk_cfg = LEDC_AUTO_CLK};
+    ESP_ERROR_CHECK(ledc_timer_config(&timer));
+    ledc_channel_config_t channel = {.gpio_num = APP_SERVO_PIN,
+        .speed_mode = LEDC_LOW_SPEED_MODE, .channel = LEDC_CHANNEL_0,
+        .timer_sel = LEDC_TIMER_0};
+    ESP_ERROR_CHECK(ledc_channel_config(&channel));
+    commands = xQueueCreate(1, sizeof(int64_t));
+    configASSERT(commands);
+    configASSERT(xTaskCreatePinnedToCore(door_task, "servo", 4096, NULL, 5, NULL, 1) == pdPASS);
+    if (strncmp(APP_MQTT_URI, "mqtts://", 8) ||
+        strstr(APP_TOPIC_NAMESPACE, "replace-with")) {
+        ESP_LOGW(TAG, "MQTT disabled: configure TLS URI and a unique group topic");
+        return;
+    }
+    configASSERT(xTaskCreate(mqtt_manager, "mqtt_setup", 4096, runtime, 3,
+                             &mqtt_manager_handle) == pdPASS);
+}
+#else
+void app_door_start(app_runtime_t *runtime) { (void)runtime; }
+#endif
