@@ -12,7 +12,7 @@ and optional Live streaming do not replace its acceptance tests.
 | Timestamped, room-tagged InfluxDB records (pp. 3-4) | Implemented; fresh kitchen uploads verified. Need simultaneous fresh records from the other rooms. |
 | Grafana temperature, humidity, motion, light, range selector and legends (p. 4) | Present. SQL reads InfluxDB; optional Live frames supplement it. Light is a photoresistor threshold, not lamp power or calibrated lux. |
 | At least one meaningful alert (p. 4) | Temperature >35 C for one minute is configured but paused. Firing/recovery and any claimed notification delivery need demonstration. |
-| MQTT living-room servo: valid command, timed return, invalid command rejection, reconnect (p. 4) | Firmware implemented; broker configuration and physical MQTT/servo validation remain pending. The chosen return delay is five seconds; the PDF asks for a documented delay, not a specific five seconds. |
+| MQTT living-room servo: valid command, timed return, invalid command rejection, reconnect (p. 4) | Firmware implemented; EMQX configured and computer TLS login/subscription passed. On-board MQTT and physical servo validation remain pending. The chosen return delay is five seconds; the PDF asks for a documented delay, not a specific five seconds. |
 | Recovery and continued acquisition during actuation (pp. 4-5) | Host logic/build checks passed; deliberate physical Wi-Fi/MQTT interruption and concurrent servo tests remain pending. |
 | Four boards running together for at least five minutes (p. 5) | Pending. Record start/end times, drops/invalid reads and recovery observations. |
 | Reproducible GitHub source, per-node diagrams/photos, report and demo video (p. 5) | Source, guides and dashboard export exist. Complete actual wiring evidence, acceptance results and the physical demonstration video. |
@@ -25,3 +25,9 @@ Document the actual parts, electrical interfaces and accuracy limitations.
 Status: the implementation follows the lab architecture, but the project is
 **not yet fully demonstrated or ready to mark complete**. Visual polish and
 successful builds do not establish physical acceptance (p. 6).
+
+Subsequent physical checkpoint: living-room S3 identity/flash size and COM10
+upload were verified. Startup acquisition runs, but Wi-Fi provisioning and a
+DHT11 NO DATA issue remain. EMQX computer-side TLS authentication/subscription
+passed; on-board MQTT and physical servo acceptance have not been demonstrated.
+See [S3 flash checkpoint](S3_FLASH_CHECKPOINT.md).

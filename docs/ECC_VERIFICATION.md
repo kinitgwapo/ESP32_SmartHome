@@ -4,6 +4,11 @@ Checked December 14, 2026 (Singapore time), using ECC's verification-loop and
 security-review workflows. This report separates source checks from deployment
 and physical acceptance. It does not claim a delay-free system.
 
+This records the version-60 deployment checkpoint. The subsequent
+[S3 flash checkpoint](S3_FLASH_CHECKPOINT.md) supersedes its pending broker/flash
+status: EMQX computer login passed and the S3 is flashed, with on-board network,
+DHT11 and servo acceptance still pending.
+
 ## Verification result
 
 | Phase | Result and scope |
