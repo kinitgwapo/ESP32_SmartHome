@@ -1,6 +1,7 @@
 #include "app_config.h"
 #include "app_logic.h"
 #include "app_runtime.h"
+#include "app_portal.h"
 #include "esp_crt_bundle.h"
 #include "esp_event.h"
 #include "esp_http_client.h"
@@ -24,23 +25,27 @@ static void time_synchronized(struct timeval *time)
 {
     if (time->tv_sec >= 1700000000) {
         xEventGroupSetBits(state->events, APP_TIME_READY);
-        ESP_LOGI(TAG, "UTC synchronized; timestamped upload enabled");
+        ESP_LOGI("CLOCK", "SYNCED | UTC timestamps ready; cloud upload may proceed");
     }
 }
 
 static void connection_event(void *arg, esp_event_base_t base, int32_t id, void *data)
 {
     (void)arg;
-    (void)data;
     if (base == IP_EVENT && id == IP_EVENT_STA_GOT_IP) {
+        const ip_event_got_ip_t *event = data;
         xEventGroupSetBits(state->events, APP_WIFI_READY);
-        ESP_LOGI(TAG, "Wi-Fi has IP; requesting time synchronization");
+        ESP_LOGI("WIFI", "CONNECTED | IP:" IPSTR " | requesting UTC time", IP2STR(&event->ip_info.ip));
         esp_err_t err = esp_netif_sntp_start();
         if (err != ESP_OK) ESP_LOGW(TAG, "SNTP start: %s", esp_err_to_name(err));
     } else if ((base == WIFI_EVENT && id == WIFI_EVENT_STA_DISCONNECTED) ||
                (base == IP_EVENT && id == IP_EVENT_STA_LOST_IP)) {
         xEventGroupClearBits(state->events, APP_WIFI_READY);
-        ESP_LOGW(TAG, "Wi-Fi offline; sensing continues, reconnect is automatic");
+        if (base == WIFI_EVENT) {
+            const wifi_event_sta_disconnected_t *event = data;
+            ESP_LOGW("WIFI", "OFFLINE | reason:%u | sensor monitoring continues",
+                     (unsigned)event->reason);
+        } else ESP_LOGW("WIFI", "IP LOST | waiting for Wi-Fi recovery");
     }
 }
 
@@ -102,6 +107,8 @@ static void transmit_task(void *unused)
     ESP_ERROR_CHECK(esp_http_client_set_header(client, "Authorization", authorization));
     ESP_ERROR_CHECK(esp_http_client_set_header(client, "Content-Type", "text/plain; charset=utf-8"));
     char body[APP_BATCH_SIZE * 384];
+    unsigned successful_batches = 0;
+    bool previous_failure = false;
     for (;;) {
         xEventGroupWaitBits(state->events, APP_WIFI_READY | APP_TIME_READY,
                              pdFALSE, pdTRUE, portMAX_DELAY);
@@ -114,12 +121,17 @@ static void transmit_task(void *unused)
             int64_t started = esp_timer_get_time();
             esp_err_t err = esp_http_client_perform(client);
             int status = esp_http_client_get_status_code(client);
-            ESP_LOGI(TAG, "HTTP status=%d result=%s records=%u duration_us=%" PRId64,
-                     status, esp_err_to_name(err), records, esp_timer_get_time() - started);
             if (err == ESP_OK && status == 204) {
+                if (successful_batches++ % 10 == 0 || previous_failure)
+                    ESP_LOGI("CLOUD", "DELIVERED | HTTP:204 records:%u | send:%" PRId64 "ms | batches:%u",
+                             records, (esp_timer_get_time() - started) / 1000, successful_batches);
+                previous_failure = false;
                 delivered = true;
                 break;
             }
+            previous_failure = true;
+            ESP_LOGW("CLOUD", "SEND FAILED | HTTP:%d %s | attempt:%u/3 records:%u",
+                     status, esp_err_to_name(err), attempt + 1, records);
             /* Redirects/configuration errors need correction, not infinite retries. */
             if (err == ESP_OK && status >= 300 && status < 500 && status != 429) break;
             vTaskDelay(pdMS_TO_TICKS(250U << attempt));
@@ -154,10 +166,13 @@ void app_network_start(app_runtime_t *runtime)
     wifi_cfg_config_t config = WIFI_CFG_DEFAULT_CONFIG();
     config.enable_ap = true;
     config.auto_reconnect = true;
+    config.max_retry_per_network = 1;
     config.retry_interval_ms = 1000;
     config.retry_max_interval_ms = 10000;
     config.max_reconnect_attempts = 0;
     config.stop_provisioning_on_connect = true;
+    /* Let the browser confirm DHCP success before its hotspot disappears. */
+    config.provisioning_teardown_delay_ms = 30000;
     config.http_post_prov_mode = WIFI_HTTP_DISABLED;
     config.http.enable_auth = true;
     config.http.auth_password = APP_PORTAL_PASSWORD;
@@ -167,6 +182,9 @@ void app_network_start(app_runtime_t *runtime)
     snprintf(config.default_ap.ssid, sizeof(config.default_ap.ssid), "Home-%s-%02X%02X",
              APP_ROOM, mac[4], mac[5]);
     snprintf(config.default_ap.password, sizeof(config.default_ap.password), "%s", APP_PORTAL_PASSWORD);
+    ESP_ERROR_CHECK(app_portal_register());
+    ESP_LOGI(TAG, "SETUP | join %s | open http://192.168.4.1 | use private setup password",
+             config.default_ap.ssid);
     err = wifi_cfg_init(&config);
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "Wi-Fi init failed: %s; local sensing continues", esp_err_to_name(err));

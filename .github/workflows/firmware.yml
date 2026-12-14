@@ -28,6 +28,11 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - name: Verify setup portal connection and error handling
+        run: node tests/test_portal.cjs
       - name: Compile strict C tests with static analysis
         run: >-
           gcc -std=c11 -Wall -Wextra -Werror -fanalyzer
