@@ -104,3 +104,9 @@ Result: one physically observed unlock/automatic-return cycle and continued
 acquisition during its hold passed. The earlier non-return was not reproduced;
 its cause is unknown. Repeatability, mechanical calibration, invalid commands,
 recovery and the full four-node acceptance run still require evidence.
+
+Subsequent calibration preparation: the local private S3 configuration was
+widened to 1000/2000 microseconds, built and flash/hash-verified on COM10.
+Source defaults remain unchanged. Physical travel at this wider range is not
+yet tested; the earlier observed pass applies to 1000/1500 microseconds.
+See [servo calibration](SERVO_CALIBRATION.md) for the measurement guide and limits.
