@@ -1,5 +1,11 @@
-function homeZoom(chart,start,stop,step=1000,given) {
+function homeZoom(chart,start,stop,step=1000,given,defaultWindow=0) {
   const span=stop-start;
+  if(!chart.__shZoomChoice||Math.abs((chart.__shRangeSpan??span)-span)>1000) {
+    chart.__shZoomChoice=defaultWindow&&span>defaultWindow?'follow':'full';
+    chart.__shLiveWindowMs=defaultWindow?Math.min(span,defaultWindow):null;
+    chart.__shManualRange=null;
+  }
+  chart.__shRangeSpan=span;
   if(chart.__shManualRange&&(chart.__shManualRange[1]<=start||chart.__shManualRange[0]>=stop)) {
     chart.__shManualRange=null;chart.__shZoomChoice='full';
   }
@@ -8,9 +14,11 @@ function homeZoom(chart,start,stop,step=1000,given) {
   let current=[...bounds];
   function apply(next) {
     current=next;
-    for(const index of [0,1])chart.dispatchAction({type:'dataZoom',dataZoomIndex:index,
+    // Use one owner for a zoom change: a redraw already applies both windows.
+    // Dispatching and rebuilding simultaneously can fight a slider gesture.
+    if(chart.__homeRedraw)chart.__homeRedraw();
+    else for(const index of [0,1])chart.dispatchAction({type:'dataZoom',dataZoomIndex:index,
       startValue:next[0],endValue:next[1]},{silent:true});
-    chart.__homeRedraw?.();
   }
   return {bounds,
     change(factor) {
@@ -23,8 +31,10 @@ function homeZoom(chart,start,stop,step=1000,given) {
       apply([left,left+width]);
     },
     follow() {
-      chart.__shZoomChoice='full';chart.__shFitRecorded=false;chart.__shManualRange=null;
-      chart.__shLiveWindowMs=null;chart.__shWindowPinned=false;apply([start,stop]);
+      chart.__shZoomChoice=defaultWindow&&span>defaultWindow?'follow':'full';
+      chart.__shFitRecorded=false;chart.__shManualRange=null;
+      chart.__shLiveWindowMs=defaultWindow?Math.min(span,defaultWindow):null;
+      chart.__shWindowPinned=false;apply([Math.max(start,stop-(defaultWindow||span)),stop]);
     },
     capture() {
       const z=chart.getOption?.().dataZoom?.[0];
