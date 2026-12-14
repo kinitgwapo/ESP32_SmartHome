@@ -23,3 +23,4 @@ bool app_unlock_valid(const char *topic, size_t topic_len, const char *payload,
                       bool retained, const char *expected_topic);
 int app_format_record(char *buffer, size_t capacity, const char *room,
                       const char *device, const app_sample_t *sample, int rssi);
+int app_format_sample(char *buffer, size_t capacity, const app_sample_t *sample);

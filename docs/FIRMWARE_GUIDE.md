@@ -89,10 +89,51 @@ pio device monitor --port YOUR_PORT --baud 115200
 Substitute the corresponding environment for each other board. Do not flash
 all four environments to one connected board. On first provisioning, connect
 to `Home-ROOM-XXXX`, using your configured password, and open `192.168.4.1`.
-The HTTP configuration username is `admin`; its password is also your configured
-provisioning password. The portal stops after a successful station connection.
+Unlock the page with the same private provisioning password. It sends explicit
+HTTP Basic authentication as `admin`; credentials stay in page memory and are
+not saved in browser storage. Scan results and errors appear on the page.
+Choose a scanned network or type a hidden network's exact name. Select the
+no-password option only for an open network, then use **Save & connect**.
+Saving alone is not considered a successful connection: the page waits for
+the requested network and a DHCP address. The portal stops 30 seconds after
+the board obtains an IP address, allowing the page to show confirmation.
+If the page becomes unreachable before confirmation, it reports that connection
+cannot be verified; check the serial monitor before assuming success or failure.
+
+A manual scan while offline first pauses automatic reconnection so the radio
+can scan. Press Save & connect to resume connection attempts. Buttons are
+disabled during scan/connect operations to avoid overlapping requests. Each
+saved network gets one attempt per reconnect cycle, with bounded backoff
+between cycles. The normal automatic reconnection policy remains enabled.
 Saved Wi-Fi networks are kept in NVS and automatically retried. An NVS error
 is reported without silently erasing provisioned settings.
+
+The setup page is application-owned (`src/portal/`), served through the pinned
+component's asset-provider API. It requires no CDN or package downloads on the
+phone. `tests/test_portal.cjs` exercises API error handling, UTF-8 length checks,
+open-network saving and connection verification. The browser uses timeouts
+and inserts scanned network names as text, not HTML.
+
+### Read the serial monitor
+
+The monitor opens at 115200 baud with RTS/DTR deasserted. Close any other serial
+monitor before uploading. Bootloader messages remain visible; after boot, routine
+Wi-Fi driver information is quieted while warnings and errors remain enabled.
+
+```text
+I (...) READ: #00123 | TEMP:30.8 C | RH:83.0% | PIR:CLEAR | LIGHT:BRIGHT 2300
+I (...) HEALTH: NET:READY | queue:1/60 | dropped:0 invalid:0 | read:49ms stack:2004B
+I (...) CLOUD: DELIVERED | HTTP:204 records:1 | send:180ms | batches:11
+```
+
+This example illustrates the format; its delivery/timing values are not measured
+results. READ appears every second. HEALTH and successful cloud summaries appear
+about every ten samples/batches. Cloud failures are logged immediately, and a
+recovery delivery is shown immediately. `NET:READY` means Wi-Fi and UTC are ready;
+only a CLOUD delivery confirms an accepted upload. `DHT:NO DATA` means the current
+read was invalid; repeated DHT warnings are summarized every ten failures.
+`LIGHT:DARK/BRIGHT` is the configured photoresistor threshold, not lamp power or
+calibrated lux. Dropped/invalid counters are cumulative since the last boot.
 
 ## Task allocation
 

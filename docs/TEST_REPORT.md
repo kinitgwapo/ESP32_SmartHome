@@ -1,6 +1,6 @@
 # Verification status
 
-Report date: 2026-12-13. Record measured results; do not mark a test complete
+Report date: 2026-12-14. Record measured results; do not mark a test complete
 from source inspection, generated artwork or compilation alone.
 
 ## Computer-side verification
@@ -15,13 +15,18 @@ from source inspection, generated artwork or compilation alone.
 | Bathroom / classic ESP32 build | Passed in CI |
 | Bedroom / classic ESP32 build | Passed in CI |
 | Living room / ESP32-S3 N16R8 build | Passed in CI |
-| Firmware flashed to a physical board | Not performed |
+| Kitchen local Windows build with private configuration | Passed; updated portal/log build also passed |
+| Firmware flashed to a physical board | Kitchen on COM3, revision b71bb14; updated portal/log upload pending |
+| Portal API flow tests and sample formatting tests | Passed locally |
+| Setup page browser checks with simulated API | Wrong password, failed scan/retry, safe SSID text and open-network connection passed |
 
-Verified source revision: `d9fb55b1edac1c93f9ce7f248867981b24b3a52a`.
+Earlier CI-verified source revision: `d9fb55b1edac1c93f9ce7f248867981b24b3a52a`.
 [GitHub verification run](https://github.com/kinitgwapo/ESP32_SmartHome/actions/runs/49083399145)
 completed successfully: all five jobs passed. Firmware uses ESP-IDF 5.5.3,
 Espressif32 6.13.0 and PlatformIO Core 6.2.0. Report-only edits after this
-revision do not change the verified source/configuration files.
+revision initially left the verified source/configuration files unchanged.
+The December 14 portal/log improvements change firmware and require fresh
+builds and physical verification; earlier CI is not evidence for those changes.
 
 Host tests include 1,536 command-byte variations, checksum and pulse decoding, malformed/fragmented/retained
 MQTT commands, repeat-command relock behavior, UTC line protocol, invalid-read
@@ -36,9 +41,18 @@ stalled or restarted. A workspace-only cache, finite read-timeout retry and
 bounded-range transfer through official mirrors were attempted. No complete,
 checksum-verified Windows compiler archive was obtained, so local firmware
 compilation was not reached. Cloud runners subsequently completed all builds.
-Download/build helpers were stopped. No global ESP-IDF installation was repaired
-or replaced, and no board was flashed. Local PlatformIO still needs its pinned
-dependencies installed before local builds/uploads can run.
+That was the earlier build checkpoint. On December 14 the installed Windows
+toolchain successfully built the kitchen image, uploaded it to the confirmed
+COM3 ESP32-D0WD-V3, and verified its flash hashes. The first serial capture
+reported repeated brownouts during radio initialization. A later 25-second
+capture had 25 periodic samples, no brownout and no panic messages; the earlier
+power fault has not been explained or proved permanently resolved.
+
+User-provided serial output later showed kitchen samples 118–129 with valid
+DHT communication (30.8 C, 82–83% RH), PIR input transitions and ADC values.
+These are communication observations, not calibration or complete sensor tests.
+The board still reported zero saved Wi-Fi networks, and its offline queue
+discarded old records. Live kitchen Influx delivery was not yet demonstrated.
 
 The first CI run exposed a missing PlatformIO generation rule for the Wi-Fi
 portal's embedded assets. `board_build.embed_files` now lists the same three

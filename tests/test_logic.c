@@ -60,6 +60,21 @@ static void test_sensor_and_record_boundaries(void)
 
 int main(void)
 {
+    char display[128];
+    app_sample_t displayed = {.sequence = 25, .temperature = 30.8f, .humidity = 83,
+        .dht_valid = true, .light_valid = true, .light = true, .light_raw = 2300};
+    assert(app_format_sample(display, sizeof(display), &displayed) > 0);
+    assert(strstr(display, "30.8 C") && strstr(display, "83.0%"));
+    assert(strstr(display, "CLEAR") && strstr(display, "BRIGHT 2300"));
+    displayed.dht_valid = false;
+    displayed.temperature = NAN;
+    displayed.light_valid = false;
+    displayed.motion = true;
+    assert(app_format_sample(display, sizeof(display), &displayed) > 0);
+    assert(strstr(display, "DHT:NO DATA") && strstr(display, "LIGHT:NO DATA"));
+    assert(strstr(display, "MOTION") && !strstr(display, "nan"));
+    assert(app_format_sample(display, 5, &displayed) < 0);
+    assert(app_format_sample(NULL, 0, &displayed) < 0);
     test_command_mutations();
     test_sensor_and_record_boundaries();
     app_door_state_t door = {0};

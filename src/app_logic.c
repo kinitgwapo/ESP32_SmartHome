@@ -94,6 +94,20 @@ bool app_uri_component(char *output, size_t capacity, const char *input)
     return true;
 }
 
+int app_format_sample(char *buffer, size_t capacity, const app_sample_t *s)
+{
+    if (!buffer || !capacity || !s) return -1;
+    char climate[48] = "DHT:NO DATA", light[32] = "LIGHT:NO DATA";
+    if (s->dht_valid && isfinite(s->temperature) && isfinite(s->humidity))
+        snprintf(climate, sizeof(climate), "TEMP:%4.1f C | RH:%4.1f%%",
+                 (double)s->temperature, (double)s->humidity);
+    if (s->light_valid)
+        snprintf(light, sizeof(light), "LIGHT:%s %d", s->light ? "BRIGHT" : "DARK", s->light_raw);
+    int n = snprintf(buffer, capacity, "#%05" PRIu32 " | %s | PIR:%s | %s",
+                     s->sequence, climate, s->motion ? "MOTION" : "CLEAR", light);
+    return n > 0 && (size_t)n < capacity ? n : -1;
+}
+
 int app_format_record(char *buffer, size_t capacity, const char *room,
                       const char *device, const app_sample_t *s, int rssi)
 {

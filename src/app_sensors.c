@@ -31,8 +31,8 @@ static void input_task(void *unused)
     (void)unused;
     for (;;) {
         uint32_t edges = ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
-        ESP_LOGI("motion", "room=%s state=%d edges=%" PRIu32,
-                 APP_ROOM, gpio_get_level(APP_PIR_PIN), edges);
+        ESP_LOGI("PIR", "%s | %s | edges:%" PRIu32,
+                 APP_ROOM, gpio_get_level(APP_PIR_PIN) ? "MOTION" : "CLEAR", edges);
     }
 }
 
@@ -41,6 +41,7 @@ static void sensor_task(void *argument)
     app_runtime_t *runtime = argument;
     TickType_t next;
     uint32_t sequence = 0;
+    bool dht_was_valid = true;
     /* DHT11 requires a power-up settling period. This yields only this task. */
     vTaskDelay(pdMS_TO_TICKS(1000));
     next = xTaskGetTickCount();
@@ -51,8 +52,13 @@ static void sensor_task(void *argument)
         sample.dht_valid = result == ESP_OK;
         if (!sample.dht_valid) {
             atomic_fetch_add(&runtime->invalid, 1);
-            ESP_LOGW(TAG, "DHT rejected: %s", esp_err_to_name(result));
+            if (dht_was_valid || sequence % 10 == 0)
+                ESP_LOGW("DHT", "NO DATA | %s | check DATA GPIO%d, power and pull-up",
+                         esp_err_to_name(result), APP_DHT_PIN);
+        } else if (!dht_was_valid) {
+            ESP_LOGI("DHT", "Sensor recovered; valid temperature and humidity received");
         }
+        dht_was_valid = sample.dht_valid;
 #if APP_LIGHT_ANALOG
         sample.light_valid = adc_oneshot_read(adc, light_channel,
                                               &sample.light_raw) == ESP_OK;
@@ -83,14 +89,18 @@ static void sensor_task(void *argument)
             if (xQueueSend(runtime->samples, &sample, 0) != pdTRUE)
                 atomic_fetch_add(&runtime->dropped, 1);
         }
-        ESP_LOGI(TAG, "room=%s seq=%" PRIu32 " T=%.1f H=%.1f valid=%d "
-                 "motion=%d light_raw=%d light_valid=%d sample_us=%" PRId64
-                 " dropped=%u invalid=%u stack_free=%u",
-                 APP_ROOM, sequence, (double)sample.temperature, (double)sample.humidity,
-                 sample.dht_valid, sample.motion, sample.light_raw, sample.light_valid,
-                 esp_timer_get_time() - started, (unsigned)atomic_load(&runtime->dropped),
-                 (unsigned)atomic_load(&runtime->invalid),
-                 (unsigned)uxTaskGetStackHighWaterMark(NULL));
+        char display[128];
+        if (app_format_sample(display, sizeof(display), &sample) > 0)
+            ESP_LOGI("READ", "%s", display);
+        if (sequence == 1 || sequence % 10 == 0) {
+            EventBits_t bits = xEventGroupGetBits(runtime->events);
+            const char *network = !(bits & APP_WIFI_READY) ? "OFFLINE" :
+                                  !(bits & APP_TIME_READY) ? "SYNCING CLOCK" : "READY";
+            ESP_LOGI("HEALTH", "NET:%s | queue:%u/%d | dropped:%u invalid:%u | read:%" PRId64 "ms stack:%uB",
+                     network, (unsigned)uxQueueMessagesWaiting(runtime->samples), APP_SAMPLE_QUEUE_LENGTH,
+                     (unsigned)atomic_load(&runtime->dropped), (unsigned)atomic_load(&runtime->invalid),
+                     (esp_timer_get_time() - started) / 1000, (unsigned)uxTaskGetStackHighWaterMark(NULL));
+        }
         xTaskDelayUntil(&next, pdMS_TO_TICKS(APP_SAMPLE_INTERVAL_MS));
     }
 }
