@@ -1,0 +1,27 @@
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const home=new Function('return ('+fs.readFileSync(path.join(__dirname,'live-data.js'),'utf8')+')')()();
+const now=Date.now();
+const sql={fields:[{name:'time',type:'time',values:[now-2000,now-1000]},
+  {name:'Kitchen',type:'number',values:[20,null]}]};
+const stream={fields:[{name:'labels',type:'string',values:['device_id=kitchen-01,room=kitchen']},
+  {name:'time',type:'time',values:[now-300]}, {name:'temperature',type:'number',values:[31.8]},
+  {name:'humidity',type:'number',values:[83]}, {name:'light',type:'number',values:[0]},
+  {name:'motion',type:'number',values:[1]}, {name:'dht_valid',type:'boolean',values:[true]}]};
+const merged=home.series([sql,stream],'temperature',now-15000,now);
+assert.equal(merged.fields.find(f=>f.name==='Kitchen').values.at(-1),31.8);
+// Grafana's native line-protocol parser separates label pairs with ", ".
+stream.fields[0].values[0]='device_id=kitchen-01, room=kitchen';
+assert.equal(home.series([stream],'temperature',now-15000,now).fields[1].values[0],31.8);
+assert.equal(home.latest([{labels:'device_id=kitchen-01, room=kitchen',time:now,temperature:31.8}],'kitchen').temperature,31.8);
+assert.equal(home.series([stream],'light',now-15000,now).fields[1].values[0],0);
+const rows=home.rows([[{room:'kitchen',time:now-2000,temperature:20}],
+  [{labels:'room=kitchen',time:now-300,temperature:31.8,humidity:83,light:0}]]);
+assert.equal(home.latest(rows,'kitchen').temperature,31.8);
+assert.equal(home.lightRows(rows,now)[0]['Threshold state'],'Below threshold');
+assert.equal(home.lightRows(rows,now+31000)[0]['Threshold state'],'No recent data');
+assert.equal(home.lightRows(rows,now)[1]['Threshold state'],'No recent data');
+stream.fields.find(f=>f.name==='dht_valid').values[0]=false;
+assert.equal(home.series([stream],'temperature',now-15000,now).fields[1].values[0],null);
+const historical=home.series([sql,stream],'temperature',now-10000,now-1000);
+assert(historical.fields[0].values.every(t=>t<=now-1000));
+console.log('Live data: SQL/stream merge, newest row, room isolation, zero/null, stale states and historical bounds passed.');

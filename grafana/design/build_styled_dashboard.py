@@ -12,6 +12,20 @@ dashboard = copy.deepcopy(json.loads(source.read_text(encoding='utf-8')))
 css = (ROOT / 'dashboard.css').read_text(encoding='utf-8')
 icons = json.loads((ROOT / 'lucide-icons.json').read_text(encoding='utf-8'))
 PLUGIN = 'marcusolsson-dynamictext-panel'
+HOME_FACTORY = (ROOT / 'live-data.js').read_text(encoding='utf-8')
+STREAM_PREFIX = 'bca152-283a51e93b711411'
+
+
+def live_targets(room_ids):
+    return [{'refId': 'Live_' + room, 'datasource': {'type': 'grafana', 'uid': 'grafana'},
+             'queryType': 'measurements', 'channel': f'stream/{STREAM_PREFIX}-{room}/environment',
+             'buffer': 900000} for room in room_ids]
+
+
+def streaming(panel, room_ids):
+    panel['datasource'] = {'type': 'mixed', 'uid': '-- Mixed --'}
+    panel['targets'] = [t for t in panel['targets'] if t.get('queryType') != 'measurements'] + live_targets(room_ids)
+    panel['maxDataPoints'] = 1200
 
 
 def icon(name, color):
@@ -65,7 +79,9 @@ for panel in dashboard['panels']:
 SELECT time, temperature, humidity FROM environment
 WHERE {condition} AND time <= now() ORDER BY time DESC LIMIT 1
 )
-SELECT COALESCE(CAST(ROUND(MAX(CASE WHEN time >= now() - INTERVAL '30 seconds'
+SELECT '{room}' AS room, MAX(time) AS time, MAX(temperature) AS temperature,
+MAX(humidity) AS humidity,
+COALESCE(CAST(ROUND(MAX(CASE WHEN time >= now() - INTERVAL '30 seconds'
 THEN temperature END),1) AS VARCHAR),'—') AS "temperatureText",
 COALESCE(CAST(ROUND(MAX(CASE WHEN time >= now() - INTERVAL '30 seconds'
 THEN humidity END),1) AS VARCHAR),'—') AS "humidityText",
@@ -82,19 +98,35 @@ FROM latest''')]
 <div class="sh-room__label">Humidity</div></div></div></div>'''
         configure(panel, content)
         panel['options']['defaultContent'] = content.replace('{{freshLabel}}', 'Data unavailable').replace('{{temperatureText}}', '—').replace('{{humidityText}}', '—')
+        for key in ['content', 'defaultContent']:
+            panel['options'][key] = content.replace('{{temperatureText}}', '{{homeMetric data "'+room+'" "temperature"}}').replace(
+                '{{humidityText}}', '{{homeMetric data "'+room+'" "humidity"}}').replace(
+                '{{freshLabel}}', '{{homeFresh data "'+room+'"}}')
+        panel['options']['renderMode'] = 'allData'
+        panel['options']['helpers'] = 'const home = (' + HOME_FACTORY + ''')();
+context.handlebars.registerHelper('homeMetric', (data,room,metric) => {
+  const row=home.latest(home.rows(data),room),time=home.epoch(row?.time);
+  return row && time>=Date.now()-30000 && row.dht_valid!==false && row[metric]!=null
+    ? Number(row[metric]).toFixed(1) : '—';
+});
+context.handlebars.registerHelper('homeFresh',(data,room) => {
+  const row=home.latest(home.rows(data),room);
+  return row && home.epoch(row.time)>=Date.now()-30000 ? 'Receiving data' : 'No recent data';
+});'''
+        streaming(panel, [room])
     elif panel['id'] == 140:
         content = '''<div class="sh-light sh-light-v2"><div class="sh-light-v2__head"><div><h2><img src="SUN_ICON" alt="" />Room light</h2><p>Photoresistor threshold · not lamp power</p></div><span class="sh-state-badge"><img src="CLOCK_ICON" alt="" />{{freshSummary data}}</span></div>
 <table><thead><tr><th>Room</th><th>Latest state</th><th>Last sample · SGT</th></tr></thead><tbody>
-{{#each data}}<tr><td><span class="sh-light__room" style="color:{{roomColor Room}}"><img src="{{roomIcon Room}}" alt="" />{{Room}}</span></td>
+{{#each (lightRows data)}}<tr><td><span class="sh-light__room" style="color:{{roomColor Room}}"><img src="{{roomIcon Room}}" alt="" />{{Room}}</span></td>
 <td><span class="sh-state-badge">{{lookup this "Threshold state"}}</span></td><td>{{sampleTime (lookup this "Last sample")}}</td></tr>{{/each}}
 </tbody></table><p class="sh-light-v2__foot"><img src="INFO_ICON" alt="" />Readings expire after 30 seconds without a new sample.</p></div>'''.replace('SUN_ICON',icon('sun','#F5A623')).replace('CLOCK_ICON',icon('clock-3','#D4DFEB')).replace('INFO_ICON',icon('info','#D4DFEB'))
         configure(panel, content)
-        panel['options']['renderMode'] = 'allRows'
+        panel['options']['renderMode'] = 'allData'
         panel['options']['helpers'] = '''const roomStyles = ROOM_STYLES;
 context.handlebars.registerHelper('roomColor', room => roomStyles[room]?.color ?? '#e2e8f0');
 context.handlebars.registerHelper('roomIcon', room => roomStyles[room]?.icon ?? '');
 context.handlebars.registerHelper('freshSummary', rows => {
-  const count = (Array.isArray(rows) ? rows : []).filter(row => ['Above threshold','Below threshold'].includes(row['Threshold state'])).length;
+  const count = home.lightRows(home.rows(rows)).filter(row => ['Above threshold','Below threshold'].includes(row['Threshold state'])).length;
   return count ? `${count} of 4 rooms have fresh readings` : 'Waiting for fresh readings';
 });
 context.handlebars.registerHelper('sampleTime', value => {
@@ -105,6 +137,8 @@ context.handlebars.registerHelper('sampleTime', value => {
   const p = Object.fromEntries(parts.map(x=>[x.type,x.value]));
   return `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}:${p.second}`;
 });'''.replace('ROOM_STYLES', json.dumps({name: {'color': color, 'icon': icon(symbol, color)} for _, name, color, symbol in rooms}))
+        panel['options']['helpers'] = 'const home = (' + HOME_FACTORY + ')();\n' + panel['options']['helpers'] + "\ncontext.handlebars.registerHelper('lightRows', data => home.lightRows(home.rows(data)));"
+        streaming(panel, [r[0] for r in rooms])
     elif panel['id'] == 150:
         panel['targets'] = [target('SELECT 1 AS ready')]
         content = f'''<div class="sh-door-v2"><div class="sh-door-v2__head"><h2><img src="{icon('lock-keyhole','#F5A623')}" alt="" />Door &amp; alerts</h2><span class="sh-alert-badge"><img src="{icon('circle-pause','#F5A623')}" alt="" />Alert <span class="sh-alert-state">checking…</span></span></div>
@@ -160,7 +194,9 @@ def charts(panels):
             titles = {120:'Temperature history',121:'Humidity history',130:'Motion history',141:'Light threshold history'}
             panel['options']['getOption'] = panel['options']['getOption'].replace('__TITLE__', titles[panel['id']])
             panel['options']['getOption'] = panel['options']['getOption'].replace('__ROOM_ICONS__', json.dumps([icon(symbol,color) for _,_,color,symbol in rooms]))
+            panel['options']['getOption'] = panel['options']['getOption'].replace('__HOME_DATA__', HOME_FACTORY)
             panel['title'] = ''
+            streaming(panel, [r[0] for r in rooms])
         charts(panel.get('panels', []))
 
 charts(dashboard['panels'])

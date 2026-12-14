@@ -3,11 +3,12 @@ const colors = ['#F5A623', '#38BDF8', '#B39DDB', '#8DBF9B'];
 const icons = __ROOM_ICONS__;
 const isLight = __IS_LIGHT__;
 const chart = context.panel.chart;
+const home = (__HOME_DATA__)();
 const values = field => Array.from(field?.values ?? []);
-const frame = context.panel.data.series.find(s => s.fields.some(f => f.type === 'time'));
-const time = values(frame?.fields.find(f => f.type === 'time'));
-const start = Number(context.grafana.replaceVariables('${__from}'));
-const stop = Number(context.grafana.replaceVariables('${__to}'));
+const [start,stop] = home.range(context,Number(context.grafana.replaceVariables('${__from}')),
+  Number(context.grafana.replaceVariables('${__to}')));
+const frame = home.series(context.panel.data.series,isLight?'light':'motion',start,stop);
+const time = values(frame.fields.find(f => f.type === 'time'));
 const differences = time.slice(1).map((t, i) => t - time[i]).filter(x => x > 0);
 const step = differences.length ? Math.min(...differences) : 60000;
 const format = options => new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Singapore', hourCycle: 'h23', ...options });

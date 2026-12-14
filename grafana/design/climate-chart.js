@@ -1,11 +1,12 @@
 const rooms = ['Kitchen', 'Bathroom', 'Bedroom', 'Living room'];
 const colors = ['#F5A623', '#38BDF8', '#B39DDB', '#8DBF9B'];
 const unit = '__UNIT__';
+const home = (__HOME_DATA__)();
 const values = field => Array.from(field?.values ?? []);
-const frame = context.panel.data.series.find(s => s.fields.some(f => f.type === 'time'));
-const time = values(frame?.fields.find(f => f.type === 'time'));
-const start = Number(context.grafana.replaceVariables('${__from}'));
-const stop = Number(context.grafana.replaceVariables('${__to}'));
+const [start,stop] = home.range(context,Number(context.grafana.replaceVariables('${__from}')),
+  Number(context.grafana.replaceVariables('${__to}')));
+const frame = home.series(context.panel.data.series,unit==='%'?'humidity':'temperature',start,stop);
+const time = values(frame.fields.find(f => f.type === 'time'));
 const clock = new Intl.DateTimeFormat('en-SG', {
   timeZone: 'Asia/Singapore', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
 });
