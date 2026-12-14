@@ -16,7 +16,7 @@ from source inspection, generated artwork or compilation alone.
 | Bedroom / classic ESP32 build | Passed in CI |
 | Living room / ESP32-S3 N16R8 build | Passed in CI |
 | Kitchen local Windows build with private configuration | Passed; updated portal/log build also passed |
-| Firmware flashed to a physical board | Kitchen on COM3, revision b71bb14; updated portal/log upload pending |
+| Firmware flashed to a physical board | Updated kitchen portal/log image uploaded to COM3; flash hashes verified |
 | Portal API flow tests and sample formatting tests | Passed locally |
 | Setup page browser checks with simulated API | Wrong password, failed scan/retry, safe SSID text and open-network connection passed |
 
@@ -37,9 +37,19 @@ network names, open and password-protected network saves, DHCP confirmation,
 and the completed state hiding further connection controls. The simulated
 address and readings are test fixtures, not live cloud evidence.
 
-Uploading the new image and checking scan/connect on the physical board remain
-pending until the user's serial monitor releases COM3. No current kitchen
-HTTP 204, four-node integrated run, or servo movement is claimed.
+The updated kitchen image was subsequently uploaded successfully to COM3 after
+closing the identified PlatformIO monitor and entering manual BOOT mode.
+Esptool verified the written flash hashes. A following 25-second serial capture
+contained 25 new-format READ lines (sequences 13–37), valid DHT values of
+31.3 C and 83% RH, no brownout messages and no panic messages. HEALTH reported
+NET:OFFLINE, zero invalid/dropped samples during that capture, and a sensor
+stack high-water mark of 1948 bytes. ADC readings around 849–867 were below
+the configured threshold; physical light calibration remains pending.
+
+The capture was saved locally as `tmp/kitchen-portal-startup.log` in the parent
+workspace, with credential-bearing lines withheld. COM3 was released afterward.
+Physical portal scan/connect testing, current kitchen HTTP 204, the four-node
+integrated run and servo movement remain pending.
 
 Earlier CI-verified source revision: `d9fb55b1edac1c93f9ce7f248867981b24b3a52a`.
 [GitHub verification run](https://github.com/kinitgwapo/ESP32_SmartHome/actions/runs/49083399145)
