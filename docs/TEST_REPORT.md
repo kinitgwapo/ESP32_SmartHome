@@ -5,6 +5,43 @@ from source inspection, generated artwork or compilation alone.
 
 ## Computer-side verification
 
+### Latest checkpoint: native Live streaming
+
+Firmware revision `a375c0c9d14dc2f83a4f7f47f0707f5048e1ad65` passed host
+tests and all four firmware builds in
+[CI run 49211769176](https://github.com/kinitgwapo/ESP32_SmartHome/actions/runs/49211769176).
+The local kitchen build passed, and the streaming image was uploaded to COM3
+with flash hashes verified. The remaining three boards have not been flashed
+with this revision. The local S3 package-manifest problem remains separate from
+the successful CI build.
+
+A 35-second kitchen capture contained 35 READ samples, valid DHT values
+(31.8 C, 83% RH), 51..52 ms acquisition and no observed panic/brownout.
+After connection, HEALTH showed queue 0/60 and invalid 0; the cumulative
+dropped count was 14 from startup before UTC was ready. Minimum reported
+free heap was about 73,600 bytes with both HTTPS clients running.
+Influx accepted HTTP 204 deliveries (797..867 ms observed send durations).
+Live summaries showed 405..470 ms sends and 410..477 ms acquisition-to-HTTP
+acknowledgement ages, measured on the board's monotonic clock. One transient
+`ESP_ERR_HTTP_EAGAIN` recovered. A separate authenticated WebSocket check
+received 15 consecutive samples, sequences 59..73.
+
+These are short-run observations, not guaranteed end-to-end latency. Subtracting
+the computer's wall clock from the board's UTC timestamp produced negative
+ages because their clocks differed; those values are excluded from latency
+claims. Browser rendering and physical stimulus response still need timed tests.
+
+Grafana version 54 merges native Live frames with SQL history on all sensor
+panels. All 11 SQL targets passed against the actual cloud data source.
+Actual-frame template/chart checks and isolated merge/timeline regressions
+passed. The user confirmed the isolated preview advanced without manual refresh.
+Native labels containing comma-space separators are normalized. Server image
+renders of continuous queries timed out/returned HTTP 500; prior screenshots
+remain evidence for the earlier layout. The temperature alert stays paused;
+MQTT/servo operation, the four-board run and alert firing/recovery remain pending.
+
+The tables and earlier checkpoints below retain the development history.
+
 | Check | Current result |
 | --- | --- |
 | Review all five branch tips | Completed; checkpoints in BRANCH_REVIEW.md |
@@ -15,8 +52,8 @@ from source inspection, generated artwork or compilation alone.
 | Bathroom / classic ESP32 build | Passed in CI |
 | Bedroom / classic ESP32 build | Passed in CI |
 | Living room / ESP32-S3 N16R8 build | Passed in CI |
-| Kitchen local Windows build with private configuration | Passed; updated portal/log build also passed |
-| Firmware flashed to a physical board | Updated kitchen portal/log image uploaded to COM3; flash hashes verified |
+| Kitchen local Windows build with private configuration | Passed, including streaming revision |
+| Firmware flashed to a physical board | Kitchen streaming image uploaded to COM3; flash hashes verified |
 | Portal API flow tests and sample formatting tests | Passed locally |
 | Setup page browser checks with simulated API | Wrong password, failed scan/retry, safe SSID text and open-network connection passed |
 

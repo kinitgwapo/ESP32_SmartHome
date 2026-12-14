@@ -16,7 +16,7 @@ before importing this export into another stack.
 
 No HTML sanitization setting is disabled. No credentials are embedded in HTML,
 CSS, dashboard JSON or plugin JavaScript. Icons are embedded SVG images from
-Lucide's official repository. Data values come from the existing InfluxDB source;
+Lucide's official repository. Values come from InfluxDB history and Live streams;
 missing or stale measurements stay empty. The door status remains explicitly
 pending physical validation, and the existing alert remains paused.
 
@@ -32,7 +32,7 @@ and negative states, and empty-data cases. Table helpers were checked against
 the existing Singapore timestamps. Rebuilding an already styled export produces
 stable positions instead of shifting the layout again.
 
-Published version 52 on December 14, 2026 (Singapore time). The saved panel
+Version 52 design checkpoint on December 14, 2026 (Singapore time). The saved panel
 configuration matched the export by readback. Actual rendered screenshots at
 1800px and 1100px widths were inspected, including all four light-table rows,
 room freshness labels, icons and the door footer. The paused alert state was
@@ -75,3 +75,23 @@ interactive callback checks do not claim a manual browser interaction test.
 Before replacing the live dashboard, validate its 11 SQL targets, compare the
 live version against the saved baseline, and preserve a rollback export. After
 publication inspect the real Grafana render at desktop and narrower widths.
+
+## Version 54 streaming integration
+
+Published December 14, 2026. The saved export keeps the approved layout and
+adds Mixed SQL/Live targets to all sensor panels. Native Grafana queries use
+`queryType: measurements` and `stream/PREFIX-ROOM/environment`; Grafana adds
+the stack namespace. Each Live buffer holds 15 minutes. SQL supplies stored
+history and a five-second fallback; incoming Live frames update sensor widgets.
+
+`live-data.js` merges frames by room and second, preserves zero/null values,
+checks freshness, accepts comma-space label separators, and advances relative
+time ranges on stream events. Both chart scripts and all-data Handlebars helpers
+use it. A small device/browser clock offset is allowed without hiding new data.
+
+Run `node grafana/design/test-live-data.cjs` alongside the state-chart test.
+Actual SQL and native WebSocket frames also passed card, light-table and chart
+checks. The user confirmed the isolated live preview updated automatically.
+Continuous-query server renders timed out/returned HTTP 500, so the screenshots
+listed above verify the earlier layout. They do not verify a version 54 render.
+Only the kitchen board has been flashed and physically observed streaming.

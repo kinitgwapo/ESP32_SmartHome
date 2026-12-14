@@ -20,8 +20,9 @@ importing into another Grafana stack. No API tokens are included.
 - Both `living_room` and `livingroom` are treated as the same logical room.
   New firmware continues to write `livingroom`.
 - Light labels describe a photoresistor threshold, not a lamp's ON/OFF state.
-- The default view is 15 minutes, refresh is 5 seconds, and timestamps display
-  in Singapore time. Historical panels remain usable when boards are idle.
+- The default view is 15 minutes, and timestamps display in Singapore time.
+  Sensor widgets update on Grafana Live frames. SQL history/backfill refreshes
+  every five seconds and remains usable when boards are idle.
 - Kitchen uses amber (`#F5A623`), bathroom aqua (`#38BDF8`), bedroom lavender
   (`#B39DDB`) and living room sage (`#8DBF9B`). Cards use continuous CSS gradients
   and embedded Lucide icons; history charts use opacity-gradient fills and
@@ -62,7 +63,30 @@ contact points or send messages to other people without explicit instruction.
 
 ## Verification and remaining checks
 
-Published on December 14, 2026 (Singapore time), custom dashboard version 52:
+The current published configuration is **version 54**, December 14, 2026:
+[Smart Home Monitoring](https://gracefuldahlia3470.grafana.net/d/levzskv/smart-home-monitoring).
+All sensor panels merge SQL results with native Grafana Live `measurements`
+queries through the Mixed data source. Room cards subscribe to their own room;
+histories and the light table subscribe to all four. Configure each board's
+private Live URL/token and the matching prefix `bca152-283a51e93b711411`.
+The current temporary push token must be renewed before its two-day expiry.
+
+The kitchen firmware was flashed and accepted live samples; an authenticated
+WebSocket check received 15 consecutive sequences. The user confirmed the
+isolated preview updated without manual refresh. All 11 SQL targets and
+actual-frame card, light-table and chart adapter checks passed. Version 54
+also handles native labels containing comma-space separators. The other three
+rooms retain their old timestamps until their boards are flashed and running.
+
+Run both `node grafana/design/test-live-data.cjs` and
+`node grafana/design/test-state-chart.cjs`. They cover merging, room isolation,
+valid zero states, invalid/stale values, time bounds and timeline interaction.
+These fixtures are not uploaded as device measurements. The streaming server
+image renderer timed out/returned HTTP 500; the screenshots below are earlier
+polling-layout evidence, not screenshots of version 54. Reload an existing
+browser tab once to load the newly saved panel code.
+
+Earlier design checkpoint, December 14, 2026 (Singapore time), version 52:
 [Smart Home Monitoring](https://gracefuldahlia3470.grafana.net/d/levzskv/smart-home-monitoring).
 The saved dashboard was read back and its panels matched the tested export.
 Its actual rendered screenshot was inspected; header spacing, live text sizes

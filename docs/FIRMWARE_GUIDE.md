@@ -64,7 +64,12 @@ ESP-IDF 5.5.3. Wi-Fi configuration is pinned to a reviewed Git commit.
 5. Replace the topic namespace with a unique group identifier. Use this same
    namespace in your mobile/desktop MQTT client. Change the provisioning
    password (8..63 characters). The included password is a public placeholder.
-6. Build the environments independently:
+6. For streaming, configure the private `APP_GRAFANA_URL`,
+   `APP_GRAFANA_TOKEN` and `APP_GRAFANA_STREAM_PREFIX`. The service-account token
+   needs permission to push Live data (`live:push`); the dashboard's channel
+   prefix must match. Renew temporary tokens before expiry. Keep tokens in the
+   ignored private header, never in dashboard JSON or Git.
+7. Build the environments independently:
 
 ```console
 pio run -e kitchen
@@ -73,8 +78,8 @@ pio run -e bedroom
 pio run -e livingroom_s3
 ```
 
-Without private credentials, local sensing still builds and runs; InfluxDB
-and MQTT are explicitly disabled. A blank URI is never treated as a live
+Without private credentials, local sensing still builds and runs; InfluxDB,
+Grafana Live and MQTT are explicitly disabled. A blank URI is never treated as a live
 service. PSRAM is deliberately unused. Verify the actual S3 board's USB port
 and serial interface before choosing a port; the build does not assume native
 USB CDC for every N16R8 board.
@@ -144,6 +149,7 @@ calibrated lux. Dropped/invalid counters are cumulative since the last boot.
 | sensors | 4 | 4096 | Core 1; 1000 ms period; sends samples to queue |
 | motion | 6 | 3072 | Core 1; wakes on rising/falling PIR interrupt notification |
 | influx | 3 | 12288 | Waits for Wi-Fi and UTC event bits; batches up to 10 records |
+| grafana_live | 3 | 12288 | Optional; waits for Wi-Fi, UTC and the newest sample |
 | servo | 5 | 4096 | Living room, core 1; waits on command queue or return deadline |
 | mqtt_setup | 3 | 4096 | Living room; starts client and resubscribes on connection notification |
 
@@ -169,6 +175,22 @@ a 3-second socket timeout and at most three attempts per batch, with backoff.
 DNS/TLS and Internet behavior still prevent a hard timing guarantee. Failed
 batches are counted as dropped, rather than retried forever ahead of new data.
 RAM buffering does not survive power loss.
+
+Influx uploads wake when acquisition enqueues a sample; there is no additional
+one-second sleep after a successful request. Grafana Live has a separate
+one-entry queue: acquisition overwrites it with the newest sample. A slow Live
+request therefore cannot block sensing or fill the Influx history queue.
+Live skips samples over three seconds old and uses bounded failure backoff.
+Its HTTPS client has a 2.5-second socket timeout and validates certificates.
+DNS/TLS scheduling can still exceed a socket timeout or delay delivery.
+
+`LIVE: PUSHED` confirms Grafana accepted the sample. Its `age` uses the board's
+monotonic clock from acquisition to HTTP acknowledgement; it does not measure
+browser rendering. The kitchen check observed ages of 410..477 ms, with
+minimum free heap about 73,600 bytes while both TLS clients ran. These are
+observations from a short run, not guarantees for every board or network.
+`MEM` periodically reports heap; `skipped` reports sequence gaps between
+successful Live sends. Influx preserves eligible history independently.
 
 Wi-Fi power saving is disabled to reduce radio wake latency on these powered
 prototypes; this increases power consumption. Sampling begins before Wi-Fi
@@ -200,10 +222,18 @@ It is the final value of the line protocol record; `precision=us` matches it.
 Do not add a local timezone offset to Unix time. Choose the display timezone
 in Grafana. Offline diagnostics and a static dataset do not prove cloud logging.
 
+The optional Live endpoint uses the same fields and tags with **nanosecond**
+timestamps, as required by Grafana Live line protocol. Firmware converts the
+acquisition timestamp without changing the Influx microsecond format. The
+published dashboard merges Live frames with SQL history; its five-second
+refresh remains for backfill and fallback. Sensor widgets also update when
+Live frames arrive, without waiting for that polling interval.
+
 Create a single Grafana dashboard with a date/time selector and room legends.
 Add temperature and humidity time-series panels (C and %), plus room-specific
 motion and light state panels (0/1). Include `light_raw` if using analog inputs.
-Refresh at a service-supported period, initially 5 seconds. In an InfluxDB 2
+Refresh stored history at a service-supported period, initially 5 seconds.
+This project's Cloud Serverless dashboard uses SQL; for a separate InfluxDB 2
 Flux data source, a temperature query can start with:
 
 ```flux
