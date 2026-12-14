@@ -6,8 +6,9 @@ and physical acceptance. It does not claim a delay-free system.
 
 This records the version-60 deployment checkpoint. The subsequent
 [S3 flash checkpoint](S3_FLASH_CHECKPOINT.md) supersedes its pending broker/flash
-status: EMQX computer login passed and the S3 is flashed, with on-board network,
-DHT11 and servo acceptance still pending.
+status: the S3 is flashed and online with valid DHT11 readings; a recorded command
+cycle now has observed physical move/return and concurrent acquisition. The
+earlier non-return remains unexplained; repeatability and recovery are pending.
 
 ## Verification result
 

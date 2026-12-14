@@ -16,8 +16,10 @@ The real kitchen stream delivered 126 consecutive unique readings over about
 cloud delivery is verified. The S3 was subsequently flashed on COM10, provisioned
 and observed delivering Influx/Live records with valid DHT11 readings. Bathroom
 and bedroom still need flashing/testing. EMQX accepted one non-retained UNLOCK;
-fresh UNLOCKED/LOCKED reports followed. Physical arm motion and acquisition
-during actuation remain unverified. The alert remains paused.
+fresh UNLOCKED/LOCKED reports followed. A subsequent recorded test confirmed a
+5,000 ms software hold, five acquisitions during the hold, and user-observed
+physical movement/return. An earlier reported non-return was not reproduced;
+repeatability remains to test. The alert remains paused.
 See the [S3 flash checkpoint](S3_FLASH_CHECKPOINT.md) for actual startup results.
 See [ECC verification](ECC_VERIFICATION.md) for exact scope, coverage, browser
 interaction checks and remaining lab acceptance work. Firmware was unchanged.
@@ -221,11 +223,11 @@ verify sensor timing, physical power, servo travel or live service behavior.
 | DHT | Compare valid values and unplug sensor to show invalid read handling | Pending |
 | PIR | Trigger rising/falling changes, including sustained HIGH | Pending |
 | Light | Cover/illuminate every LDR and record raw/threshold values | Pending |
-| InfluxDB | Current UTC-tagged records from all four simultaneous nodes | Kitchen confirmed; remaining three pending |
+| InfluxDB | Current UTC-tagged records from all four simultaneous nodes | Kitchen verified; S3 HTTP 204 delivery observed; bathroom/bedroom pending |
 | Grafana | Current/history panels, units, room legends and tested alert | Kitchen live panels confirmed; alert firing/recovery pending |
-| Valid unlock | MQTT client command, servo movement and five-second return | Pending |
+| Valid unlock | MQTT client command, servo movement and five-second return | One recorded S3 cycle passed; user observed move/return; repeatability and mechanical calibration pending |
 | Invalid command | Wrong payload/topic and retained command produce no motion | Pending |
-| Concurrent RTOS | Sensor sequence advances throughout servo hold | Pending |
+| Concurrent RTOS | Sensor sequence advances throughout servo hold | S3 serial sequences 1383..1389 at 1 s; five acquisitions during the 5,000 ms software hold |
 | Wi-Fi recovery | Disconnect/reconnect without manual board reset | Pending |
 | MQTT recovery | Broker disconnect/reconnect; command works again afterward | Pending |
 | Integrated run | Four concurrent nodes for at least five minutes | Pending |

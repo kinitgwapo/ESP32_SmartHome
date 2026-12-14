@@ -81,3 +81,26 @@ continued acquisition during this specific actuation was not verified. The user
 missed observing the arm; physical movement and return remain unverified.
 No second command was sent automatically. Use the MQTT client to trigger a
 deliberately observed test before claiming physical servo acceptance.
+
+## Observed automatic-return diagnostic
+
+The user subsequently confirmed physical unlock movement but reported that it
+did not return. With the serial monitor closed and the arm unloaded/in view,
+one recorded non-retained command was sent after the user confirmed readiness.
+This time the user explicitly observed movement and return. No firmware or
+servo calibration setting was changed between the reported failure and this pass.
+
+- Serial PWM target: UNLOCKED, 1500 microseconds, at uptime 1,383,783 ms.
+- Serial PWM target: LOCKED, 1000 microseconds, at uptime 1,388,783 ms.
+- Software target interval: exactly 5,000 ms; physical travel timing was not measured.
+- Sensor sequences 1383..1389 were consecutive, spaced 1000 ms apart in the log.
+  Five acquisitions (1384..1388) occurred between the two PWM target logs.
+- Command-to-PWM software scheduling log: 170 microseconds for this command.
+- New UNLOCKED/LOCKED MQTT messages arrived about 1.437/5.844 seconds after
+  publication. Those arrival times include network delay.
+- Serial opened successfully; no brownout was observed during this test.
+
+Result: one physically observed unlock/automatic-return cycle and continued
+acquisition during its hold passed. The earlier non-return was not reproduced;
+its cause is unknown. Repeatability, mechanical calibration, invalid commands,
+recovery and the full four-node acceptance run still require evidence.
