@@ -14,6 +14,10 @@ void app_main(void)
     atomic_init(&runtime.dropped, 0);
     atomic_init(&runtime.invalid, 0);
     runtime.samples = xQueueCreate(APP_SAMPLE_QUEUE_LENGTH, sizeof(app_sample_t));
+    if (APP_GRAFANA_URL[0] && APP_GRAFANA_TOKEN[0]) {
+        runtime.live_samples = xQueueCreate(1, sizeof(app_sample_t));
+        ESP_ERROR_CHECK(runtime.live_samples ? ESP_OK : ESP_ERR_NO_MEM);
+    }
     runtime.events = xEventGroupCreate();
     ESP_ERROR_CHECK(runtime.samples && runtime.events ? ESP_OK : ESP_ERR_NO_MEM);
     ESP_LOGI("HOME", "ROOM:%s | DEVICE:%s | DHT:%d PIR:%d LIGHT:%d | analog:%d servo:%d",
@@ -23,4 +27,5 @@ void app_main(void)
     app_door_start(&runtime);
     /* Wi-Fi/time synchronization never gate local sensor or servo tasks. */
     app_network_start(&runtime);
+    app_live_start(&runtime);
 }

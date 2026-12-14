@@ -108,6 +108,19 @@ int app_format_sample(char *buffer, size_t capacity, const app_sample_t *s)
     return n > 0 && (size_t)n < capacity ? n : -1;
 }
 
+int app_format_live_record(char *buffer, size_t capacity, const char *room,
+                          const char *device, const app_sample_t *s, int rssi)
+{
+    if (!s || s->timestamp_us > INT64_MAX / 1000) return -1;
+    if (app_format_record(buffer, capacity, room, device, s, rssi) < 0) return -1;
+    char *timestamp = strrchr(buffer, ' ');
+    if (!timestamp) return -1;
+    ++timestamp;
+    size_t prefix = (size_t)(timestamp - buffer);
+    int n = snprintf(timestamp, capacity - prefix, "%" PRId64 "\n", s->timestamp_us * 1000);
+    return n > 0 && (size_t)n < capacity - prefix ? (int)prefix + n : -1;
+}
+
 int app_format_record(char *buffer, size_t capacity, const char *room,
                       const char *device, const app_sample_t *s, int rssi)
 {

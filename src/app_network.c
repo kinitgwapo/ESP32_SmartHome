@@ -112,6 +112,10 @@ static void transmit_task(void *unused)
     for (;;) {
         xEventGroupWaitBits(state->events, APP_WIFI_READY | APP_TIME_READY,
                              pdFALSE, pdTRUE, portMAX_DELAY);
+        /* Wake on acquisition, not one second after the last HTTP request.
+         * Peek leaves the first record for collect_batch to validate/drain. */
+        app_sample_t pending;
+        xQueuePeek(state->samples, &pending, portMAX_DELAY);
         unsigned records;
         size_t size = collect_batch(body, sizeof(body), &records);
         bool delivered = false;
@@ -140,7 +144,6 @@ static void transmit_task(void *unused)
             atomic_fetch_add(&state->dropped, records);
             ESP_LOGW(TAG, "Dropped %u records after bounded send attempts", records);
         }
-        vTaskDelay(pdMS_TO_TICKS(APP_UPLOAD_INTERVAL_MS));
     }
 }
 

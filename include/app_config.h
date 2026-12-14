@@ -36,6 +36,15 @@
 #ifndef APP_MQTT_URI
 #define APP_MQTT_URI ""
 #endif
+#ifndef APP_GRAFANA_URL
+#define APP_GRAFANA_URL ""
+#endif
+#ifndef APP_GRAFANA_TOKEN
+#define APP_GRAFANA_TOKEN ""
+#endif
+#ifndef APP_GRAFANA_STREAM_PREFIX
+#define APP_GRAFANA_STREAM_PREFIX "bca152"
+#endif
 #ifndef APP_MQTT_USERNAME
 #define APP_MQTT_USERNAME ""
 #endif
@@ -81,7 +90,6 @@
 #define APP_SERVO_UNLOCK_US 1500
 #endif
 #define APP_SAMPLE_INTERVAL_MS 1000
-#define APP_UPLOAD_INTERVAL_MS 1000
 #define APP_SAMPLE_QUEUE_LENGTH 60
 #define APP_BATCH_SIZE 10
 #define APP_MAX_SAMPLE_AGE_US (60LL * 1000000)

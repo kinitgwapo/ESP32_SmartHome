@@ -129,6 +129,13 @@ int main(void)
     assert(app_format_record(line, sizeof(line), "kitchen", "kitchen-01", &s, -55) > 0);
     assert(strstr(line, "temperature=26.0,humidity=55.0"));
     assert(strstr(line, " 1797123456789000\n")); /* Explicit UTC acquisition time. */
+    assert(app_format_live_record(line, sizeof(line), "kitchen", "kitchen-01", &s, -55) > 0);
+    assert(strstr(line, " 1797123456789000000\n")); /* Live ingestion requires nanoseconds. */
+    assert(strstr(line, "temperature=26.0,humidity=55.0"));
+    assert(app_format_live_record(line, 12, "kitchen", "kitchen-01", &s, -55) < 0);
+    app_sample_t oversized = s;
+    oversized.timestamp_us = INT64_MAX;
+    assert(app_format_live_record(line, sizeof(line), "kitchen", "kitchen-01", &oversized, -55) < 0);
     s.dht_valid = false;
     s.temperature = NAN;
     assert(app_format_record(line, sizeof(line), "kitchen", "kitchen-01", &s, -55) > 0);

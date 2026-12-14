@@ -4,6 +4,9 @@
 #define APP_INFLUX_ORG ""
 #define APP_INFLUX_BUCKET ""
 #define APP_INFLUX_TOKEN "" /* Write access to this bucket only. */
+#define APP_GRAFANA_URL "" /* https://your-stack.grafana.net; optional Live push */
+#define APP_GRAFANA_TOKEN "" /* Private service-account token with live:push permission. */
+#define APP_GRAFANA_STREAM_PREFIX "bca152" /* Match dashboard stream prefix. */
 #define APP_MQTT_URI "" /* mqtts://your-broker.example:8883 */
 #define APP_MQTT_USERNAME ""
 #define APP_MQTT_PASSWORD ""

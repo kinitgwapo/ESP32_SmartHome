@@ -6,6 +6,7 @@
 #include "esp_adc/adc_oneshot.h"
 #include "esp_log.h"
 #include "esp_timer.h"
+#include "esp_system.h"
 #include "freertos/task.h"
 #include <inttypes.h>
 #include <math.h>
@@ -81,6 +82,7 @@ static void sensor_task(void *argument)
         sample.sequence = ++sequence;
         sample.dropped = atomic_load(&runtime->dropped);
         sample.invalid = atomic_load(&runtime->invalid);
+        if (runtime->live_samples) xQueueOverwrite(runtime->live_samples, &sample);
         if (xQueueSend(runtime->samples, &sample, 0) != pdTRUE) {
             app_sample_t discarded;
             /* One producer: discard the oldest queued record, not the newest. */
@@ -100,6 +102,8 @@ static void sensor_task(void *argument)
                      network, (unsigned)uxQueueMessagesWaiting(runtime->samples), APP_SAMPLE_QUEUE_LENGTH,
                      (unsigned)atomic_load(&runtime->dropped), (unsigned)atomic_load(&runtime->invalid),
                      (esp_timer_get_time() - started) / 1000, (unsigned)uxTaskGetStackHighWaterMark(NULL));
+            ESP_LOGI("MEM", "free:%uB minimum:%uB", (unsigned)esp_get_free_heap_size(),
+                     (unsigned)esp_get_minimum_free_heap_size());
         }
         xTaskDelayUntil(&next, pdMS_TO_TICKS(APP_SAMPLE_INTERVAL_MS));
     }

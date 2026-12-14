@@ -8,6 +8,7 @@
 #define APP_TIME_READY BIT1
 typedef struct {
     QueueHandle_t samples;
+    QueueHandle_t live_samples;
     EventGroupHandle_t events;
     atomic_uint dropped, invalid;
 } app_runtime_t;
@@ -15,3 +16,4 @@ typedef struct {
 void app_sensors_start(app_runtime_t *runtime);
 void app_network_start(app_runtime_t *runtime);
 void app_door_start(app_runtime_t *runtime);
+void app_live_start(app_runtime_t *runtime);
