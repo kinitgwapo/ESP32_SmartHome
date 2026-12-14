@@ -1,6 +1,7 @@
 # Smart home dashboard
 
-Native Grafana panels for four physical ESP32 room nodes. Import
+Grafana monitoring for four physical ESP32 room nodes. Install **Business Text**
+(`marcusolsson-dynamictext-panel`) and **Business Charts** (`volkovlabs-echarts-panel`). Import
 `smart-home-dashboard.json` and select the existing InfluxDB SQL data source.
 This export refers to data-source UID `ag6n7vyl2sbnka`; replace that UID when
 importing into another Grafana stack. No API tokens are included.
@@ -22,15 +23,18 @@ importing into another Grafana stack. No API tokens are included.
 - The default view is 24 hours, refresh is 5 seconds, and timestamps display
   in Singapore time. Historical panels remain usable when boards are idle.
 - Kitchen uses amber (`#F5A623`), bathroom aqua (`#38BDF8`), bedroom lavender
-  (`#B39DDB`) and living room sage (`#8DBF9B`). Cards use native Stat background
-  gradients; history charts use opacity-gradient fills and distinct line styles.
+  (`#B39DDB`) and living room sage (`#8DBF9B`). Cards use continuous CSS gradients
+  and embedded Lucide icons; history charts use opacity-gradient fills and
+  distinct line styles.
 - Motion segments and light history use each room's color for positive states,
   gray for negative states, and gaps for unknown data. Room labels remain visible.
 - The light table contains real last-sample timestamps. Historical light states
   remain available in the expandable Light history row below the main overview.
-- Native text, stat, table, time-series and state-timeline panels require no
-  additional plugins. Grafana controls application fonts, panel chrome, the
-  sidebar and overall background; those are not custom CSS copies of the mockup.
+- Business Text handles room cards, the light table and the door/alert card.
+  Business Charts handles climate and state histories. The door card reads the
+  current alert pause state from Grafana without sending notifications.
+- Grafana retains its native time controls, editing, sidebar and navigation.
+  Design sources and the rebuild script are in [design](design/README.md).
 
 ## Alert
 
@@ -47,19 +51,22 @@ contact points or send messages to other people without explicit instruction.
 
 ## Verification and remaining checks
 
-Published on December 14, 2026 (Singapore time), gradient dashboard version 45:
+Published on December 14, 2026 (Singapore time), custom dashboard version 48:
 [Smart Home Monitoring](https://gracefuldahlia3470.grafana.net/d/levzskv/smart-home-monitoring).
 The saved dashboard was read back and its panels matched the tested export.
 Its actual rendered screenshot was inspected; header spacing, live text sizes
 and state legends were corrected from that review. The screenshot is saved
 locally outside the repository. The grayscale verification screenshot is
 `tmp/grafana-published.png`; the approved gradient version is
-`tmp/grafana-gradient-published.png` when rendering is available.
+`tmp/grafana-gradient-published.png`. Final custom-plugin renders are
+`tmp/grafana-custom-desktop.png` and `tmp/grafana-custom-narrow.png`.
 
-All nine gradient-dashboard SQL queries passed against the actual data source
+All 11 custom-dashboard SQL targets passed against the actual data source
 before publication. The light table returned four room rows with stored sample
 timestamps; histories returned bounded, gap-marked results. Stale room cards
-return empty measurements and an explicit `No recent data` status.
+return empty measurements and an explicit `No recent data` status. Custom
+charts were additionally exercised with actual frames and empty frames; null
+gaps stay disconnected. Screenshots were checked at 1800px and 1100px widths.
 
 The alert was created in folder `bca152-smart-home` and confirmed paused by
 API readback. A read-only expression check over existing 24-hour history

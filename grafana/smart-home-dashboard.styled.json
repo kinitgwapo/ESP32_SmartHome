@@ -23,45 +23,87 @@
   "liveNow": false,
   "panels": [
     {
-      "id": 100,
-      "title": "",
-      "type": "marcusolsson-dynamictext-panel",
-      "gridPos": {
-        "x": 0,
-        "y": 0,
-        "w": 24,
-        "h": 3
-      },
       "datasource": {
         "type": "influxdb",
         "uid": "ag6n7vyl2sbnka"
       },
       "description": "",
-      "transparent": false,
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 100,
+      "interval": "5s",
+      "maxDataPoints": 300,
+      "options": {
+        "afterRender": "// Styling is dashboard-scoped; no server settings or credentials are touched.\nconst styleId = 'bca152-room-dashboard-theme';\nlet style = document.getElementById(styleId);\nif (!style) { style = document.createElement('style'); style.id = styleId; document.head.appendChild(style); }\nstyle.textContent = \"/* Business Text owns the contents; Grafana navigation remains native. */\\n& { padding: 0; margin: 0; height: 100%; }\\nbody:has(.sh-brand) [data-testid$=\\\" panel\\\"] {\\n  background: radial-gradient(ellipse at 100% 0%, #28364a99 0%, transparent 62%),\\n    linear-gradient(135deg, #18212d, #10171f 70%) !important;\\n  border: 1px solid #53647966 !important;\\n  border-radius: 12px !important;\\n  box-shadow: 0 5px 16px #00000024;\\n}\\nbody:has(.sh-brand) [data-testid=\\\"Temperature history panel\\\"] {\\n  background: radial-gradient(ellipse at 100% 0%, #18667b66, transparent 62%),\\n    linear-gradient(140deg, #18212b, #10171f) !important;\\n}\\nbody:has(.sh-brand) [data-testid=\\\"Humidity history panel\\\"] {\\n  background: radial-gradient(ellipse at 100% 0%, #32755b66, transparent 62%),\\n    linear-gradient(140deg, #18212b, #10171f) !important;\\n}\\nbody:has(.sh-brand) [data-testid=\\\"Motion history panel\\\"] {\\n  background: radial-gradient(ellipse at 100% 0%, #65522d55, transparent 66%),\\n    linear-gradient(140deg, #18212b, #10171f) !important;\\n}\\nbody:has(.sh-brand) [data-testid=\\\"Room light panel\\\"] {\\n  background: radial-gradient(ellipse at 100% 0%, #344f7866, transparent 60%),\\n    linear-gradient(140deg, #18212b, #10171f) !important;\\n}\\nbody:has(.sh-brand) .react-grid-layout {\\n  background: radial-gradient(ellipse at 16% 0%, #8b4a101b, transparent 30%),\\n    radial-gradient(ellipse at 45% 0%, #1578951c, transparent 32%),\\n    radial-gradient(ellipse at 75% 0%, #65468720, transparent 30%);\\n}\\n.sh-brand, .sh-room, .sh-door {\\n  box-sizing: border-box; width: 100%; height: 100%;\\n  font-family: Inter, sans-serif; color: #f7f9fc;\\n}\\n.sh-brand {\\n  padding: 15px 20px;\\n  background: radial-gradient(ellipse at 60% 0%, #254f6838, transparent 65%);\\n}\\n.sh-brand h1 { font-size: 26px; font-weight: 650; margin: 0 0 5px; letter-spacing: -.02em; }\\n.sh-brand p { margin: 0; color: #c9d4df; font-size: 13px; line-height: 1.5; }\\n.sh-room { padding: 15px 18px; border-radius: 11px; overflow: hidden; }\\n.sh-room--kitchen {\\n  background: radial-gradient(ellipse at 100% 0%, #99610a 0%, transparent 74%),\\n    linear-gradient(120deg, #291b10, #6b3c11);\\n}\\n.sh-room--bathroom {\\n  background: radial-gradient(ellipse at 100% 0%, #0a7299 0%, transparent 74%),\\n    linear-gradient(120deg, #102332, #11526b);\\n}\\n.sh-room--bedroom {\\n  background: radial-gradient(ellipse at 100% 0%, #795e9f 0%, transparent 74%),\\n    linear-gradient(120deg, #211b31, #4d385d);\\n}\\n.sh-room--livingroom {\\n  background: radial-gradient(ellipse at 100% 0%, #3e7952 0%, transparent 74%),\\n    linear-gradient(120deg, #15271f, #30543e);\\n}\\n.sh-room__head { display: flex; align-items: center; gap: 9px; margin-bottom: 15px; }\\n.sh-room__icon { width: 23px; height: 23px; flex-shrink: 0; }\\n.sh-room__name { margin: 0; font-size: 17px; font-weight: 650; }\\n.sh-room__fresh { margin-left: auto; font-size: 11px; white-space: nowrap; color: #f5f7fa; }\\n.sh-room__values { display: flex; align-items: center; gap: 18px; }\\n.sh-room__metric { flex: 1; min-width: 0; }\\n.sh-room__metric + .sh-room__metric { border-left: 1px solid #ffffff3b; padding-left: 18px; }\\n.sh-room__number { font-size: 27px; line-height: 1.15; font-weight: 650; letter-spacing: -.02em; }\\n.sh-room__unit { font-size: 15px; font-weight: 500; padding-left: 4px; }\\n.sh-room__label { margin-top: 5px; font-size: 12px; color: #f1f4f8; }\\n.sh-door {\\n  padding: 14px 18px; border-radius: 11px;\\n  background: radial-gradient(ellipse at 100% 0%, #a06a245e, transparent 67%),\\n    linear-gradient(135deg, #1c2938, #131b25);\\n}\\n.sh-door__title { display: flex; align-items: center; gap: 9px; margin: 0 0 12px; font-size: 17px; font-weight: 650; }\\n.sh-door__title img { width: 23px; height: 23px; }\\n.sh-door__line { display: flex; align-items: flex-start; gap: 9px; margin: 0 0 10px; font-size: 12px; line-height: 1.35; }\\n.sh-door__line img { width: 19px; height: 19px; flex-shrink: 0; margin-top: 1px; }\\n.sh-door__line strong { font-weight: 600; }\\n.sh-door__trigger { margin: -4px 0 12px 28px; color: #e2e8f0; font-size: 12px; }\\n.sh-door__link { display: inline-block; color: #9ad9ff; border-top: 1px solid #8e9eb44a; padding-top: 9px; width: 100%; text-underline-offset: 3px; font-size: 12px; }\\n.sh-door__link:focus-visible { outline: 2px solid #9ad9ff; outline-offset: 3px; }\\n.sh-door__note { font-size: 10px; color: #c7d3df; line-height: 1.3; margin: 8px 0 0; }\\n.sh-light { box-sizing: border-box; height: 100%; padding: 14px 18px; border-radius: 11px;\\n  background: radial-gradient(ellipse at 100% 0%, #344f7866, transparent 70%), linear-gradient(135deg, #1a2633, #131b25); }\\n.sh-light__head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 11px; }\\n.sh-light__head h2 { margin: 0; font-size: 17px; color: #f3f7fb; }\\n.sh-light__head span { color: #c6d2df; font-size: 11px; }\\n.sh-light table { width: 100%; border: 1px solid #6a7b9044; border-collapse: collapse; table-layout: auto; }\\n.sh-light th { color: #f3f7fb; font-weight: 600; background: #ffffff08; }\\n.sh-light td, .sh-light th { text-align: left; padding: 7px 10px; border: 0; border-bottom: 1px solid #6a7b9030; font-size: 12px; }\\n.sh-light td { color: #d5dee9; white-space: nowrap; }\\n.sh-light__room { display: flex; align-items: center; gap: 8px; }\\n.sh-light img { width: 18px; height: 18px; }\\n@media (max-width: 1100px) {\\n  .sh-room { padding: 12px; }\\n  .sh-room__head { display: grid; grid-template-columns: 23px 1fr; column-gap: 6px; row-gap: 2px; margin-bottom: 8px; }\\n  .sh-room__name { font-size: 16px; }\\n  .sh-room__fresh { margin-left: 0; grid-column: 2; }\\n  .sh-room__number { font-size: 23px; }\\n  .sh-room__values { gap: 10px; }\\n  .sh-room__metric + .sh-room__metric { padding-left: 10px; }\\n}\\n\";\n",
+        "content": "<div class=\"sh-brand\"><h1>Smart Home Monitoring</h1><p>Four rooms \u00b7 sensor readings and prototype door control</p></div>",
+        "contentPartials": [],
+        "defaultContent": "<div class=\"sh-brand\"><h1>Smart Home Monitoring</h1><p>Four rooms \u00b7 sensor readings and prototype door control</p></div>",
+        "editor": {
+          "format": "auto",
+          "language": "html"
+        },
+        "editors": [
+          "default",
+          "styles",
+          "afterRender"
+        ],
+        "externalStyles": [],
+        "helpers": "",
+        "renderMode": "everyRow",
+        "status": "",
+        "styles": "/* Business Text owns the contents; Grafana navigation remains native. */\n& { padding: 0; margin: 0; height: 100%; }\nbody:has(.sh-brand) [data-testid$=\" panel\"] {\n  background: radial-gradient(ellipse at 100% 0%, #28364a99 0%, transparent 62%),\n    linear-gradient(135deg, #18212d, #10171f 70%) !important;\n  border: 1px solid #53647966 !important;\n  border-radius: 12px !important;\n  box-shadow: 0 5px 16px #00000024;\n}\nbody:has(.sh-brand) [data-testid=\"Temperature history panel\"] {\n  background: radial-gradient(ellipse at 100% 0%, #18667b66, transparent 62%),\n    linear-gradient(140deg, #18212b, #10171f) !important;\n}\nbody:has(.sh-brand) [data-testid=\"Humidity history panel\"] {\n  background: radial-gradient(ellipse at 100% 0%, #32755b66, transparent 62%),\n    linear-gradient(140deg, #18212b, #10171f) !important;\n}\nbody:has(.sh-brand) [data-testid=\"Motion history panel\"] {\n  background: radial-gradient(ellipse at 100% 0%, #65522d55, transparent 66%),\n    linear-gradient(140deg, #18212b, #10171f) !important;\n}\nbody:has(.sh-brand) [data-testid=\"Room light panel\"] {\n  background: radial-gradient(ellipse at 100% 0%, #344f7866, transparent 60%),\n    linear-gradient(140deg, #18212b, #10171f) !important;\n}\nbody:has(.sh-brand) .react-grid-layout {\n  background: radial-gradient(ellipse at 16% 0%, #8b4a101b, transparent 30%),\n    radial-gradient(ellipse at 45% 0%, #1578951c, transparent 32%),\n    radial-gradient(ellipse at 75% 0%, #65468720, transparent 30%);\n}\n.sh-brand, .sh-room, .sh-door {\n  box-sizing: border-box; width: 100%; height: 100%;\n  font-family: Inter, sans-serif; color: #f7f9fc;\n}\n.sh-brand {\n  padding: 15px 20px;\n  background: radial-gradient(ellipse at 60% 0%, #254f6838, transparent 65%);\n}\n.sh-brand h1 { font-size: 26px; font-weight: 650; margin: 0 0 5px; letter-spacing: -.02em; }\n.sh-brand p { margin: 0; color: #c9d4df; font-size: 13px; line-height: 1.5; }\n.sh-room { padding: 15px 18px; border-radius: 11px; overflow: hidden; }\n.sh-room--kitchen {\n  background: radial-gradient(ellipse at 100% 0%, #99610a 0%, transparent 74%),\n    linear-gradient(120deg, #291b10, #6b3c11);\n}\n.sh-room--bathroom {\n  background: radial-gradient(ellipse at 100% 0%, #0a7299 0%, transparent 74%),\n    linear-gradient(120deg, #102332, #11526b);\n}\n.sh-room--bedroom {\n  background: radial-gradient(ellipse at 100% 0%, #795e9f 0%, transparent 74%),\n    linear-gradient(120deg, #211b31, #4d385d);\n}\n.sh-room--livingroom {\n  background: radial-gradient(ellipse at 100% 0%, #3e7952 0%, transparent 74%),\n    linear-gradient(120deg, #15271f, #30543e);\n}\n.sh-room__head { display: flex; align-items: center; gap: 9px; margin-bottom: 15px; }\n.sh-room__icon { width: 23px; height: 23px; flex-shrink: 0; }\n.sh-room__name { margin: 0; font-size: 17px; font-weight: 650; }\n.sh-room__fresh { margin-left: auto; font-size: 11px; white-space: nowrap; color: #f5f7fa; }\n.sh-room__values { display: flex; align-items: center; gap: 18px; }\n.sh-room__metric { flex: 1; min-width: 0; }\n.sh-room__metric + .sh-room__metric { border-left: 1px solid #ffffff3b; padding-left: 18px; }\n.sh-room__number { font-size: 27px; line-height: 1.15; font-weight: 650; letter-spacing: -.02em; }\n.sh-room__unit { font-size: 15px; font-weight: 500; padding-left: 4px; }\n.sh-room__label { margin-top: 5px; font-size: 12px; color: #f1f4f8; }\n.sh-door {\n  padding: 14px 18px; border-radius: 11px;\n  background: radial-gradient(ellipse at 100% 0%, #a06a245e, transparent 67%),\n    linear-gradient(135deg, #1c2938, #131b25);\n}\n.sh-door__title { display: flex; align-items: center; gap: 9px; margin: 0 0 12px; font-size: 17px; font-weight: 650; }\n.sh-door__title img { width: 23px; height: 23px; }\n.sh-door__line { display: flex; align-items: flex-start; gap: 9px; margin: 0 0 10px; font-size: 12px; line-height: 1.35; }\n.sh-door__line img { width: 19px; height: 19px; flex-shrink: 0; margin-top: 1px; }\n.sh-door__line strong { font-weight: 600; }\n.sh-door__trigger { margin: -4px 0 12px 28px; color: #e2e8f0; font-size: 12px; }\n.sh-door__link { display: inline-block; color: #9ad9ff; border-top: 1px solid #8e9eb44a; padding-top: 9px; width: 100%; text-underline-offset: 3px; font-size: 12px; }\n.sh-door__link:focus-visible { outline: 2px solid #9ad9ff; outline-offset: 3px; }\n.sh-door__note { font-size: 10px; color: #c7d3df; line-height: 1.3; margin: 8px 0 0; }\n.sh-light { box-sizing: border-box; height: 100%; padding: 14px 18px; border-radius: 11px;\n  background: radial-gradient(ellipse at 100% 0%, #344f7866, transparent 70%), linear-gradient(135deg, #1a2633, #131b25); }\n.sh-light__head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 11px; }\n.sh-light__head h2 { margin: 0; font-size: 17px; color: #f3f7fb; }\n.sh-light__head span { color: #c6d2df; font-size: 11px; }\n.sh-light table { width: 100%; border: 1px solid #6a7b9044; border-collapse: collapse; table-layout: auto; }\n.sh-light th { color: #f3f7fb; font-weight: 600; background: #ffffff08; }\n.sh-light td, .sh-light th { text-align: left; padding: 7px 10px; border: 0; border-bottom: 1px solid #6a7b9030; font-size: 12px; }\n.sh-light td { color: #d5dee9; white-space: nowrap; }\n.sh-light__room { display: flex; align-items: center; gap: 8px; }\n.sh-light img { width: 18px; height: 18px; }\n@media (max-width: 1100px) {\n  .sh-room { padding: 12px; }\n  .sh-room__head { display: grid; grid-template-columns: 23px 1fr; column-gap: 6px; row-gap: 2px; margin-bottom: 8px; }\n  .sh-room__name { font-size: 16px; }\n  .sh-room__fresh { margin-left: 0; grid-column: 2; }\n  .sh-room__number { font-size: 23px; }\n  .sh-room__values { gap: 10px; }\n  .sh-room__metric + .sh-room__metric { padding-left: 10px; }\n}\n",
+        "wrap": false
+      },
       "targets": [
         {
-          "refId": "A",
+          "dataset": "iox",
           "datasource": {
             "type": "influxdb",
             "uid": "ag6n7vyl2sbnka"
           },
+          "editorMode": "code",
+          "format": "table",
           "rawQuery": true,
           "rawSql": "SELECT 1 AS ready",
-          "format": "table",
-          "editorMode": "code",
-          "dataset": "iox"
+          "refId": "A"
         }
       ],
-      "maxDataPoints": 300,
-      "interval": "5s",
+      "title": "",
+      "transparent": false,
+      "type": "marcusolsson-dynamictext-panel"
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "ag6n7vyl2sbnka"
+      },
+      "description": "Latest room sample. Temperature/humidity disappear after 30 seconds without a new sample. Status describes recent data, not a physical actuator check.",
       "fieldConfig": {
         "defaults": {},
         "overrides": []
       },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 0,
+        "y": 3
+      },
+      "id": 101,
+      "interval": "5s",
+      "maxDataPoints": 300,
       "options": {
-        "content": "<div class=\"sh-brand\"><h1>Smart Home Monitoring</h1><p>Four rooms \u00b7 sensor readings and prototype door control</p></div>",
-        "defaultContent": "<div class=\"sh-brand\"><h1>Smart Home Monitoring</h1><p>Four rooms \u00b7 sensor readings and prototype door control</p></div>",
-        "renderMode": "everyRow",
+        "afterRender": "",
+        "content": "<div class=\"sh-room sh-room--kitchen\">\n<div class=\"sh-room__head\"><img class=\"sh-room__icon\" src=\"data:image/svg+xml;base64,PHN2ZwogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICB3aWR0aD0iMjQiCiAgaGVpZ2h0PSIyNCIKICB2aWV3Qm94PSIwIDAgMjQgMjQiCiAgZmlsbD0ibm9uZSIKICBzdHJva2U9IiNGNUE2MjMiCiAgc3Ryb2tlLXdpZHRoPSIyIgogIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIKICBzdHJva2UtbGluZWpvaW49InJvdW5kIgo+CiAgPHBhdGggZD0iTTIgMTJoMjAiIC8+CiAgPHBhdGggZD0iTTIwIDEydjhhMiAyIDAgMCAxLTIgMkg2YTIgMiAwIDAgMS0yLTJ2LTgiIC8+CiAgPHBhdGggZD0ibTQgOCAxNi00IiAvPgogIDxwYXRoIGQ9Im04Ljg2IDYuNzgtLjQ1LTEuODFhMiAyIDAgMCAxIDEuNDUtMi40M2wxLjk0LS40OGEyIDIgMCAwIDEgMi40MyAxLjQ2bC40NSAxLjgiIC8+Cjwvc3ZnPgo=\" alt=\"\" />\n<h2 class=\"sh-room__name\">Kitchen</h2><span class=\"sh-room__fresh\">{{freshLabel}}</span></div>\n<div class=\"sh-room__values\"><div class=\"sh-room__metric\">\n<div class=\"sh-room__number\">{{temperatureText}}<span class=\"sh-room__unit\">\u00b0C</span></div>\n<div class=\"sh-room__label\">Temperature</div></div><div class=\"sh-room__metric\">\n<div class=\"sh-room__number\">{{humidityText}}<span class=\"sh-room__unit\">%</span></div>\n<div class=\"sh-room__label\">Humidity</div></div></div></div>",
+        "contentPartials": [],
+        "defaultContent": "<div class=\"sh-room sh-room--kitchen\">\n<div class=\"sh-room__head\"><img class=\"sh-room__icon\" src=\"data:image/svg+xml;base64,PHN2ZwogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICB3aWR0aD0iMjQiCiAgaGVpZ2h0PSIyNCIKICB2aWV3Qm94PSIwIDAgMjQgMjQiCiAgZmlsbD0ibm9uZSIKICBzdHJva2U9IiNGNUE2MjMiCiAgc3Ryb2tlLXdpZHRoPSIyIgogIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIKICBzdHJva2UtbGluZWpvaW49InJvdW5kIgo+CiAgPHBhdGggZD0iTTIgMTJoMjAiIC8+CiAgPHBhdGggZD0iTTIwIDEydjhhMiAyIDAgMCAxLTIgMkg2YTIgMiAwIDAgMS0yLTJ2LTgiIC8+CiAgPHBhdGggZD0ibTQgOCAxNi00IiAvPgogIDxwYXRoIGQ9Im04Ljg2IDYuNzgtLjQ1LTEuODFhMiAyIDAgMCAxIDEuNDUtMi40M2wxLjk0LS40OGEyIDIgMCAwIDEgMi40MyAxLjQ2bC40NSAxLjgiIC8+Cjwvc3ZnPgo=\" alt=\"\" />\n<h2 class=\"sh-room__name\">Kitchen</h2><span class=\"sh-room__fresh\">Data unavailable</span></div>\n<div class=\"sh-room__values\"><div class=\"sh-room__metric\">\n<div class=\"sh-room__number\">\u2014<span class=\"sh-room__unit\">\u00b0C</span></div>\n<div class=\"sh-room__label\">Temperature</div></div><div class=\"sh-room__metric\">\n<div class=\"sh-room__number\">\u2014<span class=\"sh-room__unit\">%</span></div>\n<div class=\"sh-room__label\">Humidity</div></div></div></div>",
         "editor": {
           "format": "auto",
           "language": "html"
@@ -71,55 +113,55 @@
           "styles",
           "afterRender"
         ],
-        "styles": "/* Scope every rule to this dashboard; native navigation stays usable. */\nbody:has(.sh-brand) [data-testid$=\" panel\"] {\n  background: radial-gradient(ellipse at 100% 0%, #28364a99 0%, transparent 62%),\n    linear-gradient(135deg, #18212d, #10171f 70%) !important;\n  border: 1px solid #53647966 !important;\n  border-radius: 12px !important;\n  box-shadow: 0 5px 16px #00000024;\n}\nbody:has(.sh-brand) [data-testid=\"Temperature history panel\"] {\n  background: radial-gradient(ellipse at 100% 0%, #18667b66, transparent 62%),\n    linear-gradient(140deg, #18212b, #10171f) !important;\n}\nbody:has(.sh-brand) [data-testid=\"Humidity history panel\"] {\n  background: radial-gradient(ellipse at 100% 0%, #32755b66, transparent 62%),\n    linear-gradient(140deg, #18212b, #10171f) !important;\n}\nbody:has(.sh-brand) [data-testid=\"Motion history panel\"] {\n  background: radial-gradient(ellipse at 100% 0%, #65522d55, transparent 66%),\n    linear-gradient(140deg, #18212b, #10171f) !important;\n}\nbody:has(.sh-brand) [data-testid=\"Room light panel\"] {\n  background: radial-gradient(ellipse at 100% 0%, #344f7866, transparent 60%),\n    linear-gradient(140deg, #18212b, #10171f) !important;\n}\nbody:has(.sh-brand) .react-grid-layout {\n  background: radial-gradient(ellipse at 16% 0%, #8b4a101b, transparent 30%),\n    radial-gradient(ellipse at 45% 0%, #1578951c, transparent 32%),\n    radial-gradient(ellipse at 75% 0%, #65468720, transparent 30%);\n}\n.sh-brand, .sh-room, .sh-door {\n  box-sizing: border-box; width: 100%; height: 100%;\n  font-family: Inter, sans-serif; color: #f7f9fc;\n}\n.sh-brand {\n  padding: 15px 20px;\n  background: radial-gradient(ellipse at 60% 0%, #254f6838, transparent 65%);\n}\n.sh-brand h1 { font-size: 26px; font-weight: 650; margin: 0 0 5px; letter-spacing: -.02em; }\n.sh-brand p { margin: 0; color: #c9d4df; font-size: 13px; line-height: 1.5; }\n.sh-room { padding: 15px 18px; border-radius: 11px; overflow: hidden; }\n.sh-room--kitchen {\n  background: radial-gradient(ellipse at 100% 0%, #99610a 0%, transparent 74%),\n    linear-gradient(120deg, #291b10, #6b3c11);\n}\n.sh-room--bathroom {\n  background: radial-gradient(ellipse at 100% 0%, #0a7299 0%, transparent 74%),\n    linear-gradient(120deg, #102332, #11526b);\n}\n.sh-room--bedroom {\n  background: radial-gradient(ellipse at 100% 0%, #795e9f 0%, transparent 74%),\n    linear-gradient(120deg, #211b31, #4d385d);\n}\n.sh-room--livingroom {\n  background: radial-gradient(ellipse at 100% 0%, #3e7952 0%, transparent 74%),\n    linear-gradient(120deg, #15271f, #30543e);\n}\n.sh-room__head { display: flex; align-items: center; gap: 9px; margin-bottom: 15px; }\n.sh-room__icon { width: 23px; height: 23px; flex-shrink: 0; }\n.sh-room__name { margin: 0; font-size: 17px; font-weight: 650; }\n.sh-room__fresh { margin-left: auto; font-size: 11px; white-space: nowrap; color: #f5f7fa; }\n.sh-room__values { display: flex; align-items: center; gap: 18px; }\n.sh-room__metric { flex: 1; min-width: 0; }\n.sh-room__metric + .sh-room__metric { border-left: 1px solid #ffffff3b; padding-left: 18px; }\n.sh-room__number { font-size: 27px; line-height: 1.15; font-weight: 650; letter-spacing: -.02em; }\n.sh-room__unit { font-size: 15px; font-weight: 500; padding-left: 4px; }\n.sh-room__label { margin-top: 5px; font-size: 12px; color: #f1f4f8; }\n.sh-door {\n  padding: 18px 20px; border-radius: 11px;\n  background: radial-gradient(ellipse at 100% 0%, #a06a245e, transparent 67%),\n    linear-gradient(135deg, #1c2938, #131b25);\n}\n.sh-door__title { display: flex; align-items: center; gap: 9px; margin: 0 0 15px; font-size: 18px; font-weight: 650; }\n.sh-door__title img { width: 23px; height: 23px; }\n.sh-door__line { display: flex; align-items: flex-start; gap: 9px; margin: 0 0 13px; font-size: 13px; line-height: 1.45; }\n.sh-door__line img { width: 19px; height: 19px; flex-shrink: 0; margin-top: 1px; }\n.sh-door__line strong { font-weight: 600; }\n.sh-door__trigger { margin: -4px 0 16px 28px; color: #e2e8f0; font-size: 12px; }\n.sh-door__link { display: inline-block; color: #9ad9ff; border-top: 1px solid #8e9eb44a; padding-top: 12px; width: 100%; text-underline-offset: 3px; font-size: 13px; }\n.sh-door__link:focus-visible { outline: 2px solid #9ad9ff; outline-offset: 3px; }\n.sh-door__note { font-size: 11px; color: #c7d3df; line-height: 1.4; margin: 12px 0 0; }\n@media (max-width: 1100px) {\n  .sh-room { padding: 12px; }\n  .sh-room__head { gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }\n  .sh-room__fresh { margin-left: 0; }\n  .sh-room__number { font-size: 23px; }\n  .sh-room__values { gap: 10px; }\n  .sh-room__metric + .sh-room__metric { padding-left: 10px; }\n}\n",
-        "helpers": "",
-        "afterRender": "// Styling is dashboard-scoped; no server settings or credentials are touched.\nconst styleId = 'bca152-room-dashboard-theme';\nlet style = document.getElementById(styleId);\nif (!style) { style = document.createElement('style'); style.id = styleId; document.head.appendChild(style); }\nstyle.textContent = \"/* Scope every rule to this dashboard; native navigation stays usable. */\\nbody:has(.sh-brand) [data-testid$=\\\" panel\\\"] {\\n  background: radial-gradient(ellipse at 100% 0%, #28364a99 0%, transparent 62%),\\n    linear-gradient(135deg, #18212d, #10171f 70%) !important;\\n  border: 1px solid #53647966 !important;\\n  border-radius: 12px !important;\\n  box-shadow: 0 5px 16px #00000024;\\n}\\nbody:has(.sh-brand) [data-testid=\\\"Temperature history panel\\\"] {\\n  background: radial-gradient(ellipse at 100% 0%, #18667b66, transparent 62%),\\n    linear-gradient(140deg, #18212b, #10171f) !important;\\n}\\nbody:has(.sh-brand) [data-testid=\\\"Humidity history panel\\\"] {\\n  background: radial-gradient(ellipse at 100% 0%, #32755b66, transparent 62%),\\n    linear-gradient(140deg, #18212b, #10171f) !important;\\n}\\nbody:has(.sh-brand) [data-testid=\\\"Motion history panel\\\"] {\\n  background: radial-gradient(ellipse at 100% 0%, #65522d55, transparent 66%),\\n    linear-gradient(140deg, #18212b, #10171f) !important;\\n}\\nbody:has(.sh-brand) [data-testid=\\\"Room light panel\\\"] {\\n  background: radial-gradient(ellipse at 100% 0%, #344f7866, transparent 60%),\\n    linear-gradient(140deg, #18212b, #10171f) !important;\\n}\\nbody:has(.sh-brand) .react-grid-layout {\\n  background: radial-gradient(ellipse at 16% 0%, #8b4a101b, transparent 30%),\\n    radial-gradient(ellipse at 45% 0%, #1578951c, transparent 32%),\\n    radial-gradient(ellipse at 75% 0%, #65468720, transparent 30%);\\n}\\n.sh-brand, .sh-room, .sh-door {\\n  box-sizing: border-box; width: 100%; height: 100%;\\n  font-family: Inter, sans-serif; color: #f7f9fc;\\n}\\n.sh-brand {\\n  padding: 15px 20px;\\n  background: radial-gradient(ellipse at 60% 0%, #254f6838, transparent 65%);\\n}\\n.sh-brand h1 { font-size: 26px; font-weight: 650; margin: 0 0 5px; letter-spacing: -.02em; }\\n.sh-brand p { margin: 0; color: #c9d4df; font-size: 13px; line-height: 1.5; }\\n.sh-room { padding: 15px 18px; border-radius: 11px; overflow: hidden; }\\n.sh-room--kitchen {\\n  background: radial-gradient(ellipse at 100% 0%, #99610a 0%, transparent 74%),\\n    linear-gradient(120deg, #291b10, #6b3c11);\\n}\\n.sh-room--bathroom {\\n  background: radial-gradient(ellipse at 100% 0%, #0a7299 0%, transparent 74%),\\n    linear-gradient(120deg, #102332, #11526b);\\n}\\n.sh-room--bedroom {\\n  background: radial-gradient(ellipse at 100% 0%, #795e9f 0%, transparent 74%),\\n    linear-gradient(120deg, #211b31, #4d385d);\\n}\\n.sh-room--livingroom {\\n  background: radial-gradient(ellipse at 100% 0%, #3e7952 0%, transparent 74%),\\n    linear-gradient(120deg, #15271f, #30543e);\\n}\\n.sh-room__head { display: flex; align-items: center; gap: 9px; margin-bottom: 15px; }\\n.sh-room__icon { width: 23px; height: 23px; flex-shrink: 0; }\\n.sh-room__name { margin: 0; font-size: 17px; font-weight: 650; }\\n.sh-room__fresh { margin-left: auto; font-size: 11px; white-space: nowrap; color: #f5f7fa; }\\n.sh-room__values { display: flex; align-items: center; gap: 18px; }\\n.sh-room__metric { flex: 1; min-width: 0; }\\n.sh-room__metric + .sh-room__metric { border-left: 1px solid #ffffff3b; padding-left: 18px; }\\n.sh-room__number { font-size: 27px; line-height: 1.15; font-weight: 650; letter-spacing: -.02em; }\\n.sh-room__unit { font-size: 15px; font-weight: 500; padding-left: 4px; }\\n.sh-room__label { margin-top: 5px; font-size: 12px; color: #f1f4f8; }\\n.sh-door {\\n  padding: 18px 20px; border-radius: 11px;\\n  background: radial-gradient(ellipse at 100% 0%, #a06a245e, transparent 67%),\\n    linear-gradient(135deg, #1c2938, #131b25);\\n}\\n.sh-door__title { display: flex; align-items: center; gap: 9px; margin: 0 0 15px; font-size: 18px; font-weight: 650; }\\n.sh-door__title img { width: 23px; height: 23px; }\\n.sh-door__line { display: flex; align-items: flex-start; gap: 9px; margin: 0 0 13px; font-size: 13px; line-height: 1.45; }\\n.sh-door__line img { width: 19px; height: 19px; flex-shrink: 0; margin-top: 1px; }\\n.sh-door__line strong { font-weight: 600; }\\n.sh-door__trigger { margin: -4px 0 16px 28px; color: #e2e8f0; font-size: 12px; }\\n.sh-door__link { display: inline-block; color: #9ad9ff; border-top: 1px solid #8e9eb44a; padding-top: 12px; width: 100%; text-underline-offset: 3px; font-size: 13px; }\\n.sh-door__link:focus-visible { outline: 2px solid #9ad9ff; outline-offset: 3px; }\\n.sh-door__note { font-size: 11px; color: #c7d3df; line-height: 1.4; margin: 12px 0 0; }\\n@media (max-width: 1100px) {\\n  .sh-room { padding: 12px; }\\n  .sh-room__head { gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }\\n  .sh-room__fresh { margin-left: 0; }\\n  .sh-room__number { font-size: 23px; }\\n  .sh-room__values { gap: 10px; }\\n  .sh-room__metric + .sh-room__metric { padding-left: 10px; }\\n}\\n\";\n",
-        "status": "",
         "externalStyles": [],
-        "contentPartials": [],
+        "helpers": "",
+        "renderMode": "everyRow",
+        "status": "",
+        "styles": "/* Business Text owns the contents; Grafana navigation remains native. */\n& { padding: 0; margin: 0; height: 100%; }\nbody:has(.sh-brand) [data-testid$=\" panel\"] {\n  background: radial-gradient(ellipse at 100% 0%, #28364a99 0%, transparent 62%),\n    linear-gradient(135deg, #18212d, #10171f 70%) !important;\n  border: 1px solid #53647966 !important;\n  border-radius: 12px !important;\n  box-shadow: 0 5px 16px #00000024;\n}\nbody:has(.sh-brand) [data-testid=\"Temperature history panel\"] {\n  background: radial-gradient(ellipse at 100% 0%, #18667b66, transparent 62%),\n    linear-gradient(140deg, #18212b, #10171f) !important;\n}\nbody:has(.sh-brand) [data-testid=\"Humidity history panel\"] {\n  background: radial-gradient(ellipse at 100% 0%, #32755b66, transparent 62%),\n    linear-gradient(140deg, #18212b, #10171f) !important;\n}\nbody:has(.sh-brand) [data-testid=\"Motion history panel\"] {\n  background: radial-gradient(ellipse at 100% 0%, #65522d55, transparent 66%),\n    linear-gradient(140deg, #18212b, #10171f) !important;\n}\nbody:has(.sh-brand) [data-testid=\"Room light panel\"] {\n  background: radial-gradient(ellipse at 100% 0%, #344f7866, transparent 60%),\n    linear-gradient(140deg, #18212b, #10171f) !important;\n}\nbody:has(.sh-brand) .react-grid-layout {\n  background: radial-gradient(ellipse at 16% 0%, #8b4a101b, transparent 30%),\n    radial-gradient(ellipse at 45% 0%, #1578951c, transparent 32%),\n    radial-gradient(ellipse at 75% 0%, #65468720, transparent 30%);\n}\n.sh-brand, .sh-room, .sh-door {\n  box-sizing: border-box; width: 100%; height: 100%;\n  font-family: Inter, sans-serif; color: #f7f9fc;\n}\n.sh-brand {\n  padding: 15px 20px;\n  background: radial-gradient(ellipse at 60% 0%, #254f6838, transparent 65%);\n}\n.sh-brand h1 { font-size: 26px; font-weight: 650; margin: 0 0 5px; letter-spacing: -.02em; }\n.sh-brand p { margin: 0; color: #c9d4df; font-size: 13px; line-height: 1.5; }\n.sh-room { padding: 15px 18px; border-radius: 11px; overflow: hidden; }\n.sh-room--kitchen {\n  background: radial-gradient(ellipse at 100% 0%, #99610a 0%, transparent 74%),\n    linear-gradient(120deg, #291b10, #6b3c11);\n}\n.sh-room--bathroom {\n  background: radial-gradient(ellipse at 100% 0%, #0a7299 0%, transparent 74%),\n    linear-gradient(120deg, #102332, #11526b);\n}\n.sh-room--bedroom {\n  background: radial-gradient(ellipse at 100% 0%, #795e9f 0%, transparent 74%),\n    linear-gradient(120deg, #211b31, #4d385d);\n}\n.sh-room--livingroom {\n  background: radial-gradient(ellipse at 100% 0%, #3e7952 0%, transparent 74%),\n    linear-gradient(120deg, #15271f, #30543e);\n}\n.sh-room__head { display: flex; align-items: center; gap: 9px; margin-bottom: 15px; }\n.sh-room__icon { width: 23px; height: 23px; flex-shrink: 0; }\n.sh-room__name { margin: 0; font-size: 17px; font-weight: 650; }\n.sh-room__fresh { margin-left: auto; font-size: 11px; white-space: nowrap; color: #f5f7fa; }\n.sh-room__values { display: flex; align-items: center; gap: 18px; }\n.sh-room__metric { flex: 1; min-width: 0; }\n.sh-room__metric + .sh-room__metric { border-left: 1px solid #ffffff3b; padding-left: 18px; }\n.sh-room__number { font-size: 27px; line-height: 1.15; font-weight: 650; letter-spacing: -.02em; }\n.sh-room__unit { font-size: 15px; font-weight: 500; padding-left: 4px; }\n.sh-room__label { margin-top: 5px; font-size: 12px; color: #f1f4f8; }\n.sh-door {\n  padding: 14px 18px; border-radius: 11px;\n  background: radial-gradient(ellipse at 100% 0%, #a06a245e, transparent 67%),\n    linear-gradient(135deg, #1c2938, #131b25);\n}\n.sh-door__title { display: flex; align-items: center; gap: 9px; margin: 0 0 12px; font-size: 17px; font-weight: 650; }\n.sh-door__title img { width: 23px; height: 23px; }\n.sh-door__line { display: flex; align-items: flex-start; gap: 9px; margin: 0 0 10px; font-size: 12px; line-height: 1.35; }\n.sh-door__line img { width: 19px; height: 19px; flex-shrink: 0; margin-top: 1px; }\n.sh-door__line strong { font-weight: 600; }\n.sh-door__trigger { margin: -4px 0 12px 28px; color: #e2e8f0; font-size: 12px; }\n.sh-door__link { display: inline-block; color: #9ad9ff; border-top: 1px solid #8e9eb44a; padding-top: 9px; width: 100%; text-underline-offset: 3px; font-size: 12px; }\n.sh-door__link:focus-visible { outline: 2px solid #9ad9ff; outline-offset: 3px; }\n.sh-door__note { font-size: 10px; color: #c7d3df; line-height: 1.3; margin: 8px 0 0; }\n.sh-light { box-sizing: border-box; height: 100%; padding: 14px 18px; border-radius: 11px;\n  background: radial-gradient(ellipse at 100% 0%, #344f7866, transparent 70%), linear-gradient(135deg, #1a2633, #131b25); }\n.sh-light__head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 11px; }\n.sh-light__head h2 { margin: 0; font-size: 17px; color: #f3f7fb; }\n.sh-light__head span { color: #c6d2df; font-size: 11px; }\n.sh-light table { width: 100%; border: 1px solid #6a7b9044; border-collapse: collapse; table-layout: auto; }\n.sh-light th { color: #f3f7fb; font-weight: 600; background: #ffffff08; }\n.sh-light td, .sh-light th { text-align: left; padding: 7px 10px; border: 0; border-bottom: 1px solid #6a7b9030; font-size: 12px; }\n.sh-light td { color: #d5dee9; white-space: nowrap; }\n.sh-light__room { display: flex; align-items: center; gap: 8px; }\n.sh-light img { width: 18px; height: 18px; }\n@media (max-width: 1100px) {\n  .sh-room { padding: 12px; }\n  .sh-room__head { display: grid; grid-template-columns: 23px 1fr; column-gap: 6px; row-gap: 2px; margin-bottom: 8px; }\n  .sh-room__name { font-size: 16px; }\n  .sh-room__fresh { margin-left: 0; grid-column: 2; }\n  .sh-room__number { font-size: 23px; }\n  .sh-room__values { gap: 10px; }\n  .sh-room__metric + .sh-room__metric { padding-left: 10px; }\n}\n",
         "wrap": false
-      }
-    },
-    {
-      "id": 101,
-      "title": "",
-      "type": "marcusolsson-dynamictext-panel",
-      "gridPos": {
-        "x": 0,
-        "y": 3,
-        "w": 6,
-        "h": 5
       },
-      "datasource": {
-        "type": "influxdb",
-        "uid": "ag6n7vyl2sbnka"
-      },
-      "description": "Latest room sample. Temperature/humidity disappear after 30 seconds without a new sample. Status describes recent data, not a physical actuator check.",
-      "transparent": false,
       "targets": [
         {
-          "refId": "A",
+          "dataset": "iox",
           "datasource": {
             "type": "influxdb",
             "uid": "ag6n7vyl2sbnka"
           },
+          "editorMode": "code",
+          "format": "table",
           "rawQuery": true,
           "rawSql": "WITH latest AS (\nSELECT time, temperature, humidity FROM environment\nWHERE room = 'kitchen' AND time <= now() ORDER BY time DESC LIMIT 1\n)\nSELECT COALESCE(CAST(ROUND(MAX(CASE WHEN time >= now() - INTERVAL '30 seconds'\nTHEN temperature END),1) AS VARCHAR),'\u2014') AS \"temperatureText\",\nCOALESCE(CAST(ROUND(MAX(CASE WHEN time >= now() - INTERVAL '30 seconds'\nTHEN humidity END),1) AS VARCHAR),'\u2014') AS \"humidityText\",\nCASE WHEN MAX(time) >= now() - INTERVAL '30 seconds'\nTHEN 'Receiving data' ELSE 'No recent data' END AS \"freshLabel\"\nFROM latest",
-          "format": "table",
-          "editorMode": "code",
-          "dataset": "iox"
+          "refId": "A"
         }
       ],
-      "maxDataPoints": 300,
-      "interval": "5s",
+      "title": "",
+      "transparent": false,
+      "type": "marcusolsson-dynamictext-panel"
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "ag6n7vyl2sbnka"
+      },
+      "description": "Latest room sample. Temperature/humidity disappear after 30 seconds without a new sample. Status describes recent data, not a physical actuator check.",
       "fieldConfig": {
         "defaults": {},
         "overrides": []
       },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 6,
+        "y": 3
+      },
+      "id": 102,
+      "interval": "5s",
+      "maxDataPoints": 300,
       "options": {
-        "content": "<div class=\"sh-room sh-room--kitchen\">\n<div class=\"sh-room__head\"><img class=\"sh-room__icon\" src=\"data:image/svg+xml;base64,PHN2ZwogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICB3aWR0aD0iMjQiCiAgaGVpZ2h0PSIyNCIKICB2aWV3Qm94PSIwIDAgMjQgMjQiCiAgZmlsbD0ibm9uZSIKICBzdHJva2U9IiNGNUE2MjMiCiAgc3Ryb2tlLXdpZHRoPSIyIgogIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIKICBzdHJva2UtbGluZWpvaW49InJvdW5kIgo+CiAgPHBhdGggZD0iTTIgMTJoMjAiIC8+CiAgPHBhdGggZD0iTTIwIDEydjhhMiAyIDAgMCAxLTIgMkg2YTIgMiAwIDAgMS0yLTJ2LTgiIC8+CiAgPHBhdGggZD0ibTQgOCAxNi00IiAvPgogIDxwYXRoIGQ9Im04Ljg2IDYuNzgtLjQ1LTEuODFhMiAyIDAgMCAxIDEuNDUtMi40M2wxLjk0LS40OGEyIDIgMCAwIDEgMi40MyAxLjQ2bC40NSAxLjgiIC8+Cjwvc3ZnPgo=\" alt=\"\" />\n<h2 class=\"sh-room__name\">Kitchen</h2><span class=\"sh-room__fresh\">{{freshLabel}}</span></div>\n<div class=\"sh-room__values\"><div class=\"sh-room__metric\">\n<div class=\"sh-room__number\">{{temperatureText}}<span class=\"sh-room__unit\">\u00b0C</span></div>\n<div class=\"sh-room__label\">Temperature</div></div><div class=\"sh-room__metric\">\n<div class=\"sh-room__number\">{{humidityText}}<span class=\"sh-room__unit\">%</span></div>\n<div class=\"sh-room__label\">Humidity</div></div></div></div>",
-        "defaultContent": "<div class=\"sh-room sh-room--kitchen\">\n<div class=\"sh-room__head\"><img class=\"sh-room__icon\" src=\"data:image/svg+xml;base64,PHN2ZwogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICB3aWR0aD0iMjQiCiAgaGVpZ2h0PSIyNCIKICB2aWV3Qm94PSIwIDAgMjQgMjQiCiAgZmlsbD0ibm9uZSIKICBzdHJva2U9IiNGNUE2MjMiCiAgc3Ryb2tlLXdpZHRoPSIyIgogIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIKICBzdHJva2UtbGluZWpvaW49InJvdW5kIgo+CiAgPHBhdGggZD0iTTIgMTJoMjAiIC8+CiAgPHBhdGggZD0iTTIwIDEydjhhMiAyIDAgMCAxLTIgMkg2YTIgMiAwIDAgMS0yLTJ2LTgiIC8+CiAgPHBhdGggZD0ibTQgOCAxNi00IiAvPgogIDxwYXRoIGQ9Im04Ljg2IDYuNzgtLjQ1LTEuODFhMiAyIDAgMCAxIDEuNDUtMi40M2wxLjk0LS40OGEyIDIgMCAwIDEgMi40MyAxLjQ2bC40NSAxLjgiIC8+Cjwvc3ZnPgo=\" alt=\"\" />\n<h2 class=\"sh-room__name\">Kitchen</h2><span class=\"sh-room__fresh\">Data unavailable</span></div>\n<div class=\"sh-room__values\"><div class=\"sh-room__metric\">\n<div class=\"sh-room__number\">\u2014<span class=\"sh-room__unit\">\u00b0C</span></div>\n<div class=\"sh-room__label\">Temperature</div></div><div class=\"sh-room__metric\">\n<div class=\"sh-room__number\">\u2014<span class=\"sh-room__unit\">%</span></div>\n<div class=\"sh-room__label\">Humidity</div></div></div></div>",
-        "renderMode": "everyRow",
+        "afterRender": "",
+        "content": "<div class=\"sh-room sh-room--bathroom\">\n<div class=\"sh-room__head\"><img class=\"sh-room__icon\" src=\"data:image/svg+xml;base64,PHN2ZwogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICB3aWR0aD0iMjQiCiAgaGVpZ2h0PSIyNCIKICB2aWV3Qm94PSIwIDAgMjQgMjQiCiAgZmlsbD0ibm9uZSIKICBzdHJva2U9IiMzOEJERjgiCiAgc3Ryb2tlLXdpZHRoPSIyIgogIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIKICBzdHJva2UtbGluZWpvaW49InJvdW5kIgo+CiAgPHBhdGggZD0ibTQgNCAyLjUgMi41IiAvPgogIDxwYXRoIGQ9Ik0xMy41IDYuNWE0Ljk1IDQuOTUgMCAwIDAtNyA3IiAvPgogIDxwYXRoIGQ9Ik0xNSA1IDUgMTUiIC8+CiAgPHBhdGggZD0iTTE0IDE3di4wMSIgLz4KICA8cGF0aCBkPSJNMTAgMTZ2LjAxIiAvPgogIDxwYXRoIGQ9Ik0xMyAxM3YuMDEiIC8+CiAgPHBhdGggZD0iTTE2IDEwdi4wMSIgLz4KICA8cGF0aCBkPSJNMTEgMjB2LjAxIiAvPgogIDxwYXRoIGQ9Ik0xNyAxNHYuMDEiIC8+CiAgPHBhdGggZD0iTTIwIDExdi4wMSIgLz4KPC9zdmc+Cg==\" alt=\"\" />\n<h2 class=\"sh-room__name\">Bathroom</h2><span class=\"sh-room__fresh\">{{freshLabel}}</span></div>\n<div class=\"sh-room__values\"><div class=\"sh-room__metric\">\n<div class=\"sh-room__number\">{{temperatureText}}<span class=\"sh-room__unit\">\u00b0C</span></div>\n<div class=\"sh-room__label\">Temperature</div></div><div class=\"sh-room__metric\">\n<div class=\"sh-room__number\">{{humidityText}}<span class=\"sh-room__unit\">%</span></div>\n<div class=\"sh-room__label\">Humidity</div></div></div></div>",
+        "contentPartials": [],
+        "defaultContent": "<div class=\"sh-room sh-room--bathroom\">\n<div class=\"sh-room__head\"><img class=\"sh-room__icon\" src=\"data:image/svg+xml;base64,PHN2ZwogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICB3aWR0aD0iMjQiCiAgaGVpZ2h0PSIyNCIKICB2aWV3Qm94PSIwIDAgMjQgMjQiCiAgZmlsbD0ibm9uZSIKICBzdHJva2U9IiMzOEJERjgiCiAgc3Ryb2tlLXdpZHRoPSIyIgogIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIKICBzdHJva2UtbGluZWpvaW49InJvdW5kIgo+CiAgPHBhdGggZD0ibTQgNCAyLjUgMi41IiAvPgogIDxwYXRoIGQ9Ik0xMy41IDYuNWE0Ljk1IDQuOTUgMCAwIDAtNyA3IiAvPgogIDxwYXRoIGQ9Ik0xNSA1IDUgMTUiIC8+CiAgPHBhdGggZD0iTTE0IDE3di4wMSIgLz4KICA8cGF0aCBkPSJNMTAgMTZ2LjAxIiAvPgogIDxwYXRoIGQ9Ik0xMyAxM3YuMDEiIC8+CiAgPHBhdGggZD0iTTE2IDEwdi4wMSIgLz4KICA8cGF0aCBkPSJNMTEgMjB2LjAxIiAvPgogIDxwYXRoIGQ9Ik0xNyAxNHYuMDEiIC8+CiAgPHBhdGggZD0iTTIwIDExdi4wMSIgLz4KPC9zdmc+Cg==\" alt=\"\" />\n<h2 class=\"sh-room__name\">Bathroom</h2><span class=\"sh-room__fresh\">Data unavailable</span></div>\n<div class=\"sh-room__values\"><div class=\"sh-room__metric\">\n<div class=\"sh-room__number\">\u2014<span class=\"sh-room__unit\">\u00b0C</span></div>\n<div class=\"sh-room__label\">Temperature</div></div><div class=\"sh-room__metric\">\n<div class=\"sh-room__number\">\u2014<span class=\"sh-room__unit\">%</span></div>\n<div class=\"sh-room__label\">Humidity</div></div></div></div>",
         "editor": {
           "format": "auto",
           "language": "html"
@@ -129,55 +171,55 @@
           "styles",
           "afterRender"
         ],
-        "styles": "/* Scope every rule to this dashboard; native navigation stays usable. */\nbody:has(.sh-brand) [data-testid$=\" panel\"] {\n  background: radial-gradient(ellipse at 100% 0%, #28364a99 0%, transparent 62%),\n    linear-gradient(135deg, #18212d, #10171f 70%) !important;\n  border: 1px solid #53647966 !important;\n  border-radius: 12px !important;\n  box-shadow: 0 5px 16px #00000024;\n}\nbody:has(.sh-brand) [data-testid=\"Temperature history panel\"] {\n  background: radial-gradient(ellipse at 100% 0%, #18667b66, transparent 62%),\n    linear-gradient(140deg, #18212b, #10171f) !important;\n}\nbody:has(.sh-brand) [data-testid=\"Humidity history panel\"] {\n  background: radial-gradient(ellipse at 100% 0%, #32755b66, transparent 62%),\n    linear-gradient(140deg, #18212b, #10171f) !important;\n}\nbody:has(.sh-brand) [data-testid=\"Motion history panel\"] {\n  background: radial-gradient(ellipse at 100% 0%, #65522d55, transparent 66%),\n    linear-gradient(140deg, #18212b, #10171f) !important;\n}\nbody:has(.sh-brand) [data-testid=\"Room light panel\"] {\n  background: radial-gradient(ellipse at 100% 0%, #344f7866, transparent 60%),\n    linear-gradient(140deg, #18212b, #10171f) !important;\n}\nbody:has(.sh-brand) .react-grid-layout {\n  background: radial-gradient(ellipse at 16% 0%, #8b4a101b, transparent 30%),\n    radial-gradient(ellipse at 45% 0%, #1578951c, transparent 32%),\n    radial-gradient(ellipse at 75% 0%, #65468720, transparent 30%);\n}\n.sh-brand, .sh-room, .sh-door {\n  box-sizing: border-box; width: 100%; height: 100%;\n  font-family: Inter, sans-serif; color: #f7f9fc;\n}\n.sh-brand {\n  padding: 15px 20px;\n  background: radial-gradient(ellipse at 60% 0%, #254f6838, transparent 65%);\n}\n.sh-brand h1 { font-size: 26px; font-weight: 650; margin: 0 0 5px; letter-spacing: -.02em; }\n.sh-brand p { margin: 0; color: #c9d4df; font-size: 13px; line-height: 1.5; }\n.sh-room { padding: 15px 18px; border-radius: 11px; overflow: hidden; }\n.sh-room--kitchen {\n  background: radial-gradient(ellipse at 100% 0%, #99610a 0%, transparent 74%),\n    linear-gradient(120deg, #291b10, #6b3c11);\n}\n.sh-room--bathroom {\n  background: radial-gradient(ellipse at 100% 0%, #0a7299 0%, transparent 74%),\n    linear-gradient(120deg, #102332, #11526b);\n}\n.sh-room--bedroom {\n  background: radial-gradient(ellipse at 100% 0%, #795e9f 0%, transparent 74%),\n    linear-gradient(120deg, #211b31, #4d385d);\n}\n.sh-room--livingroom {\n  background: radial-gradient(ellipse at 100% 0%, #3e7952 0%, transparent 74%),\n    linear-gradient(120deg, #15271f, #30543e);\n}\n.sh-room__head { display: flex; align-items: center; gap: 9px; margin-bottom: 15px; }\n.sh-room__icon { width: 23px; height: 23px; flex-shrink: 0; }\n.sh-room__name { margin: 0; font-size: 17px; font-weight: 650; }\n.sh-room__fresh { margin-left: auto; font-size: 11px; white-space: nowrap; color: #f5f7fa; }\n.sh-room__values { display: flex; align-items: center; gap: 18px; }\n.sh-room__metric { flex: 1; min-width: 0; }\n.sh-room__metric + .sh-room__metric { border-left: 1px solid #ffffff3b; padding-left: 18px; }\n.sh-room__number { font-size: 27px; line-height: 1.15; font-weight: 650; letter-spacing: -.02em; }\n.sh-room__unit { font-size: 15px; font-weight: 500; padding-left: 4px; }\n.sh-room__label { margin-top: 5px; font-size: 12px; color: #f1f4f8; }\n.sh-door {\n  padding: 18px 20px; border-radius: 11px;\n  background: radial-gradient(ellipse at 100% 0%, #a06a245e, transparent 67%),\n    linear-gradient(135deg, #1c2938, #131b25);\n}\n.sh-door__title { display: flex; align-items: center; gap: 9px; margin: 0 0 15px; font-size: 18px; font-weight: 650; }\n.sh-door__title img { width: 23px; height: 23px; }\n.sh-door__line { display: flex; align-items: flex-start; gap: 9px; margin: 0 0 13px; font-size: 13px; line-height: 1.45; }\n.sh-door__line img { width: 19px; height: 19px; flex-shrink: 0; margin-top: 1px; }\n.sh-door__line strong { font-weight: 600; }\n.sh-door__trigger { margin: -4px 0 16px 28px; color: #e2e8f0; font-size: 12px; }\n.sh-door__link { display: inline-block; color: #9ad9ff; border-top: 1px solid #8e9eb44a; padding-top: 12px; width: 100%; text-underline-offset: 3px; font-size: 13px; }\n.sh-door__link:focus-visible { outline: 2px solid #9ad9ff; outline-offset: 3px; }\n.sh-door__note { font-size: 11px; color: #c7d3df; line-height: 1.4; margin: 12px 0 0; }\n@media (max-width: 1100px) {\n  .sh-room { padding: 12px; }\n  .sh-room__head { gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }\n  .sh-room__fresh { margin-left: 0; }\n  .sh-room__number { font-size: 23px; }\n  .sh-room__values { gap: 10px; }\n  .sh-room__metric + .sh-room__metric { padding-left: 10px; }\n}\n",
-        "helpers": "",
-        "afterRender": "",
-        "status": "",
         "externalStyles": [],
-        "contentPartials": [],
+        "helpers": "",
+        "renderMode": "everyRow",
+        "status": "",
+        "styles": "/* Business Text owns the contents; Grafana navigation remains native. */\n& { padding: 0; margin: 0; height: 100%; }\nbody:has(.sh-brand) [data-testid$=\" panel\"] {\n  background: radial-gradient(ellipse at 100% 0%, #28364a99 0%, transparent 62%),\n    linear-gradient(135deg, #18212d, #10171f 70%) !important;\n  border: 1px solid #53647966 !important;\n  border-radius: 12px !important;\n  box-shadow: 0 5px 16px #00000024;\n}\nbody:has(.sh-brand) [data-testid=\"Temperature history panel\"] {\n  background: radial-gradient(ellipse at 100% 0%, #18667b66, transparent 62%),\n    linear-gradient(140deg, #18212b, #10171f) !important;\n}\nbody:has(.sh-brand) [data-testid=\"Humidity history panel\"] {\n  background: radial-gradient(ellipse at 100% 0%, #32755b66, transparent 62%),\n    linear-gradient(140deg, #18212b, #10171f) !important;\n}\nbody:has(.sh-brand) [data-testid=\"Motion history panel\"] {\n  background: radial-gradient(ellipse at 100% 0%, #65522d55, transparent 66%),\n    linear-gradient(140deg, #18212b, #10171f) !important;\n}\nbody:has(.sh-brand) [data-testid=\"Room light panel\"] {\n  background: radial-gradient(ellipse at 100% 0%, #344f7866, transparent 60%),\n    linear-gradient(140deg, #18212b, #10171f) !important;\n}\nbody:has(.sh-brand) .react-grid-layout {\n  background: radial-gradient(ellipse at 16% 0%, #8b4a101b, transparent 30%),\n    radial-gradient(ellipse at 45% 0%, #1578951c, transparent 32%),\n    radial-gradient(ellipse at 75% 0%, #65468720, transparent 30%);\n}\n.sh-brand, .sh-room, .sh-door {\n  box-sizing: border-box; width: 100%; height: 100%;\n  font-family: Inter, sans-serif; color: #f7f9fc;\n}\n.sh-brand {\n  padding: 15px 20px;\n  background: radial-gradient(ellipse at 60% 0%, #254f6838, transparent 65%);\n}\n.sh-brand h1 { font-size: 26px; font-weight: 650; margin: 0 0 5px; letter-spacing: -.02em; }\n.sh-brand p { margin: 0; color: #c9d4df; font-size: 13px; line-height: 1.5; }\n.sh-room { padding: 15px 18px; border-radius: 11px; overflow: hidden; }\n.sh-room--kitchen {\n  background: radial-gradient(ellipse at 100% 0%, #99610a 0%, transparent 74%),\n    linear-gradient(120deg, #291b10, #6b3c11);\n}\n.sh-room--bathroom {\n  background: radial-gradient(ellipse at 100% 0%, #0a7299 0%, transparent 74%),\n    linear-gradient(120deg, #102332, #11526b);\n}\n.sh-room--bedroom {\n  background: radial-gradient(ellipse at 100% 0%, #795e9f 0%, transparent 74%),\n    linear-gradient(120deg, #211b31, #4d385d);\n}\n.sh-room--livingroom {\n  background: radial-gradient(ellipse at 100% 0%, #3e7952 0%, transparent 74%),\n    linear-gradient(120deg, #15271f, #30543e);\n}\n.sh-room__head { display: flex; align-items: center; gap: 9px; margin-bottom: 15px; }\n.sh-room__icon { width: 23px; height: 23px; flex-shrink: 0; }\n.sh-room__name { margin: 0; font-size: 17px; font-weight: 650; }\n.sh-room__fresh { margin-left: auto; font-size: 11px; white-space: nowrap; color: #f5f7fa; }\n.sh-room__values { display: flex; align-items: center; gap: 18px; }\n.sh-room__metric { flex: 1; min-width: 0; }\n.sh-room__metric + .sh-room__metric { border-left: 1px solid #ffffff3b; padding-left: 18px; }\n.sh-room__number { font-size: 27px; line-height: 1.15; font-weight: 650; letter-spacing: -.02em; }\n.sh-room__unit { font-size: 15px; font-weight: 500; padding-left: 4px; }\n.sh-room__label { margin-top: 5px; font-size: 12px; color: #f1f4f8; }\n.sh-door {\n  padding: 14px 18px; border-radius: 11px;\n  background: radial-gradient(ellipse at 100% 0%, #a06a245e, transparent 67%),\n    linear-gradient(135deg, #1c2938, #131b25);\n}\n.sh-door__title { display: flex; align-items: center; gap: 9px; margin: 0 0 12px; font-size: 17px; font-weight: 650; }\n.sh-door__title img { width: 23px; height: 23px; }\n.sh-door__line { display: flex; align-items: flex-start; gap: 9px; margin: 0 0 10px; font-size: 12px; line-height: 1.35; }\n.sh-door__line img { width: 19px; height: 19px; flex-shrink: 0; margin-top: 1px; }\n.sh-door__line strong { font-weight: 600; }\n.sh-door__trigger { margin: -4px 0 12px 28px; color: #e2e8f0; font-size: 12px; }\n.sh-door__link { display: inline-block; color: #9ad9ff; border-top: 1px solid #8e9eb44a; padding-top: 9px; width: 100%; text-underline-offset: 3px; font-size: 12px; }\n.sh-door__link:focus-visible { outline: 2px solid #9ad9ff; outline-offset: 3px; }\n.sh-door__note { font-size: 10px; color: #c7d3df; line-height: 1.3; margin: 8px 0 0; }\n.sh-light { box-sizing: border-box; height: 100%; padding: 14px 18px; border-radius: 11px;\n  background: radial-gradient(ellipse at 100% 0%, #344f7866, transparent 70%), linear-gradient(135deg, #1a2633, #131b25); }\n.sh-light__head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 11px; }\n.sh-light__head h2 { margin: 0; font-size: 17px; color: #f3f7fb; }\n.sh-light__head span { color: #c6d2df; font-size: 11px; }\n.sh-light table { width: 100%; border: 1px solid #6a7b9044; border-collapse: collapse; table-layout: auto; }\n.sh-light th { color: #f3f7fb; font-weight: 600; background: #ffffff08; }\n.sh-light td, .sh-light th { text-align: left; padding: 7px 10px; border: 0; border-bottom: 1px solid #6a7b9030; font-size: 12px; }\n.sh-light td { color: #d5dee9; white-space: nowrap; }\n.sh-light__room { display: flex; align-items: center; gap: 8px; }\n.sh-light img { width: 18px; height: 18px; }\n@media (max-width: 1100px) {\n  .sh-room { padding: 12px; }\n  .sh-room__head { display: grid; grid-template-columns: 23px 1fr; column-gap: 6px; row-gap: 2px; margin-bottom: 8px; }\n  .sh-room__name { font-size: 16px; }\n  .sh-room__fresh { margin-left: 0; grid-column: 2; }\n  .sh-room__number { font-size: 23px; }\n  .sh-room__values { gap: 10px; }\n  .sh-room__metric + .sh-room__metric { padding-left: 10px; }\n}\n",
         "wrap": false
-      }
-    },
-    {
-      "id": 102,
-      "title": "",
-      "type": "marcusolsson-dynamictext-panel",
-      "gridPos": {
-        "x": 6,
-        "y": 3,
-        "w": 6,
-        "h": 5
       },
-      "datasource": {
-        "type": "influxdb",
-        "uid": "ag6n7vyl2sbnka"
-      },
-      "description": "Latest room sample. Temperature/humidity disappear after 30 seconds without a new sample. Status describes recent data, not a physical actuator check.",
-      "transparent": false,
       "targets": [
         {
-          "refId": "A",
+          "dataset": "iox",
           "datasource": {
             "type": "influxdb",
             "uid": "ag6n7vyl2sbnka"
           },
+          "editorMode": "code",
+          "format": "table",
           "rawQuery": true,
           "rawSql": "WITH latest AS (\nSELECT time, temperature, humidity FROM environment\nWHERE room = 'bathroom' AND time <= now() ORDER BY time DESC LIMIT 1\n)\nSELECT COALESCE(CAST(ROUND(MAX(CASE WHEN time >= now() - INTERVAL '30 seconds'\nTHEN temperature END),1) AS VARCHAR),'\u2014') AS \"temperatureText\",\nCOALESCE(CAST(ROUND(MAX(CASE WHEN time >= now() - INTERVAL '30 seconds'\nTHEN humidity END),1) AS VARCHAR),'\u2014') AS \"humidityText\",\nCASE WHEN MAX(time) >= now() - INTERVAL '30 seconds'\nTHEN 'Receiving data' ELSE 'No recent data' END AS \"freshLabel\"\nFROM latest",
-          "format": "table",
-          "editorMode": "code",
-          "dataset": "iox"
+          "refId": "A"
         }
       ],
-      "maxDataPoints": 300,
-      "interval": "5s",
+      "title": "",
+      "transparent": false,
+      "type": "marcusolsson-dynamictext-panel"
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "ag6n7vyl2sbnka"
+      },
+      "description": "Latest room sample. Temperature/humidity disappear after 30 seconds without a new sample. Status describes recent data, not a physical actuator check.",
       "fieldConfig": {
         "defaults": {},
         "overrides": []
       },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 12,
+        "y": 3
+      },
+      "id": 103,
+      "interval": "5s",
+      "maxDataPoints": 300,
       "options": {
-        "content": "<div class=\"sh-room sh-room--bathroom\">\n<div class=\"sh-room__head\"><img class=\"sh-room__icon\" src=\"data:image/svg+xml;base64,PHN2ZwogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICB3aWR0aD0iMjQiCiAgaGVpZ2h0PSIyNCIKICB2aWV3Qm94PSIwIDAgMjQgMjQiCiAgZmlsbD0ibm9uZSIKICBzdHJva2U9IiMzOEJERjgiCiAgc3Ryb2tlLXdpZHRoPSIyIgogIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIKICBzdHJva2UtbGluZWpvaW49InJvdW5kIgo+CiAgPHBhdGggZD0ibTQgNCAyLjUgMi41IiAvPgogIDxwYXRoIGQ9Ik0xMy41IDYuNWE0Ljk1IDQuOTUgMCAwIDAtNyA3IiAvPgogIDxwYXRoIGQ9Ik0xNSA1IDUgMTUiIC8+CiAgPHBhdGggZD0iTTE0IDE3di4wMSIgLz4KICA8cGF0aCBkPSJNMTAgMTZ2LjAxIiAvPgogIDxwYXRoIGQ9Ik0xMyAxM3YuMDEiIC8+CiAgPHBhdGggZD0iTTE2IDEwdi4wMSIgLz4KICA8cGF0aCBkPSJNMTEgMjB2LjAxIiAvPgogIDxwYXRoIGQ9Ik0xNyAxNHYuMDEiIC8+CiAgPHBhdGggZD0iTTIwIDExdi4wMSIgLz4KPC9zdmc+Cg==\" alt=\"\" />\n<h2 class=\"sh-room__name\">Bathroom</h2><span class=\"sh-room__fresh\">{{freshLabel}}</span></div>\n<div class=\"sh-room__values\"><div class=\"sh-room__metric\">\n<div class=\"sh-room__number\">{{temperatureText}}<span class=\"sh-room__unit\">\u00b0C</span></div>\n<div class=\"sh-room__label\">Temperature</div></div><div class=\"sh-room__metric\">\n<div class=\"sh-room__number\">{{humidityText}}<span class=\"sh-room__unit\">%</span></div>\n<div class=\"sh-room__label\">Humidity</div></div></div></div>",
-        "defaultContent": "<div class=\"sh-room sh-room--bathroom\">\n<div class=\"sh-room__head\"><img class=\"sh-room__icon\" src=\"data:image/svg+xml;base64,PHN2ZwogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICB3aWR0aD0iMjQiCiAgaGVpZ2h0PSIyNCIKICB2aWV3Qm94PSIwIDAgMjQgMjQiCiAgZmlsbD0ibm9uZSIKICBzdHJva2U9IiMzOEJERjgiCiAgc3Ryb2tlLXdpZHRoPSIyIgogIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIKICBzdHJva2UtbGluZWpvaW49InJvdW5kIgo+CiAgPHBhdGggZD0ibTQgNCAyLjUgMi41IiAvPgogIDxwYXRoIGQ9Ik0xMy41IDYuNWE0Ljk1IDQuOTUgMCAwIDAtNyA3IiAvPgogIDxwYXRoIGQ9Ik0xNSA1IDUgMTUiIC8+CiAgPHBhdGggZD0iTTE0IDE3di4wMSIgLz4KICA8cGF0aCBkPSJNMTAgMTZ2LjAxIiAvPgogIDxwYXRoIGQ9Ik0xMyAxM3YuMDEiIC8+CiAgPHBhdGggZD0iTTE2IDEwdi4wMSIgLz4KICA8cGF0aCBkPSJNMTEgMjB2LjAxIiAvPgogIDxwYXRoIGQ9Ik0xNyAxNHYuMDEiIC8+CiAgPHBhdGggZD0iTTIwIDExdi4wMSIgLz4KPC9zdmc+Cg==\" alt=\"\" />\n<h2 class=\"sh-room__name\">Bathroom</h2><span class=\"sh-room__fresh\">Data unavailable</span></div>\n<div class=\"sh-room__values\"><div class=\"sh-room__metric\">\n<div class=\"sh-room__number\">\u2014<span class=\"sh-room__unit\">\u00b0C</span></div>\n<div class=\"sh-room__label\">Temperature</div></div><div class=\"sh-room__metric\">\n<div class=\"sh-room__number\">\u2014<span class=\"sh-room__unit\">%</span></div>\n<div class=\"sh-room__label\">Humidity</div></div></div></div>",
-        "renderMode": "everyRow",
+        "afterRender": "",
+        "content": "<div class=\"sh-room sh-room--bedroom\">\n<div class=\"sh-room__head\"><img class=\"sh-room__icon\" src=\"data:image/svg+xml;base64,PHN2ZwogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICB3aWR0aD0iMjQiCiAgaGVpZ2h0PSIyNCIKICB2aWV3Qm94PSIwIDAgMjQgMjQiCiAgZmlsbD0ibm9uZSIKICBzdHJva2U9IiNCMzlEREIiCiAgc3Ryb2tlLXdpZHRoPSIyIgogIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIKICBzdHJva2UtbGluZWpvaW49InJvdW5kIgo+CiAgPHBhdGggZD0iTTIgMjB2LThhMiAyIDAgMCAxIDItMmgxNmEyIDIgMCAwIDEgMiAydjgiIC8+CiAgPHBhdGggZD0iTTQgMTBWNmEyIDIgMCAwIDEgMi0yaDEyYTIgMiAwIDAgMSAyIDJ2NCIgLz4KICA8cGF0aCBkPSJNMTIgNHY2IiAvPgogIDxwYXRoIGQ9Ik0yIDE4aDIwIiAvPgo8L3N2Zz4K\" alt=\"\" />\n<h2 class=\"sh-room__name\">Bedroom</h2><span class=\"sh-room__fresh\">{{freshLabel}}</span></div>\n<div class=\"sh-room__values\"><div class=\"sh-room__metric\">\n<div class=\"sh-room__number\">{{temperatureText}}<span class=\"sh-room__unit\">\u00b0C</span></div>\n<div class=\"sh-room__label\">Temperature</div></div><div class=\"sh-room__metric\">\n<div class=\"sh-room__number\">{{humidityText}}<span class=\"sh-room__unit\">%</span></div>\n<div class=\"sh-room__label\">Humidity</div></div></div></div>",
+        "contentPartials": [],
+        "defaultContent": "<div class=\"sh-room sh-room--bedroom\">\n<div class=\"sh-room__head\"><img class=\"sh-room__icon\" src=\"data:image/svg+xml;base64,PHN2ZwogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICB3aWR0aD0iMjQiCiAgaGVpZ2h0PSIyNCIKICB2aWV3Qm94PSIwIDAgMjQgMjQiCiAgZmlsbD0ibm9uZSIKICBzdHJva2U9IiNCMzlEREIiCiAgc3Ryb2tlLXdpZHRoPSIyIgogIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIKICBzdHJva2UtbGluZWpvaW49InJvdW5kIgo+CiAgPHBhdGggZD0iTTIgMjB2LThhMiAyIDAgMCAxIDItMmgxNmEyIDIgMCAwIDEgMiAydjgiIC8+CiAgPHBhdGggZD0iTTQgMTBWNmEyIDIgMCAwIDEgMi0yaDEyYTIgMiAwIDAgMSAyIDJ2NCIgLz4KICA8cGF0aCBkPSJNMTIgNHY2IiAvPgogIDxwYXRoIGQ9Ik0yIDE4aDIwIiAvPgo8L3N2Zz4K\" alt=\"\" />\n<h2 class=\"sh-room__name\">Bedroom</h2><span class=\"sh-room__fresh\">Data unavailable</span></div>\n<div class=\"sh-room__values\"><div class=\"sh-room__metric\">\n<div class=\"sh-room__number\">\u2014<span class=\"sh-room__unit\">\u00b0C</span></div>\n<div class=\"sh-room__label\">Temperature</div></div><div class=\"sh-room__metric\">\n<div class=\"sh-room__number\">\u2014<span class=\"sh-room__unit\">%</span></div>\n<div class=\"sh-room__label\">Humidity</div></div></div></div>",
         "editor": {
           "format": "auto",
           "language": "html"
@@ -187,113 +229,55 @@
           "styles",
           "afterRender"
         ],
-        "styles": "/* Scope every rule to this dashboard; native navigation stays usable. */\nbody:has(.sh-brand) [data-testid$=\" panel\"] {\n  background: radial-gradient(ellipse at 100% 0%, #28364a99 0%, transparent 62%),\n    linear-gradient(135deg, #18212d, #10171f 70%) !important;\n  border: 1px solid #53647966 !important;\n  border-radius: 12px !important;\n  box-shadow: 0 5px 16px #00000024;\n}\nbody:has(.sh-brand) [data-testid=\"Temperature history panel\"] {\n  background: radial-gradient(ellipse at 100% 0%, #18667b66, transparent 62%),\n    linear-gradient(140deg, #18212b, #10171f) !important;\n}\nbody:has(.sh-brand) [data-testid=\"Humidity history panel\"] {\n  background: radial-gradient(ellipse at 100% 0%, #32755b66, transparent 62%),\n    linear-gradient(140deg, #18212b, #10171f) !important;\n}\nbody:has(.sh-brand) [data-testid=\"Motion history panel\"] {\n  background: radial-gradient(ellipse at 100% 0%, #65522d55, transparent 66%),\n    linear-gradient(140deg, #18212b, #10171f) !important;\n}\nbody:has(.sh-brand) [data-testid=\"Room light panel\"] {\n  background: radial-gradient(ellipse at 100% 0%, #344f7866, transparent 60%),\n    linear-gradient(140deg, #18212b, #10171f) !important;\n}\nbody:has(.sh-brand) .react-grid-layout {\n  background: radial-gradient(ellipse at 16% 0%, #8b4a101b, transparent 30%),\n    radial-gradient(ellipse at 45% 0%, #1578951c, transparent 32%),\n    radial-gradient(ellipse at 75% 0%, #65468720, transparent 30%);\n}\n.sh-brand, .sh-room, .sh-door {\n  box-sizing: border-box; width: 100%; height: 100%;\n  font-family: Inter, sans-serif; color: #f7f9fc;\n}\n.sh-brand {\n  padding: 15px 20px;\n  background: radial-gradient(ellipse at 60% 0%, #254f6838, transparent 65%);\n}\n.sh-brand h1 { font-size: 26px; font-weight: 650; margin: 0 0 5px; letter-spacing: -.02em; }\n.sh-brand p { margin: 0; color: #c9d4df; font-size: 13px; line-height: 1.5; }\n.sh-room { padding: 15px 18px; border-radius: 11px; overflow: hidden; }\n.sh-room--kitchen {\n  background: radial-gradient(ellipse at 100% 0%, #99610a 0%, transparent 74%),\n    linear-gradient(120deg, #291b10, #6b3c11);\n}\n.sh-room--bathroom {\n  background: radial-gradient(ellipse at 100% 0%, #0a7299 0%, transparent 74%),\n    linear-gradient(120deg, #102332, #11526b);\n}\n.sh-room--bedroom {\n  background: radial-gradient(ellipse at 100% 0%, #795e9f 0%, transparent 74%),\n    linear-gradient(120deg, #211b31, #4d385d);\n}\n.sh-room--livingroom {\n  background: radial-gradient(ellipse at 100% 0%, #3e7952 0%, transparent 74%),\n    linear-gradient(120deg, #15271f, #30543e);\n}\n.sh-room__head { display: flex; align-items: center; gap: 9px; margin-bottom: 15px; }\n.sh-room__icon { width: 23px; height: 23px; flex-shrink: 0; }\n.sh-room__name { margin: 0; font-size: 17px; font-weight: 650; }\n.sh-room__fresh { margin-left: auto; font-size: 11px; white-space: nowrap; color: #f5f7fa; }\n.sh-room__values { display: flex; align-items: center; gap: 18px; }\n.sh-room__metric { flex: 1; min-width: 0; }\n.sh-room__metric + .sh-room__metric { border-left: 1px solid #ffffff3b; padding-left: 18px; }\n.sh-room__number { font-size: 27px; line-height: 1.15; font-weight: 650; letter-spacing: -.02em; }\n.sh-room__unit { font-size: 15px; font-weight: 500; padding-left: 4px; }\n.sh-room__label { margin-top: 5px; font-size: 12px; color: #f1f4f8; }\n.sh-door {\n  padding: 18px 20px; border-radius: 11px;\n  background: radial-gradient(ellipse at 100% 0%, #a06a245e, transparent 67%),\n    linear-gradient(135deg, #1c2938, #131b25);\n}\n.sh-door__title { display: flex; align-items: center; gap: 9px; margin: 0 0 15px; font-size: 18px; font-weight: 650; }\n.sh-door__title img { width: 23px; height: 23px; }\n.sh-door__line { display: flex; align-items: flex-start; gap: 9px; margin: 0 0 13px; font-size: 13px; line-height: 1.45; }\n.sh-door__line img { width: 19px; height: 19px; flex-shrink: 0; margin-top: 1px; }\n.sh-door__line strong { font-weight: 600; }\n.sh-door__trigger { margin: -4px 0 16px 28px; color: #e2e8f0; font-size: 12px; }\n.sh-door__link { display: inline-block; color: #9ad9ff; border-top: 1px solid #8e9eb44a; padding-top: 12px; width: 100%; text-underline-offset: 3px; font-size: 13px; }\n.sh-door__link:focus-visible { outline: 2px solid #9ad9ff; outline-offset: 3px; }\n.sh-door__note { font-size: 11px; color: #c7d3df; line-height: 1.4; margin: 12px 0 0; }\n@media (max-width: 1100px) {\n  .sh-room { padding: 12px; }\n  .sh-room__head { gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }\n  .sh-room__fresh { margin-left: 0; }\n  .sh-room__number { font-size: 23px; }\n  .sh-room__values { gap: 10px; }\n  .sh-room__metric + .sh-room__metric { padding-left: 10px; }\n}\n",
-        "helpers": "",
-        "afterRender": "",
-        "status": "",
         "externalStyles": [],
-        "contentPartials": [],
+        "helpers": "",
+        "renderMode": "everyRow",
+        "status": "",
+        "styles": "/* Business Text owns the contents; Grafana navigation remains native. */\n& { padding: 0; margin: 0; height: 100%; }\nbody:has(.sh-brand) [data-testid$=\" panel\"] {\n  background: radial-gradient(ellipse at 100% 0%, #28364a99 0%, transparent 62%),\n    linear-gradient(135deg, #18212d, #10171f 70%) !important;\n  border: 1px solid #53647966 !important;\n  border-radius: 12px !important;\n  box-shadow: 0 5px 16px #00000024;\n}\nbody:has(.sh-brand) [data-testid=\"Temperature history panel\"] {\n  background: radial-gradient(ellipse at 100% 0%, #18667b66, transparent 62%),\n    linear-gradient(140deg, #18212b, #10171f) !important;\n}\nbody:has(.sh-brand) [data-testid=\"Humidity history panel\"] {\n  background: radial-gradient(ellipse at 100% 0%, #32755b66, transparent 62%),\n    linear-gradient(140deg, #18212b, #10171f) !important;\n}\nbody:has(.sh-brand) [data-testid=\"Motion history panel\"] {\n  background: radial-gradient(ellipse at 100% 0%, #65522d55, transparent 66%),\n    linear-gradient(140deg, #18212b, #10171f) !important;\n}\nbody:has(.sh-brand) [data-testid=\"Room light panel\"] {\n  background: radial-gradient(ellipse at 100% 0%, #344f7866, transparent 60%),\n    linear-gradient(140deg, #18212b, #10171f) !important;\n}\nbody:has(.sh-brand) .react-grid-layout {\n  background: radial-gradient(ellipse at 16% 0%, #8b4a101b, transparent 30%),\n    radial-gradient(ellipse at 45% 0%, #1578951c, transparent 32%),\n    radial-gradient(ellipse at 75% 0%, #65468720, transparent 30%);\n}\n.sh-brand, .sh-room, .sh-door {\n  box-sizing: border-box; width: 100%; height: 100%;\n  font-family: Inter, sans-serif; color: #f7f9fc;\n}\n.sh-brand {\n  padding: 15px 20px;\n  background: radial-gradient(ellipse at 60% 0%, #254f6838, transparent 65%);\n}\n.sh-brand h1 { font-size: 26px; font-weight: 650; margin: 0 0 5px; letter-spacing: -.02em; }\n.sh-brand p { margin: 0; color: #c9d4df; font-size: 13px; line-height: 1.5; }\n.sh-room { padding: 15px 18px; border-radius: 11px; overflow: hidden; }\n.sh-room--kitchen {\n  background: radial-gradient(ellipse at 100% 0%, #99610a 0%, transparent 74%),\n    linear-gradient(120deg, #291b10, #6b3c11);\n}\n.sh-room--bathroom {\n  background: radial-gradient(ellipse at 100% 0%, #0a7299 0%, transparent 74%),\n    linear-gradient(120deg, #102332, #11526b);\n}\n.sh-room--bedroom {\n  background: radial-gradient(ellipse at 100% 0%, #795e9f 0%, transparent 74%),\n    linear-gradient(120deg, #211b31, #4d385d);\n}\n.sh-room--livingroom {\n  background: radial-gradient(ellipse at 100% 0%, #3e7952 0%, transparent 74%),\n    linear-gradient(120deg, #15271f, #30543e);\n}\n.sh-room__head { display: flex; align-items: center; gap: 9px; margin-bottom: 15px; }\n.sh-room__icon { width: 23px; height: 23px; flex-shrink: 0; }\n.sh-room__name { margin: 0; font-size: 17px; font-weight: 650; }\n.sh-room__fresh { margin-left: auto; font-size: 11px; white-space: nowrap; color: #f5f7fa; }\n.sh-room__values { display: flex; align-items: center; gap: 18px; }\n.sh-room__metric { flex: 1; min-width: 0; }\n.sh-room__metric + .sh-room__metric { border-left: 1px solid #ffffff3b; padding-left: 18px; }\n.sh-room__number { font-size: 27px; line-height: 1.15; font-weight: 650; letter-spacing: -.02em; }\n.sh-room__unit { font-size: 15px; font-weight: 500; padding-left: 4px; }\n.sh-room__label { margin-top: 5px; font-size: 12px; color: #f1f4f8; }\n.sh-door {\n  padding: 14px 18px; border-radius: 11px;\n  background: radial-gradient(ellipse at 100% 0%, #a06a245e, transparent 67%),\n    linear-gradient(135deg, #1c2938, #131b25);\n}\n.sh-door__title { display: flex; align-items: center; gap: 9px; margin: 0 0 12px; font-size: 17px; font-weight: 650; }\n.sh-door__title img { width: 23px; height: 23px; }\n.sh-door__line { display: flex; align-items: flex-start; gap: 9px; margin: 0 0 10px; font-size: 12px; line-height: 1.35; }\n.sh-door__line img { width: 19px; height: 19px; flex-shrink: 0; margin-top: 1px; }\n.sh-door__line strong { font-weight: 600; }\n.sh-door__trigger { margin: -4px 0 12px 28px; color: #e2e8f0; font-size: 12px; }\n.sh-door__link { display: inline-block; color: #9ad9ff; border-top: 1px solid #8e9eb44a; padding-top: 9px; width: 100%; text-underline-offset: 3px; font-size: 12px; }\n.sh-door__link:focus-visible { outline: 2px solid #9ad9ff; outline-offset: 3px; }\n.sh-door__note { font-size: 10px; color: #c7d3df; line-height: 1.3; margin: 8px 0 0; }\n.sh-light { box-sizing: border-box; height: 100%; padding: 14px 18px; border-radius: 11px;\n  background: radial-gradient(ellipse at 100% 0%, #344f7866, transparent 70%), linear-gradient(135deg, #1a2633, #131b25); }\n.sh-light__head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 11px; }\n.sh-light__head h2 { margin: 0; font-size: 17px; color: #f3f7fb; }\n.sh-light__head span { color: #c6d2df; font-size: 11px; }\n.sh-light table { width: 100%; border: 1px solid #6a7b9044; border-collapse: collapse; table-layout: auto; }\n.sh-light th { color: #f3f7fb; font-weight: 600; background: #ffffff08; }\n.sh-light td, .sh-light th { text-align: left; padding: 7px 10px; border: 0; border-bottom: 1px solid #6a7b9030; font-size: 12px; }\n.sh-light td { color: #d5dee9; white-space: nowrap; }\n.sh-light__room { display: flex; align-items: center; gap: 8px; }\n.sh-light img { width: 18px; height: 18px; }\n@media (max-width: 1100px) {\n  .sh-room { padding: 12px; }\n  .sh-room__head { display: grid; grid-template-columns: 23px 1fr; column-gap: 6px; row-gap: 2px; margin-bottom: 8px; }\n  .sh-room__name { font-size: 16px; }\n  .sh-room__fresh { margin-left: 0; grid-column: 2; }\n  .sh-room__number { font-size: 23px; }\n  .sh-room__values { gap: 10px; }\n  .sh-room__metric + .sh-room__metric { padding-left: 10px; }\n}\n",
         "wrap": false
-      }
-    },
-    {
-      "id": 103,
-      "title": "",
-      "type": "marcusolsson-dynamictext-panel",
-      "gridPos": {
-        "x": 12,
-        "y": 3,
-        "w": 6,
-        "h": 5
       },
-      "datasource": {
-        "type": "influxdb",
-        "uid": "ag6n7vyl2sbnka"
-      },
-      "description": "Latest room sample. Temperature/humidity disappear after 30 seconds without a new sample. Status describes recent data, not a physical actuator check.",
-      "transparent": false,
       "targets": [
         {
-          "refId": "A",
+          "dataset": "iox",
           "datasource": {
             "type": "influxdb",
             "uid": "ag6n7vyl2sbnka"
           },
+          "editorMode": "code",
+          "format": "table",
           "rawQuery": true,
           "rawSql": "WITH latest AS (\nSELECT time, temperature, humidity FROM environment\nWHERE room = 'bedroom' AND time <= now() ORDER BY time DESC LIMIT 1\n)\nSELECT COALESCE(CAST(ROUND(MAX(CASE WHEN time >= now() - INTERVAL '30 seconds'\nTHEN temperature END),1) AS VARCHAR),'\u2014') AS \"temperatureText\",\nCOALESCE(CAST(ROUND(MAX(CASE WHEN time >= now() - INTERVAL '30 seconds'\nTHEN humidity END),1) AS VARCHAR),'\u2014') AS \"humidityText\",\nCASE WHEN MAX(time) >= now() - INTERVAL '30 seconds'\nTHEN 'Receiving data' ELSE 'No recent data' END AS \"freshLabel\"\nFROM latest",
-          "format": "table",
-          "editorMode": "code",
-          "dataset": "iox"
+          "refId": "A"
         }
       ],
-      "maxDataPoints": 300,
-      "interval": "5s",
-      "fieldConfig": {
-        "defaults": {},
-        "overrides": []
-      },
-      "options": {
-        "content": "<div class=\"sh-room sh-room--bedroom\">\n<div class=\"sh-room__head\"><img class=\"sh-room__icon\" src=\"data:image/svg+xml;base64,PHN2ZwogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICB3aWR0aD0iMjQiCiAgaGVpZ2h0PSIyNCIKICB2aWV3Qm94PSIwIDAgMjQgMjQiCiAgZmlsbD0ibm9uZSIKICBzdHJva2U9IiNCMzlEREIiCiAgc3Ryb2tlLXdpZHRoPSIyIgogIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIKICBzdHJva2UtbGluZWpvaW49InJvdW5kIgo+CiAgPHBhdGggZD0iTTIgMjB2LThhMiAyIDAgMCAxIDItMmgxNmEyIDIgMCAwIDEgMiAydjgiIC8+CiAgPHBhdGggZD0iTTQgMTBWNmEyIDIgMCAwIDEgMi0yaDEyYTIgMiAwIDAgMSAyIDJ2NCIgLz4KICA8cGF0aCBkPSJNMTIgNHY2IiAvPgogIDxwYXRoIGQ9Ik0yIDE4aDIwIiAvPgo8L3N2Zz4K\" alt=\"\" />\n<h2 class=\"sh-room__name\">Bedroom</h2><span class=\"sh-room__fresh\">{{freshLabel}}</span></div>\n<div class=\"sh-room__values\"><div class=\"sh-room__metric\">\n<div class=\"sh-room__number\">{{temperatureText}}<span class=\"sh-room__unit\">\u00b0C</span></div>\n<div class=\"sh-room__label\">Temperature</div></div><div class=\"sh-room__metric\">\n<div class=\"sh-room__number\">{{humidityText}}<span class=\"sh-room__unit\">%</span></div>\n<div class=\"sh-room__label\">Humidity</div></div></div></div>",
-        "defaultContent": "<div class=\"sh-room sh-room--bedroom\">\n<div class=\"sh-room__head\"><img class=\"sh-room__icon\" src=\"data:image/svg+xml;base64,PHN2ZwogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICB3aWR0aD0iMjQiCiAgaGVpZ2h0PSIyNCIKICB2aWV3Qm94PSIwIDAgMjQgMjQiCiAgZmlsbD0ibm9uZSIKICBzdHJva2U9IiNCMzlEREIiCiAgc3Ryb2tlLXdpZHRoPSIyIgogIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIKICBzdHJva2UtbGluZWpvaW49InJvdW5kIgo+CiAgPHBhdGggZD0iTTIgMjB2LThhMiAyIDAgMCAxIDItMmgxNmEyIDIgMCAwIDEgMiAydjgiIC8+CiAgPHBhdGggZD0iTTQgMTBWNmEyIDIgMCAwIDEgMi0yaDEyYTIgMiAwIDAgMSAyIDJ2NCIgLz4KICA8cGF0aCBkPSJNMTIgNHY2IiAvPgogIDxwYXRoIGQ9Ik0yIDE4aDIwIiAvPgo8L3N2Zz4K\" alt=\"\" />\n<h2 class=\"sh-room__name\">Bedroom</h2><span class=\"sh-room__fresh\">Data unavailable</span></div>\n<div class=\"sh-room__values\"><div class=\"sh-room__metric\">\n<div class=\"sh-room__number\">\u2014<span class=\"sh-room__unit\">\u00b0C</span></div>\n<div class=\"sh-room__label\">Temperature</div></div><div class=\"sh-room__metric\">\n<div class=\"sh-room__number\">\u2014<span class=\"sh-room__unit\">%</span></div>\n<div class=\"sh-room__label\">Humidity</div></div></div></div>",
-        "renderMode": "everyRow",
-        "editor": {
-          "format": "auto",
-          "language": "html"
-        },
-        "editors": [
-          "default",
-          "styles",
-          "afterRender"
-        ],
-        "styles": "/* Scope every rule to this dashboard; native navigation stays usable. */\nbody:has(.sh-brand) [data-testid$=\" panel\"] {\n  background: radial-gradient(ellipse at 100% 0%, #28364a99 0%, transparent 62%),\n    linear-gradient(135deg, #18212d, #10171f 70%) !important;\n  border: 1px solid #53647966 !important;\n  border-radius: 12px !important;\n  box-shadow: 0 5px 16px #00000024;\n}\nbody:has(.sh-brand) [data-testid=\"Temperature history panel\"] {\n  background: radial-gradient(ellipse at 100% 0%, #18667b66, transparent 62%),\n    linear-gradient(140deg, #18212b, #10171f) !important;\n}\nbody:has(.sh-brand) [data-testid=\"Humidity history panel\"] {\n  background: radial-gradient(ellipse at 100% 0%, #32755b66, transparent 62%),\n    linear-gradient(140deg, #18212b, #10171f) !important;\n}\nbody:has(.sh-brand) [data-testid=\"Motion history panel\"] {\n  background: radial-gradient(ellipse at 100% 0%, #65522d55, transparent 66%),\n    linear-gradient(140deg, #18212b, #10171f) !important;\n}\nbody:has(.sh-brand) [data-testid=\"Room light panel\"] {\n  background: radial-gradient(ellipse at 100% 0%, #344f7866, transparent 60%),\n    linear-gradient(140deg, #18212b, #10171f) !important;\n}\nbody:has(.sh-brand) .react-grid-layout {\n  background: radial-gradient(ellipse at 16% 0%, #8b4a101b, transparent 30%),\n    radial-gradient(ellipse at 45% 0%, #1578951c, transparent 32%),\n    radial-gradient(ellipse at 75% 0%, #65468720, transparent 30%);\n}\n.sh-brand, .sh-room, .sh-door {\n  box-sizing: border-box; width: 100%; height: 100%;\n  font-family: Inter, sans-serif; color: #f7f9fc;\n}\n.sh-brand {\n  padding: 15px 20px;\n  background: radial-gradient(ellipse at 60% 0%, #254f6838, transparent 65%);\n}\n.sh-brand h1 { font-size: 26px; font-weight: 650; margin: 0 0 5px; letter-spacing: -.02em; }\n.sh-brand p { margin: 0; color: #c9d4df; font-size: 13px; line-height: 1.5; }\n.sh-room { padding: 15px 18px; border-radius: 11px; overflow: hidden; }\n.sh-room--kitchen {\n  background: radial-gradient(ellipse at 100% 0%, #99610a 0%, transparent 74%),\n    linear-gradient(120deg, #291b10, #6b3c11);\n}\n.sh-room--bathroom {\n  background: radial-gradient(ellipse at 100% 0%, #0a7299 0%, transparent 74%),\n    linear-gradient(120deg, #102332, #11526b);\n}\n.sh-room--bedroom {\n  background: radial-gradient(ellipse at 100% 0%, #795e9f 0%, transparent 74%),\n    linear-gradient(120deg, #211b31, #4d385d);\n}\n.sh-room--livingroom {\n  background: radial-gradient(ellipse at 100% 0%, #3e7952 0%, transparent 74%),\n    linear-gradient(120deg, #15271f, #30543e);\n}\n.sh-room__head { display: flex; align-items: center; gap: 9px; margin-bottom: 15px; }\n.sh-room__icon { width: 23px; height: 23px; flex-shrink: 0; }\n.sh-room__name { margin: 0; font-size: 17px; font-weight: 650; }\n.sh-room__fresh { margin-left: auto; font-size: 11px; white-space: nowrap; color: #f5f7fa; }\n.sh-room__values { display: flex; align-items: center; gap: 18px; }\n.sh-room__metric { flex: 1; min-width: 0; }\n.sh-room__metric + .sh-room__metric { border-left: 1px solid #ffffff3b; padding-left: 18px; }\n.sh-room__number { font-size: 27px; line-height: 1.15; font-weight: 650; letter-spacing: -.02em; }\n.sh-room__unit { font-size: 15px; font-weight: 500; padding-left: 4px; }\n.sh-room__label { margin-top: 5px; font-size: 12px; color: #f1f4f8; }\n.sh-door {\n  padding: 18px 20px; border-radius: 11px;\n  background: radial-gradient(ellipse at 100% 0%, #a06a245e, transparent 67%),\n    linear-gradient(135deg, #1c2938, #131b25);\n}\n.sh-door__title { display: flex; align-items: center; gap: 9px; margin: 0 0 15px; font-size: 18px; font-weight: 650; }\n.sh-door__title img { width: 23px; height: 23px; }\n.sh-door__line { display: flex; align-items: flex-start; gap: 9px; margin: 0 0 13px; font-size: 13px; line-height: 1.45; }\n.sh-door__line img { width: 19px; height: 19px; flex-shrink: 0; margin-top: 1px; }\n.sh-door__line strong { font-weight: 600; }\n.sh-door__trigger { margin: -4px 0 16px 28px; color: #e2e8f0; font-size: 12px; }\n.sh-door__link { display: inline-block; color: #9ad9ff; border-top: 1px solid #8e9eb44a; padding-top: 12px; width: 100%; text-underline-offset: 3px; font-size: 13px; }\n.sh-door__link:focus-visible { outline: 2px solid #9ad9ff; outline-offset: 3px; }\n.sh-door__note { font-size: 11px; color: #c7d3df; line-height: 1.4; margin: 12px 0 0; }\n@media (max-width: 1100px) {\n  .sh-room { padding: 12px; }\n  .sh-room__head { gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }\n  .sh-room__fresh { margin-left: 0; }\n  .sh-room__number { font-size: 23px; }\n  .sh-room__values { gap: 10px; }\n  .sh-room__metric + .sh-room__metric { padding-left: 10px; }\n}\n",
-        "helpers": "",
-        "afterRender": "",
-        "status": "",
-        "externalStyles": [],
-        "contentPartials": [],
-        "wrap": false
-      }
+      "title": "",
+      "transparent": false,
+      "type": "marcusolsson-dynamictext-panel"
     },
     {
-      "id": 104,
-      "title": "",
-      "type": "marcusolsson-dynamictext-panel",
-      "gridPos": {
-        "x": 18,
-        "y": 3,
-        "w": 6,
-        "h": 5
-      },
       "datasource": {
         "type": "influxdb",
         "uid": "ag6n7vyl2sbnka"
       },
       "description": "Latest room sample. Temperature/humidity disappear after 30 seconds without a new sample. Status describes recent data, not a physical actuator check.",
-      "transparent": false,
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "influxdb",
-            "uid": "ag6n7vyl2sbnka"
-          },
-          "rawQuery": true,
-          "rawSql": "WITH latest AS (\nSELECT time, temperature, humidity FROM environment\nWHERE room IN ('livingroom','living_room') AND time <= now() ORDER BY time DESC LIMIT 1\n)\nSELECT COALESCE(CAST(ROUND(MAX(CASE WHEN time >= now() - INTERVAL '30 seconds'\nTHEN temperature END),1) AS VARCHAR),'\u2014') AS \"temperatureText\",\nCOALESCE(CAST(ROUND(MAX(CASE WHEN time >= now() - INTERVAL '30 seconds'\nTHEN humidity END),1) AS VARCHAR),'\u2014') AS \"humidityText\",\nCASE WHEN MAX(time) >= now() - INTERVAL '30 seconds'\nTHEN 'Receiving data' ELSE 'No recent data' END AS \"freshLabel\"\nFROM latest",
-          "format": "table",
-          "editorMode": "code",
-          "dataset": "iox"
-        }
-      ],
-      "maxDataPoints": 300,
-      "interval": "5s",
       "fieldConfig": {
         "defaults": {},
         "overrides": []
       },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 18,
+        "y": 3
+      },
+      "id": 104,
+      "interval": "5s",
+      "maxDataPoints": 300,
       "options": {
+        "afterRender": "",
         "content": "<div class=\"sh-room sh-room--livingroom\">\n<div class=\"sh-room__head\"><img class=\"sh-room__icon\" src=\"data:image/svg+xml;base64,PHN2ZwogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICB3aWR0aD0iMjQiCiAgaGVpZ2h0PSIyNCIKICB2aWV3Qm94PSIwIDAgMjQgMjQiCiAgZmlsbD0ibm9uZSIKICBzdHJva2U9IiM4REJGOUIiCiAgc3Ryb2tlLXdpZHRoPSIyIgogIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIKICBzdHJva2UtbGluZWpvaW49InJvdW5kIgo+CiAgPHBhdGggZD0iTTIwIDlWNmEyIDIgMCAwIDAtMi0ySDZhMiAyIDAgMCAwLTIgMnYzIiAvPgogIDxwYXRoIGQ9Ik0yIDE2YTIgMiAwIDAgMCAyIDJoMTZhMiAyIDAgMCAwIDItMnYtNWEyIDIgMCAwIDAtNCAwdjEuNWEuNS41IDAgMCAxLS41LjVoLTExYS41LjUgMCAwIDEtLjUtLjVWMTFhMiAyIDAgMCAwLTQgMHoiIC8+CiAgPHBhdGggZD0iTTQgMTh2MiIgLz4KICA8cGF0aCBkPSJNMjAgMTh2MiIgLz4KICA8cGF0aCBkPSJNMTIgNHY5IiAvPgo8L3N2Zz4K\" alt=\"\" />\n<h2 class=\"sh-room__name\">Living room</h2><span class=\"sh-room__fresh\">{{freshLabel}}</span></div>\n<div class=\"sh-room__values\"><div class=\"sh-room__metric\">\n<div class=\"sh-room__number\">{{temperatureText}}<span class=\"sh-room__unit\">\u00b0C</span></div>\n<div class=\"sh-room__label\">Temperature</div></div><div class=\"sh-room__metric\">\n<div class=\"sh-room__number\">{{humidityText}}<span class=\"sh-room__unit\">%</span></div>\n<div class=\"sh-room__label\">Humidity</div></div></div></div>",
+        "contentPartials": [],
         "defaultContent": "<div class=\"sh-room sh-room--livingroom\">\n<div class=\"sh-room__head\"><img class=\"sh-room__icon\" src=\"data:image/svg+xml;base64,PHN2ZwogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICB3aWR0aD0iMjQiCiAgaGVpZ2h0PSIyNCIKICB2aWV3Qm94PSIwIDAgMjQgMjQiCiAgZmlsbD0ibm9uZSIKICBzdHJva2U9IiM4REJGOUIiCiAgc3Ryb2tlLXdpZHRoPSIyIgogIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIKICBzdHJva2UtbGluZWpvaW49InJvdW5kIgo+CiAgPHBhdGggZD0iTTIwIDlWNmEyIDIgMCAwIDAtMi0ySDZhMiAyIDAgMCAwLTIgMnYzIiAvPgogIDxwYXRoIGQ9Ik0yIDE2YTIgMiAwIDAgMCAyIDJoMTZhMiAyIDAgMCAwIDItMnYtNWEyIDIgMCAwIDAtNCAwdjEuNWEuNS41IDAgMCAxLS41LjVoLTExYS41LjUgMCAwIDEtLjUtLjVWMTFhMiAyIDAgMCAwLTQgMHoiIC8+CiAgPHBhdGggZD0iTTQgMTh2MiIgLz4KICA8cGF0aCBkPSJNMjAgMTh2MiIgLz4KICA8cGF0aCBkPSJNMTIgNHY5IiAvPgo8L3N2Zz4K\" alt=\"\" />\n<h2 class=\"sh-room__name\">Living room</h2><span class=\"sh-room__fresh\">Data unavailable</span></div>\n<div class=\"sh-room__values\"><div class=\"sh-room__metric\">\n<div class=\"sh-room__number\">\u2014<span class=\"sh-room__unit\">\u00b0C</span></div>\n<div class=\"sh-room__label\">Temperature</div></div><div class=\"sh-room__metric\">\n<div class=\"sh-room__number\">\u2014<span class=\"sh-room__unit\">%</span></div>\n<div class=\"sh-room__label\">Humidity</div></div></div></div>",
-        "renderMode": "everyRow",
         "editor": {
           "format": "auto",
           "language": "html"
@@ -303,240 +287,262 @@
           "styles",
           "afterRender"
         ],
-        "styles": "/* Scope every rule to this dashboard; native navigation stays usable. */\nbody:has(.sh-brand) [data-testid$=\" panel\"] {\n  background: radial-gradient(ellipse at 100% 0%, #28364a99 0%, transparent 62%),\n    linear-gradient(135deg, #18212d, #10171f 70%) !important;\n  border: 1px solid #53647966 !important;\n  border-radius: 12px !important;\n  box-shadow: 0 5px 16px #00000024;\n}\nbody:has(.sh-brand) [data-testid=\"Temperature history panel\"] {\n  background: radial-gradient(ellipse at 100% 0%, #18667b66, transparent 62%),\n    linear-gradient(140deg, #18212b, #10171f) !important;\n}\nbody:has(.sh-brand) [data-testid=\"Humidity history panel\"] {\n  background: radial-gradient(ellipse at 100% 0%, #32755b66, transparent 62%),\n    linear-gradient(140deg, #18212b, #10171f) !important;\n}\nbody:has(.sh-brand) [data-testid=\"Motion history panel\"] {\n  background: radial-gradient(ellipse at 100% 0%, #65522d55, transparent 66%),\n    linear-gradient(140deg, #18212b, #10171f) !important;\n}\nbody:has(.sh-brand) [data-testid=\"Room light panel\"] {\n  background: radial-gradient(ellipse at 100% 0%, #344f7866, transparent 60%),\n    linear-gradient(140deg, #18212b, #10171f) !important;\n}\nbody:has(.sh-brand) .react-grid-layout {\n  background: radial-gradient(ellipse at 16% 0%, #8b4a101b, transparent 30%),\n    radial-gradient(ellipse at 45% 0%, #1578951c, transparent 32%),\n    radial-gradient(ellipse at 75% 0%, #65468720, transparent 30%);\n}\n.sh-brand, .sh-room, .sh-door {\n  box-sizing: border-box; width: 100%; height: 100%;\n  font-family: Inter, sans-serif; color: #f7f9fc;\n}\n.sh-brand {\n  padding: 15px 20px;\n  background: radial-gradient(ellipse at 60% 0%, #254f6838, transparent 65%);\n}\n.sh-brand h1 { font-size: 26px; font-weight: 650; margin: 0 0 5px; letter-spacing: -.02em; }\n.sh-brand p { margin: 0; color: #c9d4df; font-size: 13px; line-height: 1.5; }\n.sh-room { padding: 15px 18px; border-radius: 11px; overflow: hidden; }\n.sh-room--kitchen {\n  background: radial-gradient(ellipse at 100% 0%, #99610a 0%, transparent 74%),\n    linear-gradient(120deg, #291b10, #6b3c11);\n}\n.sh-room--bathroom {\n  background: radial-gradient(ellipse at 100% 0%, #0a7299 0%, transparent 74%),\n    linear-gradient(120deg, #102332, #11526b);\n}\n.sh-room--bedroom {\n  background: radial-gradient(ellipse at 100% 0%, #795e9f 0%, transparent 74%),\n    linear-gradient(120deg, #211b31, #4d385d);\n}\n.sh-room--livingroom {\n  background: radial-gradient(ellipse at 100% 0%, #3e7952 0%, transparent 74%),\n    linear-gradient(120deg, #15271f, #30543e);\n}\n.sh-room__head { display: flex; align-items: center; gap: 9px; margin-bottom: 15px; }\n.sh-room__icon { width: 23px; height: 23px; flex-shrink: 0; }\n.sh-room__name { margin: 0; font-size: 17px; font-weight: 650; }\n.sh-room__fresh { margin-left: auto; font-size: 11px; white-space: nowrap; color: #f5f7fa; }\n.sh-room__values { display: flex; align-items: center; gap: 18px; }\n.sh-room__metric { flex: 1; min-width: 0; }\n.sh-room__metric + .sh-room__metric { border-left: 1px solid #ffffff3b; padding-left: 18px; }\n.sh-room__number { font-size: 27px; line-height: 1.15; font-weight: 650; letter-spacing: -.02em; }\n.sh-room__unit { font-size: 15px; font-weight: 500; padding-left: 4px; }\n.sh-room__label { margin-top: 5px; font-size: 12px; color: #f1f4f8; }\n.sh-door {\n  padding: 18px 20px; border-radius: 11px;\n  background: radial-gradient(ellipse at 100% 0%, #a06a245e, transparent 67%),\n    linear-gradient(135deg, #1c2938, #131b25);\n}\n.sh-door__title { display: flex; align-items: center; gap: 9px; margin: 0 0 15px; font-size: 18px; font-weight: 650; }\n.sh-door__title img { width: 23px; height: 23px; }\n.sh-door__line { display: flex; align-items: flex-start; gap: 9px; margin: 0 0 13px; font-size: 13px; line-height: 1.45; }\n.sh-door__line img { width: 19px; height: 19px; flex-shrink: 0; margin-top: 1px; }\n.sh-door__line strong { font-weight: 600; }\n.sh-door__trigger { margin: -4px 0 16px 28px; color: #e2e8f0; font-size: 12px; }\n.sh-door__link { display: inline-block; color: #9ad9ff; border-top: 1px solid #8e9eb44a; padding-top: 12px; width: 100%; text-underline-offset: 3px; font-size: 13px; }\n.sh-door__link:focus-visible { outline: 2px solid #9ad9ff; outline-offset: 3px; }\n.sh-door__note { font-size: 11px; color: #c7d3df; line-height: 1.4; margin: 12px 0 0; }\n@media (max-width: 1100px) {\n  .sh-room { padding: 12px; }\n  .sh-room__head { gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }\n  .sh-room__fresh { margin-left: 0; }\n  .sh-room__number { font-size: 23px; }\n  .sh-room__values { gap: 10px; }\n  .sh-room__metric + .sh-room__metric { padding-left: 10px; }\n}\n",
-        "helpers": "",
-        "afterRender": "",
-        "status": "",
         "externalStyles": [],
-        "contentPartials": [],
+        "helpers": "",
+        "renderMode": "everyRow",
+        "status": "",
+        "styles": "/* Business Text owns the contents; Grafana navigation remains native. */\n& { padding: 0; margin: 0; height: 100%; }\nbody:has(.sh-brand) [data-testid$=\" panel\"] {\n  background: radial-gradient(ellipse at 100% 0%, #28364a99 0%, transparent 62%),\n    linear-gradient(135deg, #18212d, #10171f 70%) !important;\n  border: 1px solid #53647966 !important;\n  border-radius: 12px !important;\n  box-shadow: 0 5px 16px #00000024;\n}\nbody:has(.sh-brand) [data-testid=\"Temperature history panel\"] {\n  background: radial-gradient(ellipse at 100% 0%, #18667b66, transparent 62%),\n    linear-gradient(140deg, #18212b, #10171f) !important;\n}\nbody:has(.sh-brand) [data-testid=\"Humidity history panel\"] {\n  background: radial-gradient(ellipse at 100% 0%, #32755b66, transparent 62%),\n    linear-gradient(140deg, #18212b, #10171f) !important;\n}\nbody:has(.sh-brand) [data-testid=\"Motion history panel\"] {\n  background: radial-gradient(ellipse at 100% 0%, #65522d55, transparent 66%),\n    linear-gradient(140deg, #18212b, #10171f) !important;\n}\nbody:has(.sh-brand) [data-testid=\"Room light panel\"] {\n  background: radial-gradient(ellipse at 100% 0%, #344f7866, transparent 60%),\n    linear-gradient(140deg, #18212b, #10171f) !important;\n}\nbody:has(.sh-brand) .react-grid-layout {\n  background: radial-gradient(ellipse at 16% 0%, #8b4a101b, transparent 30%),\n    radial-gradient(ellipse at 45% 0%, #1578951c, transparent 32%),\n    radial-gradient(ellipse at 75% 0%, #65468720, transparent 30%);\n}\n.sh-brand, .sh-room, .sh-door {\n  box-sizing: border-box; width: 100%; height: 100%;\n  font-family: Inter, sans-serif; color: #f7f9fc;\n}\n.sh-brand {\n  padding: 15px 20px;\n  background: radial-gradient(ellipse at 60% 0%, #254f6838, transparent 65%);\n}\n.sh-brand h1 { font-size: 26px; font-weight: 650; margin: 0 0 5px; letter-spacing: -.02em; }\n.sh-brand p { margin: 0; color: #c9d4df; font-size: 13px; line-height: 1.5; }\n.sh-room { padding: 15px 18px; border-radius: 11px; overflow: hidden; }\n.sh-room--kitchen {\n  background: radial-gradient(ellipse at 100% 0%, #99610a 0%, transparent 74%),\n    linear-gradient(120deg, #291b10, #6b3c11);\n}\n.sh-room--bathroom {\n  background: radial-gradient(ellipse at 100% 0%, #0a7299 0%, transparent 74%),\n    linear-gradient(120deg, #102332, #11526b);\n}\n.sh-room--bedroom {\n  background: radial-gradient(ellipse at 100% 0%, #795e9f 0%, transparent 74%),\n    linear-gradient(120deg, #211b31, #4d385d);\n}\n.sh-room--livingroom {\n  background: radial-gradient(ellipse at 100% 0%, #3e7952 0%, transparent 74%),\n    linear-gradient(120deg, #15271f, #30543e);\n}\n.sh-room__head { display: flex; align-items: center; gap: 9px; margin-bottom: 15px; }\n.sh-room__icon { width: 23px; height: 23px; flex-shrink: 0; }\n.sh-room__name { margin: 0; font-size: 17px; font-weight: 650; }\n.sh-room__fresh { margin-left: auto; font-size: 11px; white-space: nowrap; color: #f5f7fa; }\n.sh-room__values { display: flex; align-items: center; gap: 18px; }\n.sh-room__metric { flex: 1; min-width: 0; }\n.sh-room__metric + .sh-room__metric { border-left: 1px solid #ffffff3b; padding-left: 18px; }\n.sh-room__number { font-size: 27px; line-height: 1.15; font-weight: 650; letter-spacing: -.02em; }\n.sh-room__unit { font-size: 15px; font-weight: 500; padding-left: 4px; }\n.sh-room__label { margin-top: 5px; font-size: 12px; color: #f1f4f8; }\n.sh-door {\n  padding: 14px 18px; border-radius: 11px;\n  background: radial-gradient(ellipse at 100% 0%, #a06a245e, transparent 67%),\n    linear-gradient(135deg, #1c2938, #131b25);\n}\n.sh-door__title { display: flex; align-items: center; gap: 9px; margin: 0 0 12px; font-size: 17px; font-weight: 650; }\n.sh-door__title img { width: 23px; height: 23px; }\n.sh-door__line { display: flex; align-items: flex-start; gap: 9px; margin: 0 0 10px; font-size: 12px; line-height: 1.35; }\n.sh-door__line img { width: 19px; height: 19px; flex-shrink: 0; margin-top: 1px; }\n.sh-door__line strong { font-weight: 600; }\n.sh-door__trigger { margin: -4px 0 12px 28px; color: #e2e8f0; font-size: 12px; }\n.sh-door__link { display: inline-block; color: #9ad9ff; border-top: 1px solid #8e9eb44a; padding-top: 9px; width: 100%; text-underline-offset: 3px; font-size: 12px; }\n.sh-door__link:focus-visible { outline: 2px solid #9ad9ff; outline-offset: 3px; }\n.sh-door__note { font-size: 10px; color: #c7d3df; line-height: 1.3; margin: 8px 0 0; }\n.sh-light { box-sizing: border-box; height: 100%; padding: 14px 18px; border-radius: 11px;\n  background: radial-gradient(ellipse at 100% 0%, #344f7866, transparent 70%), linear-gradient(135deg, #1a2633, #131b25); }\n.sh-light__head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 11px; }\n.sh-light__head h2 { margin: 0; font-size: 17px; color: #f3f7fb; }\n.sh-light__head span { color: #c6d2df; font-size: 11px; }\n.sh-light table { width: 100%; border: 1px solid #6a7b9044; border-collapse: collapse; table-layout: auto; }\n.sh-light th { color: #f3f7fb; font-weight: 600; background: #ffffff08; }\n.sh-light td, .sh-light th { text-align: left; padding: 7px 10px; border: 0; border-bottom: 1px solid #6a7b9030; font-size: 12px; }\n.sh-light td { color: #d5dee9; white-space: nowrap; }\n.sh-light__room { display: flex; align-items: center; gap: 8px; }\n.sh-light img { width: 18px; height: 18px; }\n@media (max-width: 1100px) {\n  .sh-room { padding: 12px; }\n  .sh-room__head { display: grid; grid-template-columns: 23px 1fr; column-gap: 6px; row-gap: 2px; margin-bottom: 8px; }\n  .sh-room__name { font-size: 16px; }\n  .sh-room__fresh { margin-left: 0; grid-column: 2; }\n  .sh-room__number { font-size: 23px; }\n  .sh-room__values { gap: 10px; }\n  .sh-room__metric + .sh-room__metric { padding-left: 10px; }\n}\n",
         "wrap": false
-      }
+      },
+      "targets": [
+        {
+          "dataset": "iox",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "ag6n7vyl2sbnka"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "WITH latest AS (\nSELECT time, temperature, humidity FROM environment\nWHERE room IN ('livingroom','living_room') AND time <= now() ORDER BY time DESC LIMIT 1\n)\nSELECT COALESCE(CAST(ROUND(MAX(CASE WHEN time >= now() - INTERVAL '30 seconds'\nTHEN temperature END),1) AS VARCHAR),'\u2014') AS \"temperatureText\",\nCOALESCE(CAST(ROUND(MAX(CASE WHEN time >= now() - INTERVAL '30 seconds'\nTHEN humidity END),1) AS VARCHAR),'\u2014') AS \"humidityText\",\nCASE WHEN MAX(time) >= now() - INTERVAL '30 seconds'\nTHEN 'Receiving data' ELSE 'No recent data' END AS \"freshLabel\"\nFROM latest",
+          "refId": "A"
+        }
+      ],
+      "title": "",
+      "transparent": false,
+      "type": "marcusolsson-dynamictext-panel"
     },
     {
-      "id": 120,
-      "title": "Temperature history",
-      "type": "timeseries",
-      "gridPos": {
-        "x": 0,
-        "y": 8,
-        "w": 12,
-        "h": 8
-      },
       "datasource": {
         "type": "influxdb",
         "uid": "ag6n7vyl2sbnka"
       },
       "description": "Average per time bucket. Bucket size adapts to the selected range. Room labels include both legacy living_room and firmware livingroom tags.",
-      "transparent": false,
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "#FFFFFF",
+            "mode": "fixed"
+          },
+          "custom": {
+            "axisCenteredZero": false,
+            "axisPlacement": "auto",
+            "drawStyle": "line",
+            "fillOpacity": 16,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            }
+          },
+          "decimals": 1,
+          "noValue": "No recent reading",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#A6A6A6",
+                "value": null
+              }
+            ]
+          },
+          "unit": "celsius"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Kitchen"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "#F5A623",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "solid"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Bathroom"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "#38BDF8",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "dash": [
+                    8,
+                    4
+                  ],
+                  "fill": "dash"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Bedroom"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "#B39DDB",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "dash": [
+                    2,
+                    4
+                  ],
+                  "fill": "dash"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Living room"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "#8DBF9B",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "dash": [
+                    10,
+                    3,
+                    2,
+                    3
+                  ],
+                  "fill": "dash"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 7
+      },
+      "id": 120,
+      "interval": "5s",
+      "maxDataPoints": 300,
+      "options": {
+        "editor": {
+          "format": "auto"
+        },
+        "getOption": "const rooms = ['Kitchen', 'Bathroom', 'Bedroom', 'Living room'];\nconst colors = ['#F5A623', '#38BDF8', '#B39DDB', '#8DBF9B'];\nconst unit = '\u00b0C';\nconst values = field => Array.from(field?.values ?? []);\nconst frame = context.panel.data.series.find(s => s.fields.some(f => f.type === 'time'));\nconst time = values(frame?.fields.find(f => f.type === 'time'));\nconst start = Number(context.grafana.replaceVariables('${__from}'));\nconst stop = Number(context.grafana.replaceVariables('${__to}'));\nconst clock = new Intl.DateTimeFormat('en-SG', {\n  timeZone: 'Asia/Singapore', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',\n});\nconst rgba = (hex, alpha) => {\n  const c = hex.match(/[a-f0-9]{2}/gi).map(x => parseInt(x, 16));\n  return `rgba(${c.join(',')},${alpha})`;\n};\nconst series = rooms.map((name, index) => {\n  const data = values(frame?.fields.find(f => f.name === name));\n  return {\n    name, type: 'line', showSymbol: false, connectNulls: false, smooth: false,\n    lineStyle: { width: 2.2, color: colors[index], type: ['solid', 'dashed', 'dotted', 'dashed'][index] },\n    itemStyle: { color: colors[index] },\n    areaStyle: { color: { type: 'linear', x: 0, y: 0, x2: 0, y2: 1,\n      colorStops: [{ offset: 0, color: rgba(colors[index], .23) }, { offset: 1, color: rgba(colors[index], 0) }] } },\n    data: time.map((t, i) => [t, data[i] == null ? null : Number(data[i])]),\n    animation: false,\n  };\n});\nreturn {\n  animation: false,\n  aria: { enabled: true, description: `${unit === '%' ? 'Humidity' : 'Temperature'} history for four rooms. Gaps indicate missing data.` },\n  backgroundColor: { type: 'radial', x: 1, y: 0, r: 1.25,\n    colorStops: [{ offset: 0, color: unit === '%' ? '#24463c' : '#203e50' }, { offset: 1, color: '#131b25' }] },\n  textStyle: { fontFamily: 'Inter, sans-serif', color: '#d4dde8' },\n  title: { text: 'Temperature history', left: 14, top: 12, textStyle: { color: '#f3f7fb', fontFamily: 'Inter, sans-serif', fontSize: 16, fontWeight: 600 } },\n  grid: { left: 54, right: 20, top: 50, bottom: 56, containLabel: false },\n  legend: { bottom: 6, left: 'center', textStyle: { color: '#d4dde8', fontSize: 11 },\n    itemWidth: 17, itemHeight: 3, data: rooms, selectedMode: true },\n  tooltip: { trigger: 'axis', confine: true, backgroundColor: '#182331',\n    borderColor: '#526479', textStyle: { color: '#f2f6fa' },\n    valueFormatter: value => value == null ? 'Unknown' : `${Number(value).toFixed(1)} ${unit}` },\n  xAxis: { type: 'time', min: Number.isFinite(start) ? start : undefined,\n    max: Number.isFinite(stop) ? stop : undefined, splitNumber: 5,\n    axisLabel: { color: '#becbd9', fontSize: 10, hideOverlap: true, formatter: value => clock.format(new Date(value)) },\n    axisLine: { lineStyle: { color: '#607083' } }, splitLine: { show: true, lineStyle: { color: '#ffffff0f' } } },\n  yAxis: { type: 'value', scale: true, min: unit === '%' ? 0 : undefined,\n    max: unit === '%' ? 100 : undefined,\n    axisLabel: { color: '#becbd9', fontSize: 10, formatter: value => `${value} ${unit}` },\n    splitLine: { lineStyle: { color: '#ffffff14' } } },\n  graphic: time.length ? [] : [{ type: 'text', left: 'center', top: 'middle',\n    style: { text: 'No samples in this time range', fill: '#becbd9', fontSize: 14 } }],\n  series,\n};\n",
+        "map": "none",
+        "renderer": "canvas",
+        "themeEditor": {
+          "config": "{}",
+          "name": "default"
+        },
+        "visualEditor": {
+          "code": "",
+          "dataset": [],
+          "series": []
+        }
+      },
       "targets": [
         {
+          "dataset": "iox",
           "datasource": {
             "type": "influxdb",
             "uid": "ag6n7vyl2sbnka"
           },
-          "refId": "A",
+          "editorMode": "code",
+          "format": "table",
           "rawQuery": true,
           "rawSql": "WITH binned AS (\nSELECT $__dateBin(time) AS time,\n    AVG(CASE WHEN room = 'kitchen' THEN temperature END) AS \"Kitchen\",\n    AVG(CASE WHEN room = 'bathroom' THEN temperature END) AS \"Bathroom\",\n    AVG(CASE WHEN room = 'bedroom' THEN temperature END) AS \"Bedroom\",\n    AVG(CASE WHEN room IN ('livingroom', 'living_room') THEN temperature END) AS \"Living room\"\nFROM environment\nWHERE $__timeFilter(time) AND temperature IS NOT NULL\nGROUP BY 1\n), gaps AS (\nSELECT time, LEAD(time) OVER (ORDER BY time) AS next_time FROM binned\n)\nSELECT * FROM binned\nUNION ALL\nSELECT time + $__interval AS time, CAST(NULL AS DOUBLE) AS \"Kitchen\", CAST(NULL AS DOUBLE) AS \"Bathroom\", CAST(NULL AS DOUBLE) AS \"Bedroom\", CAST(NULL AS DOUBLE) AS \"Living room\"\nFROM gaps WHERE next_time IS NULL OR next_time > time + $__interval\nORDER BY 1 ASC",
-          "format": "table",
-          "editorMode": "code",
-          "dataset": "iox"
+          "refId": "A"
         }
       ],
-      "maxDataPoints": 300,
-      "interval": "5s",
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "fixed",
-            "fixedColor": "#FFFFFF"
-          },
-          "noValue": "No recent reading",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "#A6A6A6",
-                "value": null
-              }
-            ]
-          },
-          "unit": "celsius",
-          "decimals": 1,
-          "custom": {
-            "drawStyle": "line",
-            "lineWidth": 2,
-            "fillOpacity": 16,
-            "showPoints": "auto",
-            "spanNulls": false,
-            "lineInterpolation": "linear",
-            "axisPlacement": "auto",
-            "axisCenteredZero": false,
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "gradientMode": "opacity"
-          }
-        },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Kitchen"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "#F5A623"
-                }
-              },
-              {
-                "id": "custom.lineStyle",
-                "value": {
-                  "fill": "solid"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Bathroom"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "#38BDF8"
-                }
-              },
-              {
-                "id": "custom.lineStyle",
-                "value": {
-                  "fill": "dash",
-                  "dash": [
-                    8,
-                    4
-                  ]
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Bedroom"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "#B39DDB"
-                }
-              },
-              {
-                "id": "custom.lineStyle",
-                "value": {
-                  "fill": "dash",
-                  "dash": [
-                    2,
-                    4
-                  ]
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Living room"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "#8DBF9B"
-                }
-              },
-              {
-                "id": "custom.lineStyle",
-                "value": {
-                  "fill": "dash",
-                  "dash": [
-                    10,
-                    3,
-                    2,
-                    3
-                  ]
-                }
-              }
-            ]
-          }
-        ]
-      },
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "none"
-        }
-      }
+      "title": "",
+      "transparent": false,
+      "type": "volkovlabs-echarts-panel"
     },
     {
-      "id": 121,
-      "title": "Humidity history",
-      "type": "timeseries",
-      "gridPos": {
-        "x": 12,
-        "y": 8,
-        "w": 12,
-        "h": 8
-      },
       "datasource": {
         "type": "influxdb",
         "uid": "ag6n7vyl2sbnka"
       },
       "description": "Average per time bucket. Bucket size adapts to the selected range. Room labels include both legacy living_room and firmware livingroom tags.",
-      "transparent": false,
-      "targets": [
-        {
-          "datasource": {
-            "type": "influxdb",
-            "uid": "ag6n7vyl2sbnka"
-          },
-          "refId": "A",
-          "rawQuery": true,
-          "rawSql": "WITH binned AS (\nSELECT $__dateBin(time) AS time,\n    AVG(CASE WHEN room = 'kitchen' THEN humidity END) AS \"Kitchen\",\n    AVG(CASE WHEN room = 'bathroom' THEN humidity END) AS \"Bathroom\",\n    AVG(CASE WHEN room = 'bedroom' THEN humidity END) AS \"Bedroom\",\n    AVG(CASE WHEN room IN ('livingroom', 'living_room') THEN humidity END) AS \"Living room\"\nFROM environment\nWHERE $__timeFilter(time) AND humidity IS NOT NULL\nGROUP BY 1\n), gaps AS (\nSELECT time, LEAD(time) OVER (ORDER BY time) AS next_time FROM binned\n)\nSELECT * FROM binned\nUNION ALL\nSELECT time + $__interval AS time, CAST(NULL AS DOUBLE) AS \"Kitchen\", CAST(NULL AS DOUBLE) AS \"Bathroom\", CAST(NULL AS DOUBLE) AS \"Bedroom\", CAST(NULL AS DOUBLE) AS \"Living room\"\nFROM gaps WHERE next_time IS NULL OR next_time > time + $__interval\nORDER BY 1 ASC",
-          "format": "table",
-          "editorMode": "code",
-          "dataset": "iox"
-        }
-      ],
-      "maxDataPoints": 300,
-      "interval": "5s",
       "fieldConfig": {
         "defaults": {
           "color": {
-            "mode": "fixed",
-            "fixedColor": "#FFFFFF"
+            "fixedColor": "#FFFFFF",
+            "mode": "fixed"
           },
+          "custom": {
+            "axisCenteredZero": false,
+            "axisPlacement": "auto",
+            "drawStyle": "line",
+            "fillOpacity": 16,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            }
+          },
+          "decimals": 1,
+          "max": 100,
+          "min": 0,
           "noValue": "No recent reading",
           "thresholds": {
             "mode": "absolute",
@@ -547,33 +553,7 @@
               }
             ]
           },
-          "unit": "percent",
-          "decimals": 1,
-          "custom": {
-            "drawStyle": "line",
-            "lineWidth": 2,
-            "fillOpacity": 16,
-            "showPoints": "auto",
-            "spanNulls": false,
-            "lineInterpolation": "linear",
-            "axisPlacement": "auto",
-            "axisCenteredZero": false,
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "gradientMode": "opacity"
-          },
-          "min": 0,
-          "max": 100
+          "unit": "percent"
         },
         "overrides": [
           {
@@ -585,8 +565,8 @@
               {
                 "id": "color",
                 "value": {
-                  "mode": "fixed",
-                  "fixedColor": "#F5A623"
+                  "fixedColor": "#F5A623",
+                  "mode": "fixed"
                 }
               },
               {
@@ -606,18 +586,18 @@
               {
                 "id": "color",
                 "value": {
-                  "mode": "fixed",
-                  "fixedColor": "#38BDF8"
+                  "fixedColor": "#38BDF8",
+                  "mode": "fixed"
                 }
               },
               {
                 "id": "custom.lineStyle",
                 "value": {
-                  "fill": "dash",
                   "dash": [
                     8,
                     4
-                  ]
+                  ],
+                  "fill": "dash"
                 }
               }
             ]
@@ -631,18 +611,18 @@
               {
                 "id": "color",
                 "value": {
-                  "mode": "fixed",
-                  "fixedColor": "#B39DDB"
+                  "fixedColor": "#B39DDB",
+                  "mode": "fixed"
                 }
               },
               {
                 "id": "custom.lineStyle",
                 "value": {
-                  "fill": "dash",
                   "dash": [
                     2,
                     4
-                  ]
+                  ],
+                  "fill": "dash"
                 }
               }
             ]
@@ -656,76 +636,105 @@
               {
                 "id": "color",
                 "value": {
-                  "mode": "fixed",
-                  "fixedColor": "#8DBF9B"
+                  "fixedColor": "#8DBF9B",
+                  "mode": "fixed"
                 }
               },
               {
                 "id": "custom.lineStyle",
                 "value": {
-                  "fill": "dash",
                   "dash": [
                     10,
                     3,
                     2,
                     3
-                  ]
+                  ],
+                  "fill": "dash"
                 }
               }
             ]
           }
         ]
       },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 7
+      },
+      "id": 121,
+      "interval": "5s",
+      "maxDataPoints": 300,
       "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
+        "editor": {
+          "format": "auto"
         },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "none"
+        "getOption": "const rooms = ['Kitchen', 'Bathroom', 'Bedroom', 'Living room'];\nconst colors = ['#F5A623', '#38BDF8', '#B39DDB', '#8DBF9B'];\nconst unit = '%';\nconst values = field => Array.from(field?.values ?? []);\nconst frame = context.panel.data.series.find(s => s.fields.some(f => f.type === 'time'));\nconst time = values(frame?.fields.find(f => f.type === 'time'));\nconst start = Number(context.grafana.replaceVariables('${__from}'));\nconst stop = Number(context.grafana.replaceVariables('${__to}'));\nconst clock = new Intl.DateTimeFormat('en-SG', {\n  timeZone: 'Asia/Singapore', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',\n});\nconst rgba = (hex, alpha) => {\n  const c = hex.match(/[a-f0-9]{2}/gi).map(x => parseInt(x, 16));\n  return `rgba(${c.join(',')},${alpha})`;\n};\nconst series = rooms.map((name, index) => {\n  const data = values(frame?.fields.find(f => f.name === name));\n  return {\n    name, type: 'line', showSymbol: false, connectNulls: false, smooth: false,\n    lineStyle: { width: 2.2, color: colors[index], type: ['solid', 'dashed', 'dotted', 'dashed'][index] },\n    itemStyle: { color: colors[index] },\n    areaStyle: { color: { type: 'linear', x: 0, y: 0, x2: 0, y2: 1,\n      colorStops: [{ offset: 0, color: rgba(colors[index], .23) }, { offset: 1, color: rgba(colors[index], 0) }] } },\n    data: time.map((t, i) => [t, data[i] == null ? null : Number(data[i])]),\n    animation: false,\n  };\n});\nreturn {\n  animation: false,\n  aria: { enabled: true, description: `${unit === '%' ? 'Humidity' : 'Temperature'} history for four rooms. Gaps indicate missing data.` },\n  backgroundColor: { type: 'radial', x: 1, y: 0, r: 1.25,\n    colorStops: [{ offset: 0, color: unit === '%' ? '#24463c' : '#203e50' }, { offset: 1, color: '#131b25' }] },\n  textStyle: { fontFamily: 'Inter, sans-serif', color: '#d4dde8' },\n  title: { text: 'Humidity history', left: 14, top: 12, textStyle: { color: '#f3f7fb', fontFamily: 'Inter, sans-serif', fontSize: 16, fontWeight: 600 } },\n  grid: { left: 54, right: 20, top: 50, bottom: 56, containLabel: false },\n  legend: { bottom: 6, left: 'center', textStyle: { color: '#d4dde8', fontSize: 11 },\n    itemWidth: 17, itemHeight: 3, data: rooms, selectedMode: true },\n  tooltip: { trigger: 'axis', confine: true, backgroundColor: '#182331',\n    borderColor: '#526479', textStyle: { color: '#f2f6fa' },\n    valueFormatter: value => value == null ? 'Unknown' : `${Number(value).toFixed(1)} ${unit}` },\n  xAxis: { type: 'time', min: Number.isFinite(start) ? start : undefined,\n    max: Number.isFinite(stop) ? stop : undefined, splitNumber: 5,\n    axisLabel: { color: '#becbd9', fontSize: 10, hideOverlap: true, formatter: value => clock.format(new Date(value)) },\n    axisLine: { lineStyle: { color: '#607083' } }, splitLine: { show: true, lineStyle: { color: '#ffffff0f' } } },\n  yAxis: { type: 'value', scale: true, min: unit === '%' ? 0 : undefined,\n    max: unit === '%' ? 100 : undefined,\n    axisLabel: { color: '#becbd9', fontSize: 10, formatter: value => `${value} ${unit}` },\n    splitLine: { lineStyle: { color: '#ffffff14' } } },\n  graphic: time.length ? [] : [{ type: 'text', left: 'center', top: 'middle',\n    style: { text: 'No samples in this time range', fill: '#becbd9', fontSize: 14 } }],\n  series,\n};\n",
+        "map": "none",
+        "renderer": "canvas",
+        "themeEditor": {
+          "config": "{}",
+          "name": "default"
+        },
+        "visualEditor": {
+          "code": "",
+          "dataset": [],
+          "series": []
         }
-      }
+      },
+      "targets": [
+        {
+          "dataset": "iox",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "ag6n7vyl2sbnka"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "WITH binned AS (\nSELECT $__dateBin(time) AS time,\n    AVG(CASE WHEN room = 'kitchen' THEN humidity END) AS \"Kitchen\",\n    AVG(CASE WHEN room = 'bathroom' THEN humidity END) AS \"Bathroom\",\n    AVG(CASE WHEN room = 'bedroom' THEN humidity END) AS \"Bedroom\",\n    AVG(CASE WHEN room IN ('livingroom', 'living_room') THEN humidity END) AS \"Living room\"\nFROM environment\nWHERE $__timeFilter(time) AND humidity IS NOT NULL\nGROUP BY 1\n), gaps AS (\nSELECT time, LEAD(time) OVER (ORDER BY time) AS next_time FROM binned\n)\nSELECT * FROM binned\nUNION ALL\nSELECT time + $__interval AS time, CAST(NULL AS DOUBLE) AS \"Kitchen\", CAST(NULL AS DOUBLE) AS \"Bathroom\", CAST(NULL AS DOUBLE) AS \"Bedroom\", CAST(NULL AS DOUBLE) AS \"Living room\"\nFROM gaps WHERE next_time IS NULL OR next_time > time + $__interval\nORDER BY 1 ASC",
+          "refId": "A"
+        }
+      ],
+      "title": "",
+      "transparent": false,
+      "type": "volkovlabs-echarts-panel"
     },
     {
-      "id": 130,
-      "title": "Motion history",
-      "type": "state-timeline",
-      "gridPos": {
-        "x": 0,
-        "y": 16,
-        "w": 24,
-        "h": 6
-      },
       "datasource": {
         "type": "influxdb",
         "uid": "ag6n7vyl2sbnka"
       },
       "description": "Room color means motion; gray means clear; empty gaps mean unknown. MAX preserves any motion seen during each adaptive bucket.",
-      "transparent": false,
-      "targets": [
-        {
-          "datasource": {
-            "type": "influxdb",
-            "uid": "ag6n7vyl2sbnka"
-          },
-          "refId": "A",
-          "rawQuery": true,
-          "rawSql": "WITH binned AS (\nSELECT $__dateBin(time) AS time,\n    MAX(CASE WHEN room = 'kitchen' THEN motion END) AS \"Kitchen\",\n    MAX(CASE WHEN room = 'bathroom' THEN motion END) AS \"Bathroom\",\n    MAX(CASE WHEN room = 'bedroom' THEN motion END) AS \"Bedroom\",\n    MAX(CASE WHEN room IN ('livingroom', 'living_room') THEN motion END) AS \"Living room\"\nFROM environment\nWHERE $__timeFilter(time) AND motion IS NOT NULL\nGROUP BY 1\n), gaps AS (\nSELECT time, LEAD(time) OVER (ORDER BY time) AS next_time FROM binned\n)\nSELECT * FROM binned\nUNION ALL\nSELECT time + $__interval AS time, CAST(NULL AS DOUBLE) AS \"Kitchen\", CAST(NULL AS DOUBLE) AS \"Bathroom\", CAST(NULL AS DOUBLE) AS \"Bedroom\", CAST(NULL AS DOUBLE) AS \"Living room\"\nFROM gaps WHERE next_time IS NULL OR next_time > time + $__interval\nORDER BY 1 ASC",
-          "format": "table",
-          "editorMode": "code",
-          "dataset": "iox"
-        }
-      ],
-      "maxDataPoints": 300,
-      "interval": "5s",
       "fieldConfig": {
         "defaults": {
           "color": {
-            "mode": "fixed",
-            "fixedColor": "#FFFFFF"
+            "fixedColor": "#FFFFFF",
+            "mode": "fixed"
           },
+          "custom": {
+            "fillOpacity": 90,
+            "lineWidth": 0,
+            "spanNulls": false
+          },
+          "decimals": 0,
+          "mappings": [
+            {
+              "options": {
+                "0": {
+                  "color": "#737373",
+                  "text": "Clear"
+                },
+                "1": {
+                  "color": "#FFFFFF",
+                  "text": "Motion"
+                }
+              },
+              "type": "value"
+            }
+          ],
+          "max": 1,
+          "min": 0,
           "noValue": "Unknown",
           "thresholds": {
             "mode": "absolute",
@@ -735,30 +744,7 @@
                 "value": null
               }
             ]
-          },
-          "min": 0,
-          "max": 1,
-          "decimals": 0,
-          "custom": {
-            "lineWidth": 0,
-            "fillOpacity": 90,
-            "spanNulls": false
-          },
-          "mappings": [
-            {
-              "type": "value",
-              "options": {
-                "0": {
-                  "text": "Clear",
-                  "color": "#737373"
-                },
-                "1": {
-                  "text": "Motion",
-                  "color": "#FFFFFF"
-                }
-              }
-            }
-          ]
+          }
         },
         "overrides": [
           {
@@ -867,131 +853,107 @@
           }
         ]
       },
+      "gridPos": {
+        "h": 6,
+        "w": 24,
+        "x": 0,
+        "y": 15
+      },
+      "id": 130,
+      "interval": "5s",
+      "maxDataPoints": 300,
       "options": {
-        "mergeValues": true,
-        "showValue": "never",
-        "rowHeight": 0.7,
-        "legend": {
-          "showLegend": true,
-          "displayMode": "list",
-          "placement": "bottom"
+        "editor": {
+          "format": "auto"
         },
-        "tooltip": {
-          "mode": "single",
-          "sort": "none"
+        "getOption": "const rooms = ['Kitchen', 'Bathroom', 'Bedroom', 'Living room'];\nconst colors = ['#F5A623', '#38BDF8', '#B39DDB', '#8DBF9B'];\nconst isLight = false;\nconst values = field => Array.from(field?.values ?? []);\nconst frame = context.panel.data.series.find(s => s.fields.some(f => f.type === 'time'));\nconst time = values(frame?.fields.find(f => f.type === 'time'));\nconst start = Number(context.grafana.replaceVariables('${__from}'));\nconst stop = Number(context.grafana.replaceVariables('${__to}'));\nconst differences = time.slice(1).map((t, i) => t - time[i]).filter(x => x > 0);\nconst step = differences.length ? Math.min(...differences) : 60000;\nconst clock = new Intl.DateTimeFormat('en-SG', {\n  timeZone: 'Asia/Singapore', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',\n});\nconst data = [];\nrooms.forEach((room, row) => {\n  const states = values(frame?.fields.find(f => f.name === room));\n  states.forEach((state, i) => {\n    if (state == null) return;\n    const end = Math.min(time[i] + step, time[i + 1] ?? time[i] + step, stop || Infinity);\n    if (end > time[i]) data.push([row, time[i], end, Number(state)]);\n  });\n});\nreturn {\n  animation: false,\n  aria: { enabled: true, description: `${isLight ? 'Light threshold' : 'Motion'} history. Room color is positive, gray is negative, and gaps are unknown.` },\n  backgroundColor: { type: 'radial', x: 1, y: 0, r: 1.3,\n    colorStops: [{ offset: 0, color: '#3b3529' }, { offset: 1, color: '#141d27' }] },\n  textStyle: { fontFamily: 'Inter, sans-serif' },\n  title: { text: 'Motion history', left: 14, top: 12, textStyle: { color: '#f3f7fb', fontFamily: 'Inter, sans-serif', fontSize: 16, fontWeight: 600 } },\n  grid: { left: 100, right: 22, top: 46, bottom: 52 },\n  tooltip: { trigger: 'item', confine: true, backgroundColor: '#182331', borderColor: '#526479',\n    textStyle: { color: '#f2f6fa' },\n    formatter: params => {\n      const [row, from, to, state] = params.value;\n      const label = isLight ? (state ? 'Above threshold' : 'Below threshold') : (state ? 'Motion detected' : 'Clear');\n      return `${rooms[row]}<br>${clock.format(new Date(from))}\u2013${clock.format(new Date(to))}<br>${label}`;\n    } },\n  xAxis: { type: 'time', min: start || undefined, max: stop || undefined, splitNumber: 8,\n    axisLabel: { color: '#becbd9', fontSize: 10, hideOverlap: true, formatter: value => clock.format(new Date(value)) },\n    axisLine: { lineStyle: { color: '#607083' } }, splitLine: { show: true, lineStyle: { color: '#ffffff0f' } } },\n  yAxis: { type: 'category', data: rooms, inverse: true,\n    axisLabel: { color: '#e1e8f0', fontSize: 12 }, axisTick: { show: false }, axisLine: { show: false } },\n  graphic: [{ type: 'text', left: 18, bottom: 6, style: {\n    text: isLight ? 'Room color = above threshold     Gray = below threshold     Gap = unknown' : 'Room color = motion     Gray = clear     Gap = unknown',\n    fill: '#c6d2df', fontSize: 11 } }],\n  series: [{ type: 'custom', data, encode: { x: [1, 2], y: 0 },\n    renderItem: (params, api) => {\n      const row = api.value(0);\n      const from = api.coord([api.value(1), row]);\n      const to = api.coord([api.value(2), row]);\n      const height = Math.min(24, api.size([0, 1])[1] * .55);\n      const shape = context.echarts.graphic.clipRectByRect({ x: from[0], y: from[1] - height / 2,\n        width: to[0] - from[0], height }, params.coordSys);\n      const fill = api.value(3) ? { type: 'linear', x: 0, y: 0, x2: 1, y2: 0,\n        colorStops: [{ offset: 0, color: colors[row] + 'A6' }, { offset: 1, color: colors[row] }] } : '#465363';\n      return shape ? { type: 'rect', shape, style: { fill } } : null;\n    } }],\n};\n",
+        "map": "none",
+        "renderer": "canvas",
+        "themeEditor": {
+          "config": "{}",
+          "name": "default"
+        },
+        "visualEditor": {
+          "code": "",
+          "dataset": [],
+          "series": []
         }
-      }
+      },
+      "targets": [
+        {
+          "dataset": "iox",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "ag6n7vyl2sbnka"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "WITH binned AS (\nSELECT $__dateBin(time) AS time,\n    MAX(CASE WHEN room = 'kitchen' THEN motion END) AS \"Kitchen\",\n    MAX(CASE WHEN room = 'bathroom' THEN motion END) AS \"Bathroom\",\n    MAX(CASE WHEN room = 'bedroom' THEN motion END) AS \"Bedroom\",\n    MAX(CASE WHEN room IN ('livingroom', 'living_room') THEN motion END) AS \"Living room\"\nFROM environment\nWHERE $__timeFilter(time) AND motion IS NOT NULL\nGROUP BY 1\n), gaps AS (\nSELECT time, LEAD(time) OVER (ORDER BY time) AS next_time FROM binned\n)\nSELECT * FROM binned\nUNION ALL\nSELECT time + $__interval AS time, CAST(NULL AS DOUBLE) AS \"Kitchen\", CAST(NULL AS DOUBLE) AS \"Bathroom\", CAST(NULL AS DOUBLE) AS \"Bedroom\", CAST(NULL AS DOUBLE) AS \"Living room\"\nFROM gaps WHERE next_time IS NULL OR next_time > time + $__interval\nORDER BY 1 ASC",
+          "refId": "A"
+        }
+      ],
+      "title": "",
+      "transparent": false,
+      "type": "volkovlabs-echarts-panel"
     },
     {
-      "id": 140,
-      "title": "Room light",
-      "type": "table",
-      "gridPos": {
-        "x": 0,
-        "y": 22,
-        "w": 16,
-        "h": 6
-      },
       "datasource": {
         "type": "influxdb",
         "uid": "ag6n7vyl2sbnka"
       },
       "description": "Photoresistor threshold, not lamp power. Stale states are hidden. Last sample is an actual stored timestamp in Singapore time.",
-      "transparent": false,
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 16,
+        "x": 0,
+        "y": 21
+      },
+      "id": 140,
+      "interval": "5s",
+      "maxDataPoints": 300,
+      "options": {
+        "afterRender": "",
+        "content": "<div class=\"sh-light\"><div class=\"sh-light__head\"><h2>Room light</h2><span>Photoresistor threshold, not lamp power</span></div>\n<table><thead><tr><th>Room</th><th>Threshold state</th><th>Last sample \u00b7 SGT</th></tr></thead><tbody>\n{{#each data}}<tr><td><span class=\"sh-light__room\" style=\"color:{{roomColor Room}}\"><img src=\"{{roomIcon Room}}\" alt=\"\" />{{Room}}</span></td>\n<td>{{lookup this \"Threshold state\"}}</td><td>{{sampleTime (lookup this \"Last sample\")}}</td></tr>{{/each}}\n</tbody></table></div>",
+        "contentPartials": [],
+        "defaultContent": "<div class=\"sh-light\"><div class=\"sh-light__head\"><h2>Room light</h2><span>Photoresistor threshold, not lamp power</span></div>\n<table><thead><tr><th>Room</th><th>Threshold state</th><th>Last sample \u00b7 SGT</th></tr></thead><tbody>\n{{#each data}}<tr><td><span class=\"sh-light__room\" style=\"color:{{roomColor Room}}\"><img src=\"{{roomIcon Room}}\" alt=\"\" />{{Room}}</span></td>\n<td>{{lookup this \"Threshold state\"}}</td><td>{{sampleTime (lookup this \"Last sample\")}}</td></tr>{{/each}}\n</tbody></table></div>",
+        "editor": {
+          "format": "auto",
+          "language": "html"
+        },
+        "editors": [
+          "default",
+          "styles",
+          "afterRender"
+        ],
+        "externalStyles": [],
+        "helpers": "const roomStyles = {\"Kitchen\": {\"color\": \"#F5A623\", \"icon\": \"data:image/svg+xml;base64,PHN2ZwogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICB3aWR0aD0iMjQiCiAgaGVpZ2h0PSIyNCIKICB2aWV3Qm94PSIwIDAgMjQgMjQiCiAgZmlsbD0ibm9uZSIKICBzdHJva2U9IiNGNUE2MjMiCiAgc3Ryb2tlLXdpZHRoPSIyIgogIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIKICBzdHJva2UtbGluZWpvaW49InJvdW5kIgo+CiAgPHBhdGggZD0iTTIgMTJoMjAiIC8+CiAgPHBhdGggZD0iTTIwIDEydjhhMiAyIDAgMCAxLTIgMkg2YTIgMiAwIDAgMS0yLTJ2LTgiIC8+CiAgPHBhdGggZD0ibTQgOCAxNi00IiAvPgogIDxwYXRoIGQ9Im04Ljg2IDYuNzgtLjQ1LTEuODFhMiAyIDAgMCAxIDEuNDUtMi40M2wxLjk0LS40OGEyIDIgMCAwIDEgMi40MyAxLjQ2bC40NSAxLjgiIC8+Cjwvc3ZnPgo=\"}, \"Bathroom\": {\"color\": \"#38BDF8\", \"icon\": \"data:image/svg+xml;base64,PHN2ZwogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICB3aWR0aD0iMjQiCiAgaGVpZ2h0PSIyNCIKICB2aWV3Qm94PSIwIDAgMjQgMjQiCiAgZmlsbD0ibm9uZSIKICBzdHJva2U9IiMzOEJERjgiCiAgc3Ryb2tlLXdpZHRoPSIyIgogIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIKICBzdHJva2UtbGluZWpvaW49InJvdW5kIgo+CiAgPHBhdGggZD0ibTQgNCAyLjUgMi41IiAvPgogIDxwYXRoIGQ9Ik0xMy41IDYuNWE0Ljk1IDQuOTUgMCAwIDAtNyA3IiAvPgogIDxwYXRoIGQ9Ik0xNSA1IDUgMTUiIC8+CiAgPHBhdGggZD0iTTE0IDE3di4wMSIgLz4KICA8cGF0aCBkPSJNMTAgMTZ2LjAxIiAvPgogIDxwYXRoIGQ9Ik0xMyAxM3YuMDEiIC8+CiAgPHBhdGggZD0iTTE2IDEwdi4wMSIgLz4KICA8cGF0aCBkPSJNMTEgMjB2LjAxIiAvPgogIDxwYXRoIGQ9Ik0xNyAxNHYuMDEiIC8+CiAgPHBhdGggZD0iTTIwIDExdi4wMSIgLz4KPC9zdmc+Cg==\"}, \"Bedroom\": {\"color\": \"#B39DDB\", \"icon\": \"data:image/svg+xml;base64,PHN2ZwogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICB3aWR0aD0iMjQiCiAgaGVpZ2h0PSIyNCIKICB2aWV3Qm94PSIwIDAgMjQgMjQiCiAgZmlsbD0ibm9uZSIKICBzdHJva2U9IiNCMzlEREIiCiAgc3Ryb2tlLXdpZHRoPSIyIgogIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIKICBzdHJva2UtbGluZWpvaW49InJvdW5kIgo+CiAgPHBhdGggZD0iTTIgMjB2LThhMiAyIDAgMCAxIDItMmgxNmEyIDIgMCAwIDEgMiAydjgiIC8+CiAgPHBhdGggZD0iTTQgMTBWNmEyIDIgMCAwIDEgMi0yaDEyYTIgMiAwIDAgMSAyIDJ2NCIgLz4KICA8cGF0aCBkPSJNMTIgNHY2IiAvPgogIDxwYXRoIGQ9Ik0yIDE4aDIwIiAvPgo8L3N2Zz4K\"}, \"Living room\": {\"color\": \"#8DBF9B\", \"icon\": \"data:image/svg+xml;base64,PHN2ZwogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICB3aWR0aD0iMjQiCiAgaGVpZ2h0PSIyNCIKICB2aWV3Qm94PSIwIDAgMjQgMjQiCiAgZmlsbD0ibm9uZSIKICBzdHJva2U9IiM4REJGOUIiCiAgc3Ryb2tlLXdpZHRoPSIyIgogIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIKICBzdHJva2UtbGluZWpvaW49InJvdW5kIgo+CiAgPHBhdGggZD0iTTIwIDlWNmEyIDIgMCAwIDAtMi0ySDZhMiAyIDAgMCAwLTIgMnYzIiAvPgogIDxwYXRoIGQ9Ik0yIDE2YTIgMiAwIDAgMCAyIDJoMTZhMiAyIDAgMCAwIDItMnYtNWEyIDIgMCAwIDAtNCAwdjEuNWEuNS41IDAgMCAxLS41LjVoLTExYS41LjUgMCAwIDEtLjUtLjVWMTFhMiAyIDAgMCAwLTQgMHoiIC8+CiAgPHBhdGggZD0iTTQgMTh2MiIgLz4KICA8cGF0aCBkPSJNMjAgMTh2MiIgLz4KICA8cGF0aCBkPSJNMTIgNHY5IiAvPgo8L3N2Zz4K\"}};\ncontext.handlebars.registerHelper('roomColor', room => roomStyles[room]?.color ?? '#e2e8f0');\ncontext.handlebars.registerHelper('roomIcon', room => roomStyles[room]?.icon ?? '');\ncontext.handlebars.registerHelper('sampleTime', value => {\n  if (value == null) return 'No sample';\n  const date = new Date(value);\n  if (!Number.isFinite(date.valueOf())) return 'Unknown';\n  const parts = new Intl.DateTimeFormat('en-GB', {timeZone:'Asia/Singapore',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(date);\n  const p = Object.fromEntries(parts.map(x=>[x.type,x.value]));\n  return `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}:${p.second}`;\n});",
+        "renderMode": "allRows",
+        "status": "",
+        "styles": "/* Business Text owns the contents; Grafana navigation remains native. */\n& { padding: 0; margin: 0; height: 100%; }\nbody:has(.sh-brand) [data-testid$=\" panel\"] {\n  background: radial-gradient(ellipse at 100% 0%, #28364a99 0%, transparent 62%),\n    linear-gradient(135deg, #18212d, #10171f 70%) !important;\n  border: 1px solid #53647966 !important;\n  border-radius: 12px !important;\n  box-shadow: 0 5px 16px #00000024;\n}\nbody:has(.sh-brand) [data-testid=\"Temperature history panel\"] {\n  background: radial-gradient(ellipse at 100% 0%, #18667b66, transparent 62%),\n    linear-gradient(140deg, #18212b, #10171f) !important;\n}\nbody:has(.sh-brand) [data-testid=\"Humidity history panel\"] {\n  background: radial-gradient(ellipse at 100% 0%, #32755b66, transparent 62%),\n    linear-gradient(140deg, #18212b, #10171f) !important;\n}\nbody:has(.sh-brand) [data-testid=\"Motion history panel\"] {\n  background: radial-gradient(ellipse at 100% 0%, #65522d55, transparent 66%),\n    linear-gradient(140deg, #18212b, #10171f) !important;\n}\nbody:has(.sh-brand) [data-testid=\"Room light panel\"] {\n  background: radial-gradient(ellipse at 100% 0%, #344f7866, transparent 60%),\n    linear-gradient(140deg, #18212b, #10171f) !important;\n}\nbody:has(.sh-brand) .react-grid-layout {\n  background: radial-gradient(ellipse at 16% 0%, #8b4a101b, transparent 30%),\n    radial-gradient(ellipse at 45% 0%, #1578951c, transparent 32%),\n    radial-gradient(ellipse at 75% 0%, #65468720, transparent 30%);\n}\n.sh-brand, .sh-room, .sh-door {\n  box-sizing: border-box; width: 100%; height: 100%;\n  font-family: Inter, sans-serif; color: #f7f9fc;\n}\n.sh-brand {\n  padding: 15px 20px;\n  background: radial-gradient(ellipse at 60% 0%, #254f6838, transparent 65%);\n}\n.sh-brand h1 { font-size: 26px; font-weight: 650; margin: 0 0 5px; letter-spacing: -.02em; }\n.sh-brand p { margin: 0; color: #c9d4df; font-size: 13px; line-height: 1.5; }\n.sh-room { padding: 15px 18px; border-radius: 11px; overflow: hidden; }\n.sh-room--kitchen {\n  background: radial-gradient(ellipse at 100% 0%, #99610a 0%, transparent 74%),\n    linear-gradient(120deg, #291b10, #6b3c11);\n}\n.sh-room--bathroom {\n  background: radial-gradient(ellipse at 100% 0%, #0a7299 0%, transparent 74%),\n    linear-gradient(120deg, #102332, #11526b);\n}\n.sh-room--bedroom {\n  background: radial-gradient(ellipse at 100% 0%, #795e9f 0%, transparent 74%),\n    linear-gradient(120deg, #211b31, #4d385d);\n}\n.sh-room--livingroom {\n  background: radial-gradient(ellipse at 100% 0%, #3e7952 0%, transparent 74%),\n    linear-gradient(120deg, #15271f, #30543e);\n}\n.sh-room__head { display: flex; align-items: center; gap: 9px; margin-bottom: 15px; }\n.sh-room__icon { width: 23px; height: 23px; flex-shrink: 0; }\n.sh-room__name { margin: 0; font-size: 17px; font-weight: 650; }\n.sh-room__fresh { margin-left: auto; font-size: 11px; white-space: nowrap; color: #f5f7fa; }\n.sh-room__values { display: flex; align-items: center; gap: 18px; }\n.sh-room__metric { flex: 1; min-width: 0; }\n.sh-room__metric + .sh-room__metric { border-left: 1px solid #ffffff3b; padding-left: 18px; }\n.sh-room__number { font-size: 27px; line-height: 1.15; font-weight: 650; letter-spacing: -.02em; }\n.sh-room__unit { font-size: 15px; font-weight: 500; padding-left: 4px; }\n.sh-room__label { margin-top: 5px; font-size: 12px; color: #f1f4f8; }\n.sh-door {\n  padding: 14px 18px; border-radius: 11px;\n  background: radial-gradient(ellipse at 100% 0%, #a06a245e, transparent 67%),\n    linear-gradient(135deg, #1c2938, #131b25);\n}\n.sh-door__title { display: flex; align-items: center; gap: 9px; margin: 0 0 12px; font-size: 17px; font-weight: 650; }\n.sh-door__title img { width: 23px; height: 23px; }\n.sh-door__line { display: flex; align-items: flex-start; gap: 9px; margin: 0 0 10px; font-size: 12px; line-height: 1.35; }\n.sh-door__line img { width: 19px; height: 19px; flex-shrink: 0; margin-top: 1px; }\n.sh-door__line strong { font-weight: 600; }\n.sh-door__trigger { margin: -4px 0 12px 28px; color: #e2e8f0; font-size: 12px; }\n.sh-door__link { display: inline-block; color: #9ad9ff; border-top: 1px solid #8e9eb44a; padding-top: 9px; width: 100%; text-underline-offset: 3px; font-size: 12px; }\n.sh-door__link:focus-visible { outline: 2px solid #9ad9ff; outline-offset: 3px; }\n.sh-door__note { font-size: 10px; color: #c7d3df; line-height: 1.3; margin: 8px 0 0; }\n.sh-light { box-sizing: border-box; height: 100%; padding: 14px 18px; border-radius: 11px;\n  background: radial-gradient(ellipse at 100% 0%, #344f7866, transparent 70%), linear-gradient(135deg, #1a2633, #131b25); }\n.sh-light__head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 11px; }\n.sh-light__head h2 { margin: 0; font-size: 17px; color: #f3f7fb; }\n.sh-light__head span { color: #c6d2df; font-size: 11px; }\n.sh-light table { width: 100%; border: 1px solid #6a7b9044; border-collapse: collapse; table-layout: auto; }\n.sh-light th { color: #f3f7fb; font-weight: 600; background: #ffffff08; }\n.sh-light td, .sh-light th { text-align: left; padding: 7px 10px; border: 0; border-bottom: 1px solid #6a7b9030; font-size: 12px; }\n.sh-light td { color: #d5dee9; white-space: nowrap; }\n.sh-light__room { display: flex; align-items: center; gap: 8px; }\n.sh-light img { width: 18px; height: 18px; }\n@media (max-width: 1100px) {\n  .sh-room { padding: 12px; }\n  .sh-room__head { display: grid; grid-template-columns: 23px 1fr; column-gap: 6px; row-gap: 2px; margin-bottom: 8px; }\n  .sh-room__name { font-size: 16px; }\n  .sh-room__fresh { margin-left: 0; grid-column: 2; }\n  .sh-room__number { font-size: 23px; }\n  .sh-room__values { gap: 10px; }\n  .sh-room__metric + .sh-room__metric { padding-left: 10px; }\n}\n",
+        "wrap": false
+      },
       "targets": [
         {
+          "dataset": "iox",
           "datasource": {
             "type": "influxdb",
             "uid": "ag6n7vyl2sbnka"
           },
-          "refId": "A",
+          "editorMode": "code",
+          "format": "table",
           "rawQuery": true,
           "rawSql": "WITH rooms AS (\nSELECT 'kitchen' AS room, 'Kitchen' AS label, 1 AS position\nUNION ALL SELECT 'bathroom','Bathroom',2\nUNION ALL SELECT 'bedroom','Bedroom',3\nUNION ALL SELECT 'livingroom','Living room',4\n), latest AS (\nSELECT CASE WHEN room='living_room' THEN 'livingroom' ELSE room END AS canonical_room,\ntime, light, ROW_NUMBER() OVER (\nPARTITION BY CASE WHEN room='living_room' THEN 'livingroom' ELSE room END\nORDER BY time DESC) AS rn FROM environment WHERE time <= now()\n)\nSELECT r.label AS \"Room\",\nCASE WHEN l.time IS NULL OR l.time < now() - INTERVAL '30 seconds' THEN 'No recent data'\nWHEN l.light IS NULL THEN 'Unknown'\nWHEN l.light = 1 THEN 'Above threshold' ELSE 'Below threshold' END AS \"Threshold state\",\nl.time AS \"Last sample\"\nFROM rooms r LEFT JOIN latest l ON l.canonical_room = r.room AND l.rn = 1\nORDER BY r.position",
-          "format": "table",
-          "editorMode": "code",
-          "dataset": "iox"
+          "refId": "A"
         }
       ],
-      "maxDataPoints": 300,
-      "interval": "5s",
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "fixed",
-            "fixedColor": "#E2E8F0"
-          },
-          "noValue": "No sample",
-          "custom": {
-            "align": "left",
-            "cellOptions": {
-              "type": "auto"
-            },
-            "inspect": false
-          }
-        },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Room"
-            },
-            "properties": [
-              {
-                "id": "custom.cellOptions",
-                "value": {
-                  "type": "color-text"
-                }
-              },
-              {
-                "id": "mappings",
-                "value": [
-                  {
-                    "options": {
-                      "Bathroom": {
-                        "color": "#38BDF8",
-                        "text": "Bathroom"
-                      },
-                      "Bedroom": {
-                        "color": "#B39DDB",
-                        "text": "Bedroom"
-                      },
-                      "Kitchen": {
-                        "color": "#F5A623",
-                        "text": "Kitchen"
-                      },
-                      "Living room": {
-                        "color": "#8DBF9B",
-                        "text": "Living room"
-                      }
-                    },
-                    "type": "value"
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Last sample"
-            },
-            "properties": [
-              {
-                "id": "unit",
-                "value": "dateTimeAsIso"
-              }
-            ]
-          }
-        ]
-      },
-      "options": {
-        "cellHeight": "sm",
-        "footer": {
-          "show": false
-        },
-        "showHeader": true,
-        "sortBy": []
-      }
+      "title": "",
+      "transparent": false,
+      "type": "marcusolsson-dynamictext-panel"
     },
     {
       "datasource": {
@@ -1004,18 +966,19 @@
         "overrides": []
       },
       "gridPos": {
-        "h": 6,
+        "h": 7,
         "w": 8,
         "x": 16,
-        "y": 22
+        "y": 21
       },
       "id": 150,
       "interval": "5s",
       "maxDataPoints": 300,
       "options": {
-        "content": "<div class=\"sh-door\"><h2 class=\"sh-door__title\">\n<img src=\"data:image/svg+xml;base64,PHN2ZwogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICB3aWR0aD0iMjQiCiAgaGVpZ2h0PSIyNCIKICB2aWV3Qm94PSIwIDAgMjQgMjQiCiAgZmlsbD0ibm9uZSIKICBzdHJva2U9IiNGNUE2MjMiCiAgc3Ryb2tlLXdpZHRoPSIyIgogIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIKICBzdHJva2UtbGluZWpvaW49InJvdW5kIgo+CiAgPGNpcmNsZSBjeD0iMTIiIGN5PSIxNiIgcj0iMSIgLz4KICA8cmVjdCB4PSIzIiB5PSIxMCIgd2lkdGg9IjE4IiBoZWlnaHQ9IjEyIiByeD0iMiIgLz4KICA8cGF0aCBkPSJNNyAxMFY3YTUgNSAwIDAgMSAxMCAwdjMiIC8+Cjwvc3ZnPgo=\" alt=\"\" />Door and alerts</h2>\n<div class=\"sh-door__line\"><img src=\"data:image/svg+xml;base64,PHN2ZwogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICB3aWR0aD0iMjQiCiAgaGVpZ2h0PSIyNCIKICB2aWV3Qm94PSIwIDAgMjQgMjQiCiAgZmlsbD0ibm9uZSIKICBzdHJva2U9IiNDOURCRUUiCiAgc3Ryb2tlLXdpZHRoPSIyIgogIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIKICBzdHJva2UtbGluZWpvaW49InJvdW5kIgo+CiAgPGNpcmNsZSBjeD0iMTIiIGN5PSIxMiIgcj0iMTAiIC8+CiAgPHBhdGggZD0iTTEyIDZ2Nmg0IiAvPgo8L3N2Zz4K\" alt=\"\" />\n<span><strong>Door telemetry:</strong> awaiting device test</span></div>\n<div class=\"sh-door__line\"><img src=\"data:image/svg+xml;base64,PHN2ZwogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICB3aWR0aD0iMjQiCiAgaGVpZ2h0PSIyNCIKICB2aWV3Qm94PSIwIDAgMjQgMjQiCiAgZmlsbD0ibm9uZSIKICBzdHJva2U9IiNGNUE2MjMiCiAgc3Ryb2tlLXdpZHRoPSIyIgogIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIKICBzdHJva2UtbGluZWpvaW49InJvdW5kIgo+CiAgPGNpcmNsZSBjeD0iMTIiIGN5PSIxMiIgcj0iMTAiIC8+CiAgPHBhdGggZD0iTTEyIDZ2Nmg0IiAvPgo8L3N2Zz4K\" alt=\"\" />\n<span><strong>High-temperature rule:</strong> <span class=\"sh-alert-state\">checking status\u2026</span></span></div>\n<p class=\"sh-door__trigger\">Trigger: &gt;35\u00b0C for 1 minute</p>\n<a class=\"sh-door__link\" href=\"/alerting/list\">View current alert rules</a>\n<p class=\"sh-door__note\">Live values expire after 30 seconds without data. Physical MQTT/servo testing is pending.</p></div>",
-        "defaultContent": "<div class=\"sh-door\"><h2 class=\"sh-door__title\">\n<img src=\"data:image/svg+xml;base64,PHN2ZwogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICB3aWR0aD0iMjQiCiAgaGVpZ2h0PSIyNCIKICB2aWV3Qm94PSIwIDAgMjQgMjQiCiAgZmlsbD0ibm9uZSIKICBzdHJva2U9IiNGNUE2MjMiCiAgc3Ryb2tlLXdpZHRoPSIyIgogIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIKICBzdHJva2UtbGluZWpvaW49InJvdW5kIgo+CiAgPGNpcmNsZSBjeD0iMTIiIGN5PSIxNiIgcj0iMSIgLz4KICA8cmVjdCB4PSIzIiB5PSIxMCIgd2lkdGg9IjE4IiBoZWlnaHQ9IjEyIiByeD0iMiIgLz4KICA8cGF0aCBkPSJNNyAxMFY3YTUgNSAwIDAgMSAxMCAwdjMiIC8+Cjwvc3ZnPgo=\" alt=\"\" />Door and alerts</h2>\n<div class=\"sh-door__line\"><img src=\"data:image/svg+xml;base64,PHN2ZwogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICB3aWR0aD0iMjQiCiAgaGVpZ2h0PSIyNCIKICB2aWV3Qm94PSIwIDAgMjQgMjQiCiAgZmlsbD0ibm9uZSIKICBzdHJva2U9IiNDOURCRUUiCiAgc3Ryb2tlLXdpZHRoPSIyIgogIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIKICBzdHJva2UtbGluZWpvaW49InJvdW5kIgo+CiAgPGNpcmNsZSBjeD0iMTIiIGN5PSIxMiIgcj0iMTAiIC8+CiAgPHBhdGggZD0iTTEyIDZ2Nmg0IiAvPgo8L3N2Zz4K\" alt=\"\" />\n<span><strong>Door telemetry:</strong> awaiting device test</span></div>\n<div class=\"sh-door__line\"><img src=\"data:image/svg+xml;base64,PHN2ZwogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICB3aWR0aD0iMjQiCiAgaGVpZ2h0PSIyNCIKICB2aWV3Qm94PSIwIDAgMjQgMjQiCiAgZmlsbD0ibm9uZSIKICBzdHJva2U9IiNGNUE2MjMiCiAgc3Ryb2tlLXdpZHRoPSIyIgogIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIKICBzdHJva2UtbGluZWpvaW49InJvdW5kIgo+CiAgPGNpcmNsZSBjeD0iMTIiIGN5PSIxMiIgcj0iMTAiIC8+CiAgPHBhdGggZD0iTTEyIDZ2Nmg0IiAvPgo8L3N2Zz4K\" alt=\"\" />\n<span><strong>High-temperature rule:</strong> <span class=\"sh-alert-state\">checking status\u2026</span></span></div>\n<p class=\"sh-door__trigger\">Trigger: &gt;35\u00b0C for 1 minute</p>\n<a class=\"sh-door__link\" href=\"/alerting/list\">View current alert rules</a>\n<p class=\"sh-door__note\">Live values expire after 30 seconds without data. Physical MQTT/servo testing is pending.</p></div>",
-        "renderMode": "everyRow",
+        "afterRender": "// Read the current rule state using the viewer's existing Grafana session.\nconst state = context.element.querySelector('.sh-alert-state');\nfetch('/api/v1/provisioning/alert-rules/bca152-high-temperature', {credentials: 'same-origin'})\n  .then(response => { if (!response.ok) throw new Error('Status unavailable'); return response.json(); })\n  .then(rule => { if (state && state.isConnected) state.textContent = rule.isPaused ? 'Paused' : 'Enabled'; })\n  .catch(() => { if (state && state.isConnected) state.textContent = 'Open alert rules to check'; });",
+        "content": "<div class=\"sh-door\"><h2 class=\"sh-door__title\">\n<img src=\"data:image/svg+xml;base64,PHN2ZwogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICB3aWR0aD0iMjQiCiAgaGVpZ2h0PSIyNCIKICB2aWV3Qm94PSIwIDAgMjQgMjQiCiAgZmlsbD0ibm9uZSIKICBzdHJva2U9IiNGNUE2MjMiCiAgc3Ryb2tlLXdpZHRoPSIyIgogIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIKICBzdHJva2UtbGluZWpvaW49InJvdW5kIgo+CiAgPGNpcmNsZSBjeD0iMTIiIGN5PSIxNiIgcj0iMSIgLz4KICA8cmVjdCB4PSIzIiB5PSIxMCIgd2lkdGg9IjE4IiBoZWlnaHQ9IjEyIiByeD0iMiIgLz4KICA8cGF0aCBkPSJNNyAxMFY3YTUgNSAwIDAgMSAxMCAwdjMiIC8+Cjwvc3ZnPgo=\" alt=\"\" />Door and alerts</h2>\n<div class=\"sh-door__line\"><img src=\"data:image/svg+xml;base64,PHN2ZwogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICB3aWR0aD0iMjQiCiAgaGVpZ2h0PSIyNCIKICB2aWV3Qm94PSIwIDAgMjQgMjQiCiAgZmlsbD0ibm9uZSIKICBzdHJva2U9IiNDOURCRUUiCiAgc3Ryb2tlLXdpZHRoPSIyIgogIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIKICBzdHJva2UtbGluZWpvaW49InJvdW5kIgo+CiAgPGNpcmNsZSBjeD0iMTIiIGN5PSIxMiIgcj0iMTAiIC8+CiAgPHBhdGggZD0iTTEyIDZ2Nmg0IiAvPgo8L3N2Zz4K\" alt=\"\" />\n<span><strong>Door telemetry:</strong> awaiting device test</span></div>\n<div class=\"sh-door__line\"><img src=\"data:image/svg+xml;base64,PHN2ZwogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICB3aWR0aD0iMjQiCiAgaGVpZ2h0PSIyNCIKICB2aWV3Qm94PSIwIDAgMjQgMjQiCiAgZmlsbD0ibm9uZSIKICBzdHJva2U9IiNGNUE2MjMiCiAgc3Ryb2tlLXdpZHRoPSIyIgogIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIKICBzdHJva2UtbGluZWpvaW49InJvdW5kIgo+CiAgPGNpcmNsZSBjeD0iMTIiIGN5PSIxMiIgcj0iMTAiIC8+CiAgPHBhdGggZD0iTTEyIDZ2Nmg0IiAvPgo8L3N2Zz4K\" alt=\"\" />\n<span><strong>High-temperature rule:</strong> <span class=\"sh-alert-state\">checking status\u2026</span></span></div>\n<p class=\"sh-door__trigger\">Trigger: &gt;35\u00b0C for 1 minute</p>\n<a class=\"sh-door__link\" href=\"/alerting/list\">View current alert rules</a>\n<p class=\"sh-door__note\">Live readings expire after 30 seconds without new data.</p></div>",
+        "contentPartials": [],
+        "defaultContent": "<div class=\"sh-door\"><h2 class=\"sh-door__title\">\n<img src=\"data:image/svg+xml;base64,PHN2ZwogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICB3aWR0aD0iMjQiCiAgaGVpZ2h0PSIyNCIKICB2aWV3Qm94PSIwIDAgMjQgMjQiCiAgZmlsbD0ibm9uZSIKICBzdHJva2U9IiNGNUE2MjMiCiAgc3Ryb2tlLXdpZHRoPSIyIgogIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIKICBzdHJva2UtbGluZWpvaW49InJvdW5kIgo+CiAgPGNpcmNsZSBjeD0iMTIiIGN5PSIxNiIgcj0iMSIgLz4KICA8cmVjdCB4PSIzIiB5PSIxMCIgd2lkdGg9IjE4IiBoZWlnaHQ9IjEyIiByeD0iMiIgLz4KICA8cGF0aCBkPSJNNyAxMFY3YTUgNSAwIDAgMSAxMCAwdjMiIC8+Cjwvc3ZnPgo=\" alt=\"\" />Door and alerts</h2>\n<div class=\"sh-door__line\"><img src=\"data:image/svg+xml;base64,PHN2ZwogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICB3aWR0aD0iMjQiCiAgaGVpZ2h0PSIyNCIKICB2aWV3Qm94PSIwIDAgMjQgMjQiCiAgZmlsbD0ibm9uZSIKICBzdHJva2U9IiNDOURCRUUiCiAgc3Ryb2tlLXdpZHRoPSIyIgogIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIKICBzdHJva2UtbGluZWpvaW49InJvdW5kIgo+CiAgPGNpcmNsZSBjeD0iMTIiIGN5PSIxMiIgcj0iMTAiIC8+CiAgPHBhdGggZD0iTTEyIDZ2Nmg0IiAvPgo8L3N2Zz4K\" alt=\"\" />\n<span><strong>Door telemetry:</strong> awaiting device test</span></div>\n<div class=\"sh-door__line\"><img src=\"data:image/svg+xml;base64,PHN2ZwogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICB3aWR0aD0iMjQiCiAgaGVpZ2h0PSIyNCIKICB2aWV3Qm94PSIwIDAgMjQgMjQiCiAgZmlsbD0ibm9uZSIKICBzdHJva2U9IiNGNUE2MjMiCiAgc3Ryb2tlLXdpZHRoPSIyIgogIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIKICBzdHJva2UtbGluZWpvaW49InJvdW5kIgo+CiAgPGNpcmNsZSBjeD0iMTIiIGN5PSIxMiIgcj0iMTAiIC8+CiAgPHBhdGggZD0iTTEyIDZ2Nmg0IiAvPgo8L3N2Zz4K\" alt=\"\" />\n<span><strong>High-temperature rule:</strong> <span class=\"sh-alert-state\">checking status\u2026</span></span></div>\n<p class=\"sh-door__trigger\">Trigger: &gt;35\u00b0C for 1 minute</p>\n<a class=\"sh-door__link\" href=\"/alerting/list\">View current alert rules</a>\n<p class=\"sh-door__note\">Live readings expire after 30 seconds without new data.</p></div>",
         "editor": {
           "format": "auto",
           "language": "html"
@@ -1025,26 +988,25 @@
           "styles",
           "afterRender"
         ],
-        "styles": "/* Scope every rule to this dashboard; native navigation stays usable. */\nbody:has(.sh-brand) [data-testid$=\" panel\"] {\n  background: radial-gradient(ellipse at 100% 0%, #28364a99 0%, transparent 62%),\n    linear-gradient(135deg, #18212d, #10171f 70%) !important;\n  border: 1px solid #53647966 !important;\n  border-radius: 12px !important;\n  box-shadow: 0 5px 16px #00000024;\n}\nbody:has(.sh-brand) [data-testid=\"Temperature history panel\"] {\n  background: radial-gradient(ellipse at 100% 0%, #18667b66, transparent 62%),\n    linear-gradient(140deg, #18212b, #10171f) !important;\n}\nbody:has(.sh-brand) [data-testid=\"Humidity history panel\"] {\n  background: radial-gradient(ellipse at 100% 0%, #32755b66, transparent 62%),\n    linear-gradient(140deg, #18212b, #10171f) !important;\n}\nbody:has(.sh-brand) [data-testid=\"Motion history panel\"] {\n  background: radial-gradient(ellipse at 100% 0%, #65522d55, transparent 66%),\n    linear-gradient(140deg, #18212b, #10171f) !important;\n}\nbody:has(.sh-brand) [data-testid=\"Room light panel\"] {\n  background: radial-gradient(ellipse at 100% 0%, #344f7866, transparent 60%),\n    linear-gradient(140deg, #18212b, #10171f) !important;\n}\nbody:has(.sh-brand) .react-grid-layout {\n  background: radial-gradient(ellipse at 16% 0%, #8b4a101b, transparent 30%),\n    radial-gradient(ellipse at 45% 0%, #1578951c, transparent 32%),\n    radial-gradient(ellipse at 75% 0%, #65468720, transparent 30%);\n}\n.sh-brand, .sh-room, .sh-door {\n  box-sizing: border-box; width: 100%; height: 100%;\n  font-family: Inter, sans-serif; color: #f7f9fc;\n}\n.sh-brand {\n  padding: 15px 20px;\n  background: radial-gradient(ellipse at 60% 0%, #254f6838, transparent 65%);\n}\n.sh-brand h1 { font-size: 26px; font-weight: 650; margin: 0 0 5px; letter-spacing: -.02em; }\n.sh-brand p { margin: 0; color: #c9d4df; font-size: 13px; line-height: 1.5; }\n.sh-room { padding: 15px 18px; border-radius: 11px; overflow: hidden; }\n.sh-room--kitchen {\n  background: radial-gradient(ellipse at 100% 0%, #99610a 0%, transparent 74%),\n    linear-gradient(120deg, #291b10, #6b3c11);\n}\n.sh-room--bathroom {\n  background: radial-gradient(ellipse at 100% 0%, #0a7299 0%, transparent 74%),\n    linear-gradient(120deg, #102332, #11526b);\n}\n.sh-room--bedroom {\n  background: radial-gradient(ellipse at 100% 0%, #795e9f 0%, transparent 74%),\n    linear-gradient(120deg, #211b31, #4d385d);\n}\n.sh-room--livingroom {\n  background: radial-gradient(ellipse at 100% 0%, #3e7952 0%, transparent 74%),\n    linear-gradient(120deg, #15271f, #30543e);\n}\n.sh-room__head { display: flex; align-items: center; gap: 9px; margin-bottom: 15px; }\n.sh-room__icon { width: 23px; height: 23px; flex-shrink: 0; }\n.sh-room__name { margin: 0; font-size: 17px; font-weight: 650; }\n.sh-room__fresh { margin-left: auto; font-size: 11px; white-space: nowrap; color: #f5f7fa; }\n.sh-room__values { display: flex; align-items: center; gap: 18px; }\n.sh-room__metric { flex: 1; min-width: 0; }\n.sh-room__metric + .sh-room__metric { border-left: 1px solid #ffffff3b; padding-left: 18px; }\n.sh-room__number { font-size: 27px; line-height: 1.15; font-weight: 650; letter-spacing: -.02em; }\n.sh-room__unit { font-size: 15px; font-weight: 500; padding-left: 4px; }\n.sh-room__label { margin-top: 5px; font-size: 12px; color: #f1f4f8; }\n.sh-door {\n  padding: 18px 20px; border-radius: 11px;\n  background: radial-gradient(ellipse at 100% 0%, #a06a245e, transparent 67%),\n    linear-gradient(135deg, #1c2938, #131b25);\n}\n.sh-door__title { display: flex; align-items: center; gap: 9px; margin: 0 0 15px; font-size: 18px; font-weight: 650; }\n.sh-door__title img { width: 23px; height: 23px; }\n.sh-door__line { display: flex; align-items: flex-start; gap: 9px; margin: 0 0 13px; font-size: 13px; line-height: 1.45; }\n.sh-door__line img { width: 19px; height: 19px; flex-shrink: 0; margin-top: 1px; }\n.sh-door__line strong { font-weight: 600; }\n.sh-door__trigger { margin: -4px 0 16px 28px; color: #e2e8f0; font-size: 12px; }\n.sh-door__link { display: inline-block; color: #9ad9ff; border-top: 1px solid #8e9eb44a; padding-top: 12px; width: 100%; text-underline-offset: 3px; font-size: 13px; }\n.sh-door__link:focus-visible { outline: 2px solid #9ad9ff; outline-offset: 3px; }\n.sh-door__note { font-size: 11px; color: #c7d3df; line-height: 1.4; margin: 12px 0 0; }\n@media (max-width: 1100px) {\n  .sh-room { padding: 12px; }\n  .sh-room__head { gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }\n  .sh-room__fresh { margin-left: 0; }\n  .sh-room__number { font-size: 23px; }\n  .sh-room__values { gap: 10px; }\n  .sh-room__metric + .sh-room__metric { padding-left: 10px; }\n}\n",
-        "helpers": "",
-        "afterRender": "// Read the current rule state using the viewer's existing Grafana session.\nconst state = context.element.querySelector('.sh-alert-state');\nfetch('/api/v1/provisioning/alert-rules/bca152-high-temperature', {credentials: 'same-origin'})\n  .then(response => { if (!response.ok) throw new Error('Status unavailable'); return response.json(); })\n  .then(rule => { if (state && state.isConnected) state.textContent = rule.isPaused ? 'Paused' : 'Enabled'; })\n  .catch(() => { if (state && state.isConnected) state.textContent = 'Open alert rules to check'; });",
-        "status": "",
         "externalStyles": [],
-        "contentPartials": [],
+        "helpers": "",
+        "renderMode": "everyRow",
+        "status": "",
+        "styles": "/* Business Text owns the contents; Grafana navigation remains native. */\n& { padding: 0; margin: 0; height: 100%; }\nbody:has(.sh-brand) [data-testid$=\" panel\"] {\n  background: radial-gradient(ellipse at 100% 0%, #28364a99 0%, transparent 62%),\n    linear-gradient(135deg, #18212d, #10171f 70%) !important;\n  border: 1px solid #53647966 !important;\n  border-radius: 12px !important;\n  box-shadow: 0 5px 16px #00000024;\n}\nbody:has(.sh-brand) [data-testid=\"Temperature history panel\"] {\n  background: radial-gradient(ellipse at 100% 0%, #18667b66, transparent 62%),\n    linear-gradient(140deg, #18212b, #10171f) !important;\n}\nbody:has(.sh-brand) [data-testid=\"Humidity history panel\"] {\n  background: radial-gradient(ellipse at 100% 0%, #32755b66, transparent 62%),\n    linear-gradient(140deg, #18212b, #10171f) !important;\n}\nbody:has(.sh-brand) [data-testid=\"Motion history panel\"] {\n  background: radial-gradient(ellipse at 100% 0%, #65522d55, transparent 66%),\n    linear-gradient(140deg, #18212b, #10171f) !important;\n}\nbody:has(.sh-brand) [data-testid=\"Room light panel\"] {\n  background: radial-gradient(ellipse at 100% 0%, #344f7866, transparent 60%),\n    linear-gradient(140deg, #18212b, #10171f) !important;\n}\nbody:has(.sh-brand) .react-grid-layout {\n  background: radial-gradient(ellipse at 16% 0%, #8b4a101b, transparent 30%),\n    radial-gradient(ellipse at 45% 0%, #1578951c, transparent 32%),\n    radial-gradient(ellipse at 75% 0%, #65468720, transparent 30%);\n}\n.sh-brand, .sh-room, .sh-door {\n  box-sizing: border-box; width: 100%; height: 100%;\n  font-family: Inter, sans-serif; color: #f7f9fc;\n}\n.sh-brand {\n  padding: 15px 20px;\n  background: radial-gradient(ellipse at 60% 0%, #254f6838, transparent 65%);\n}\n.sh-brand h1 { font-size: 26px; font-weight: 650; margin: 0 0 5px; letter-spacing: -.02em; }\n.sh-brand p { margin: 0; color: #c9d4df; font-size: 13px; line-height: 1.5; }\n.sh-room { padding: 15px 18px; border-radius: 11px; overflow: hidden; }\n.sh-room--kitchen {\n  background: radial-gradient(ellipse at 100% 0%, #99610a 0%, transparent 74%),\n    linear-gradient(120deg, #291b10, #6b3c11);\n}\n.sh-room--bathroom {\n  background: radial-gradient(ellipse at 100% 0%, #0a7299 0%, transparent 74%),\n    linear-gradient(120deg, #102332, #11526b);\n}\n.sh-room--bedroom {\n  background: radial-gradient(ellipse at 100% 0%, #795e9f 0%, transparent 74%),\n    linear-gradient(120deg, #211b31, #4d385d);\n}\n.sh-room--livingroom {\n  background: radial-gradient(ellipse at 100% 0%, #3e7952 0%, transparent 74%),\n    linear-gradient(120deg, #15271f, #30543e);\n}\n.sh-room__head { display: flex; align-items: center; gap: 9px; margin-bottom: 15px; }\n.sh-room__icon { width: 23px; height: 23px; flex-shrink: 0; }\n.sh-room__name { margin: 0; font-size: 17px; font-weight: 650; }\n.sh-room__fresh { margin-left: auto; font-size: 11px; white-space: nowrap; color: #f5f7fa; }\n.sh-room__values { display: flex; align-items: center; gap: 18px; }\n.sh-room__metric { flex: 1; min-width: 0; }\n.sh-room__metric + .sh-room__metric { border-left: 1px solid #ffffff3b; padding-left: 18px; }\n.sh-room__number { font-size: 27px; line-height: 1.15; font-weight: 650; letter-spacing: -.02em; }\n.sh-room__unit { font-size: 15px; font-weight: 500; padding-left: 4px; }\n.sh-room__label { margin-top: 5px; font-size: 12px; color: #f1f4f8; }\n.sh-door {\n  padding: 14px 18px; border-radius: 11px;\n  background: radial-gradient(ellipse at 100% 0%, #a06a245e, transparent 67%),\n    linear-gradient(135deg, #1c2938, #131b25);\n}\n.sh-door__title { display: flex; align-items: center; gap: 9px; margin: 0 0 12px; font-size: 17px; font-weight: 650; }\n.sh-door__title img { width: 23px; height: 23px; }\n.sh-door__line { display: flex; align-items: flex-start; gap: 9px; margin: 0 0 10px; font-size: 12px; line-height: 1.35; }\n.sh-door__line img { width: 19px; height: 19px; flex-shrink: 0; margin-top: 1px; }\n.sh-door__line strong { font-weight: 600; }\n.sh-door__trigger { margin: -4px 0 12px 28px; color: #e2e8f0; font-size: 12px; }\n.sh-door__link { display: inline-block; color: #9ad9ff; border-top: 1px solid #8e9eb44a; padding-top: 9px; width: 100%; text-underline-offset: 3px; font-size: 12px; }\n.sh-door__link:focus-visible { outline: 2px solid #9ad9ff; outline-offset: 3px; }\n.sh-door__note { font-size: 10px; color: #c7d3df; line-height: 1.3; margin: 8px 0 0; }\n.sh-light { box-sizing: border-box; height: 100%; padding: 14px 18px; border-radius: 11px;\n  background: radial-gradient(ellipse at 100% 0%, #344f7866, transparent 70%), linear-gradient(135deg, #1a2633, #131b25); }\n.sh-light__head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 11px; }\n.sh-light__head h2 { margin: 0; font-size: 17px; color: #f3f7fb; }\n.sh-light__head span { color: #c6d2df; font-size: 11px; }\n.sh-light table { width: 100%; border: 1px solid #6a7b9044; border-collapse: collapse; table-layout: auto; }\n.sh-light th { color: #f3f7fb; font-weight: 600; background: #ffffff08; }\n.sh-light td, .sh-light th { text-align: left; padding: 7px 10px; border: 0; border-bottom: 1px solid #6a7b9030; font-size: 12px; }\n.sh-light td { color: #d5dee9; white-space: nowrap; }\n.sh-light__room { display: flex; align-items: center; gap: 8px; }\n.sh-light img { width: 18px; height: 18px; }\n@media (max-width: 1100px) {\n  .sh-room { padding: 12px; }\n  .sh-room__head { display: grid; grid-template-columns: 23px 1fr; column-gap: 6px; row-gap: 2px; margin-bottom: 8px; }\n  .sh-room__name { font-size: 16px; }\n  .sh-room__fresh { margin-left: 0; grid-column: 2; }\n  .sh-room__number { font-size: 23px; }\n  .sh-room__values { gap: 10px; }\n  .sh-room__metric + .sh-room__metric { padding-left: 10px; }\n}\n",
         "wrap": false
       },
       "targets": [
         {
-          "refId": "A",
+          "dataset": "iox",
           "datasource": {
             "type": "influxdb",
             "uid": "ag6n7vyl2sbnka"
           },
+          "editorMode": "code",
+          "format": "table",
           "rawQuery": true,
           "rawSql": "SELECT 1 AS ready",
-          "format": "table",
-          "editorMode": "code",
-          "dataset": "iox"
+          "refId": "A"
         }
       ],
       "title": "",
@@ -1224,17 +1186,20 @@
           "interval": "5s",
           "maxDataPoints": 300,
           "options": {
-            "legend": {
-              "displayMode": "list",
-              "placement": "bottom",
-              "showLegend": true
+            "editor": {
+              "format": "auto"
             },
-            "mergeValues": true,
-            "rowHeight": 0.7,
-            "showValue": "never",
-            "tooltip": {
-              "mode": "single",
-              "sort": "none"
+            "getOption": "const rooms = ['Kitchen', 'Bathroom', 'Bedroom', 'Living room'];\nconst colors = ['#F5A623', '#38BDF8', '#B39DDB', '#8DBF9B'];\nconst isLight = true;\nconst values = field => Array.from(field?.values ?? []);\nconst frame = context.panel.data.series.find(s => s.fields.some(f => f.type === 'time'));\nconst time = values(frame?.fields.find(f => f.type === 'time'));\nconst start = Number(context.grafana.replaceVariables('${__from}'));\nconst stop = Number(context.grafana.replaceVariables('${__to}'));\nconst differences = time.slice(1).map((t, i) => t - time[i]).filter(x => x > 0);\nconst step = differences.length ? Math.min(...differences) : 60000;\nconst clock = new Intl.DateTimeFormat('en-SG', {\n  timeZone: 'Asia/Singapore', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',\n});\nconst data = [];\nrooms.forEach((room, row) => {\n  const states = values(frame?.fields.find(f => f.name === room));\n  states.forEach((state, i) => {\n    if (state == null) return;\n    const end = Math.min(time[i] + step, time[i + 1] ?? time[i] + step, stop || Infinity);\n    if (end > time[i]) data.push([row, time[i], end, Number(state)]);\n  });\n});\nreturn {\n  animation: false,\n  aria: { enabled: true, description: `${isLight ? 'Light threshold' : 'Motion'} history. Room color is positive, gray is negative, and gaps are unknown.` },\n  backgroundColor: { type: 'radial', x: 1, y: 0, r: 1.3,\n    colorStops: [{ offset: 0, color: '#3b3529' }, { offset: 1, color: '#141d27' }] },\n  textStyle: { fontFamily: 'Inter, sans-serif' },\n  title: { text: 'Light threshold history', left: 14, top: 12, textStyle: { color: '#f3f7fb', fontFamily: 'Inter, sans-serif', fontSize: 16, fontWeight: 600 } },\n  grid: { left: 100, right: 22, top: 46, bottom: 52 },\n  tooltip: { trigger: 'item', confine: true, backgroundColor: '#182331', borderColor: '#526479',\n    textStyle: { color: '#f2f6fa' },\n    formatter: params => {\n      const [row, from, to, state] = params.value;\n      const label = isLight ? (state ? 'Above threshold' : 'Below threshold') : (state ? 'Motion detected' : 'Clear');\n      return `${rooms[row]}<br>${clock.format(new Date(from))}\u2013${clock.format(new Date(to))}<br>${label}`;\n    } },\n  xAxis: { type: 'time', min: start || undefined, max: stop || undefined, splitNumber: 8,\n    axisLabel: { color: '#becbd9', fontSize: 10, hideOverlap: true, formatter: value => clock.format(new Date(value)) },\n    axisLine: { lineStyle: { color: '#607083' } }, splitLine: { show: true, lineStyle: { color: '#ffffff0f' } } },\n  yAxis: { type: 'category', data: rooms, inverse: true,\n    axisLabel: { color: '#e1e8f0', fontSize: 12 }, axisTick: { show: false }, axisLine: { show: false } },\n  graphic: [{ type: 'text', left: 18, bottom: 6, style: {\n    text: isLight ? 'Room color = above threshold     Gray = below threshold     Gap = unknown' : 'Room color = motion     Gray = clear     Gap = unknown',\n    fill: '#c6d2df', fontSize: 11 } }],\n  series: [{ type: 'custom', data, encode: { x: [1, 2], y: 0 },\n    renderItem: (params, api) => {\n      const row = api.value(0);\n      const from = api.coord([api.value(1), row]);\n      const to = api.coord([api.value(2), row]);\n      const height = Math.min(24, api.size([0, 1])[1] * .55);\n      const shape = context.echarts.graphic.clipRectByRect({ x: from[0], y: from[1] - height / 2,\n        width: to[0] - from[0], height }, params.coordSys);\n      const fill = api.value(3) ? { type: 'linear', x: 0, y: 0, x2: 1, y2: 0,\n        colorStops: [{ offset: 0, color: colors[row] + 'A6' }, { offset: 1, color: colors[row] }] } : '#465363';\n      return shape ? { type: 'rect', shape, style: { fill } } : null;\n    } }],\n};\n",
+            "map": "none",
+            "renderer": "canvas",
+            "themeEditor": {
+              "config": "{}",
+              "name": "default"
+            },
+            "visualEditor": {
+              "code": "",
+              "dataset": [],
+              "series": []
             }
           },
           "targets": [
@@ -1251,9 +1216,9 @@
               "refId": "A"
             }
           ],
-          "title": "Light threshold / history",
+          "title": "",
           "transparent": false,
-          "type": "state-timeline"
+          "type": "volkovlabs-echarts-panel"
         }
       ],
       "title": "Light history \u00b7 expand for historical threshold states",
@@ -1263,6 +1228,11 @@
   "preload": false,
   "refresh": "5s",
   "schemaVersion": 42,
+  "tags": [
+    "esp32",
+    "bca152",
+    "smart-home"
+  ],
   "time": {
     "from": "now-24h",
     "to": "now"
@@ -1279,10 +1249,5 @@
   "timezone": "Asia/Singapore",
   "title": "Smart Home Monitoring",
   "uid": "levzskv",
-  "version": 45,
-  "tags": [
-    "esp32",
-    "bca152",
-    "smart-home"
-  ]
+  "version": 48
 }

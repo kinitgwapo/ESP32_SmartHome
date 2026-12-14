@@ -58,6 +58,7 @@ for panel in dashboard['panels']:
         panel['gridPos']['h'] = 3
         configure(panel, content, theme_script)
     elif panel['id'] in [101, 102, 103, 104]:
+        panel['gridPos']['h'] = 4
         room, name, color, symbol = rooms[panel['id'] - 101]
         condition = "room IN ('livingroom','living_room')" if room == 'livingroom' else "room = '" + room + "'"
         panel['targets'] = [target(f'''WITH latest AS (
@@ -81,6 +82,25 @@ FROM latest''')]
 <div class="sh-room__label">Humidity</div></div></div></div>'''
         configure(panel, content)
         panel['options']['defaultContent'] = content.replace('{{freshLabel}}', 'Data unavailable').replace('{{temperatureText}}', '—').replace('{{humidityText}}', '—')
+    elif panel['id'] == 140:
+        content = '''<div class="sh-light"><div class="sh-light__head"><h2>Room light</h2><span>Photoresistor threshold, not lamp power</span></div>
+<table><thead><tr><th>Room</th><th>Threshold state</th><th>Last sample · SGT</th></tr></thead><tbody>
+{{#each data}}<tr><td><span class="sh-light__room" style="color:{{roomColor Room}}"><img src="{{roomIcon Room}}" alt="" />{{Room}}</span></td>
+<td>{{lookup this "Threshold state"}}</td><td>{{sampleTime (lookup this "Last sample")}}</td></tr>{{/each}}
+</tbody></table></div>'''
+        configure(panel, content)
+        panel['options']['renderMode'] = 'allRows'
+        panel['options']['helpers'] = '''const roomStyles = ROOM_STYLES;
+context.handlebars.registerHelper('roomColor', room => roomStyles[room]?.color ?? '#e2e8f0');
+context.handlebars.registerHelper('roomIcon', room => roomStyles[room]?.icon ?? '');
+context.handlebars.registerHelper('sampleTime', value => {
+  if (value == null) return 'No sample';
+  const date = new Date(value);
+  if (!Number.isFinite(date.valueOf())) return 'Unknown';
+  const parts = new Intl.DateTimeFormat('en-GB', {timeZone:'Asia/Singapore',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(date);
+  const p = Object.fromEntries(parts.map(x=>[x.type,x.value]));
+  return `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}:${p.second}`;
+});'''.replace('ROOM_STYLES', json.dumps({name: {'color': color, 'icon': icon(symbol, color)} for _, name, color, symbol in rooms}))
     elif panel['id'] == 150:
         panel['targets'] = [target('SELECT 1 AS ready')]
         content = f'''<div class="sh-door"><h2 class="sh-door__title">
@@ -91,7 +111,7 @@ FROM latest''')]
 <span><strong>High-temperature rule:</strong> <span class="sh-alert-state">checking status…</span></span></div>
 <p class="sh-door__trigger">Trigger: &gt;35°C for 1 minute</p>
 <a class="sh-door__link" href="/alerting/list">View current alert rules</a>
-<p class="sh-door__note">Live values expire after 30 seconds without data. Physical MQTT/servo testing is pending.</p></div>'''
+<p class="sh-door__note">Live readings expire after 30 seconds without new data.</p></div>'''
         script = '''// Read the current rule state using the viewer's existing Grafana session.
 const state = context.element.querySelector('.sh-alert-state');
 fetch('/api/v1/provisioning/alert-rules/bca152-high-temperature', {credentials: 'same-origin'})
@@ -101,6 +121,36 @@ fetch('/api/v1/provisioning/alert-rules/bca152-high-temperature', {credentials: 
         configure(panel, content, script)
         panel['description'] = 'Current alert pause state is read from Grafana. No commands or notifications are sent.'
 
+layout = {100:(0,0,24,3),101:(0,3,6,4),102:(6,3,6,4),103:(12,3,6,4),104:(18,3,6,4),
+          120:(0,7,12,8),121:(12,7,12,8),130:(0,15,24,6),140:(0,21,16,7),150:(16,21,8,7),
+          160:(0,28,24,1),141:(0,29,24,6)}
+def compact(panels):
+    for panel in panels:
+        if panel['id'] in layout:
+            x,y,w,h = layout[panel['id']]
+            panel['gridPos'] = {'x':x,'y':y,'w':w,'h':h}
+        compact(panel.get('panels', []))
+compact(dashboard['panels'])
+
 dashboard['description'] = 'Approved room-gradient design with Lucide icons and real InfluxDB readings. Business Text is required for custom layouts.'
+
+def charts(panels):
+    for panel in panels:
+        if panel['id'] in [120, 121, 130, 141]:
+            panel['type'] = 'volkovlabs-echarts-panel'
+            if panel['id'] in [120, 121]:
+                code = (ROOT / 'climate-chart.js').read_text(encoding='utf-8').replace('__UNIT__', '%' if panel['id'] == 121 else '°C')
+            else:
+                code = (ROOT / 'state-chart.js').read_text(encoding='utf-8').replace('__IS_LIGHT__', 'true' if panel['id'] == 141 else 'false')
+            panel['options'] = {'getOption': code, 'renderer': 'canvas',
+                'themeEditor': {'name': 'default', 'config': '{}'},
+                'editor': {'format': 'auto'}, 'map': 'none',
+                'visualEditor': {'dataset': [], 'series': [], 'code': ''}}
+            titles = {120:'Temperature history',121:'Humidity history',130:'Motion history',141:'Light threshold history'}
+            panel['options']['getOption'] = panel['options']['getOption'].replace('__TITLE__', titles[panel['id']])
+            panel['title'] = ''
+        charts(panel.get('panels', []))
+
+charts(dashboard['panels'])
 destination.write_text(json.dumps(dashboard, indent=2) + '\n', encoding='utf-8')
 print('Prepared', destination, 'with', sum(p['type'] == PLUGIN for p in dashboard['panels']), 'custom panels.')

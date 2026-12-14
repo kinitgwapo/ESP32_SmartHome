@@ -1,4 +1,5 @@
-/* Scope every rule to this dashboard; native navigation stays usable. */
+/* Business Text owns the contents; Grafana navigation remains native. */
+& { padding: 0; margin: 0; height: 100%; }
 body:has(.sh-brand) [data-testid$=" panel"] {
   background: radial-gradient(ellipse at 100% 0%, #28364a99 0%, transparent 62%),
     linear-gradient(135deg, #18212d, #10171f 70%) !important;
@@ -65,23 +66,35 @@ body:has(.sh-brand) .react-grid-layout {
 .sh-room__unit { font-size: 15px; font-weight: 500; padding-left: 4px; }
 .sh-room__label { margin-top: 5px; font-size: 12px; color: #f1f4f8; }
 .sh-door {
-  padding: 18px 20px; border-radius: 11px;
+  padding: 14px 18px; border-radius: 11px;
   background: radial-gradient(ellipse at 100% 0%, #a06a245e, transparent 67%),
     linear-gradient(135deg, #1c2938, #131b25);
 }
-.sh-door__title { display: flex; align-items: center; gap: 9px; margin: 0 0 15px; font-size: 18px; font-weight: 650; }
+.sh-door__title { display: flex; align-items: center; gap: 9px; margin: 0 0 12px; font-size: 17px; font-weight: 650; }
 .sh-door__title img { width: 23px; height: 23px; }
-.sh-door__line { display: flex; align-items: flex-start; gap: 9px; margin: 0 0 13px; font-size: 13px; line-height: 1.45; }
+.sh-door__line { display: flex; align-items: flex-start; gap: 9px; margin: 0 0 10px; font-size: 12px; line-height: 1.35; }
 .sh-door__line img { width: 19px; height: 19px; flex-shrink: 0; margin-top: 1px; }
 .sh-door__line strong { font-weight: 600; }
-.sh-door__trigger { margin: -4px 0 16px 28px; color: #e2e8f0; font-size: 12px; }
-.sh-door__link { display: inline-block; color: #9ad9ff; border-top: 1px solid #8e9eb44a; padding-top: 12px; width: 100%; text-underline-offset: 3px; font-size: 13px; }
+.sh-door__trigger { margin: -4px 0 12px 28px; color: #e2e8f0; font-size: 12px; }
+.sh-door__link { display: inline-block; color: #9ad9ff; border-top: 1px solid #8e9eb44a; padding-top: 9px; width: 100%; text-underline-offset: 3px; font-size: 12px; }
 .sh-door__link:focus-visible { outline: 2px solid #9ad9ff; outline-offset: 3px; }
-.sh-door__note { font-size: 11px; color: #c7d3df; line-height: 1.4; margin: 12px 0 0; }
+.sh-door__note { font-size: 10px; color: #c7d3df; line-height: 1.3; margin: 8px 0 0; }
+.sh-light { box-sizing: border-box; height: 100%; padding: 14px 18px; border-radius: 11px;
+  background: radial-gradient(ellipse at 100% 0%, #344f7866, transparent 70%), linear-gradient(135deg, #1a2633, #131b25); }
+.sh-light__head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 11px; }
+.sh-light__head h2 { margin: 0; font-size: 17px; color: #f3f7fb; }
+.sh-light__head span { color: #c6d2df; font-size: 11px; }
+.sh-light table { width: 100%; border: 1px solid #6a7b9044; border-collapse: collapse; table-layout: auto; }
+.sh-light th { color: #f3f7fb; font-weight: 600; background: #ffffff08; }
+.sh-light td, .sh-light th { text-align: left; padding: 7px 10px; border: 0; border-bottom: 1px solid #6a7b9030; font-size: 12px; }
+.sh-light td { color: #d5dee9; white-space: nowrap; }
+.sh-light__room { display: flex; align-items: center; gap: 8px; }
+.sh-light img { width: 18px; height: 18px; }
 @media (max-width: 1100px) {
   .sh-room { padding: 12px; }
-  .sh-room__head { gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
-  .sh-room__fresh { margin-left: 0; }
+  .sh-room__head { display: grid; grid-template-columns: 23px 1fr; column-gap: 6px; row-gap: 2px; margin-bottom: 8px; }
+  .sh-room__name { font-size: 16px; }
+  .sh-room__fresh { margin-left: 0; grid-column: 2; }
   .sh-room__number { font-size: 23px; }
   .sh-room__values { gap: 10px; }
   .sh-room__metric + .sh-room__metric { padding-left: 10px; }
