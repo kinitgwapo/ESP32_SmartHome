@@ -1,4 +1,16 @@
 /* Business Text owns the contents; Grafana navigation remains native. */
+.sh-panel-tools { display: flex; justify-content: flex-end; align-items: center; gap: 6px;
+  padding: 5px 10px; flex-shrink: 0; color: #edf4fc; font: 12px Inter,sans-serif; background: #172333; }
+.sh-panel-tools button,.sh-panel-tools a { box-sizing: border-box; display: inline-flex;
+  align-items: center; justify-content: center; min-width: 32px; min-height: 32px; padding: 5px 9px;
+  border: 1px solid #738aa4; border-radius: 6px; background: #23364b; color: #f4f8ff;
+  font: inherit; text-decoration: none; cursor: pointer; white-space: nowrap; }
+.sh-panel-tools button[data-view="in"],.sh-panel-tools button[data-view="out"] { font-size: 20px; padding: 0 6px; }
+.sh-panel-tools button:hover,.sh-panel-tools a:hover { background: #385473; border-color: #c8d9ec; }
+.sh-panel-tools button:disabled { opacity: .5; cursor: default; }
+.sh-panel-tools :focus-visible { outline: 2px solid #ffd174; outline-offset: 2px; }
+.sh-chart-tools { position: absolute; left: 18px; top: 61px; z-index: 5; padding: 0; background: transparent; }
+.sh-chart-tools--state { top: 76px; }
 & { padding: 0; margin: 0; height: 100%; }
 body:has(.sh-brand) [data-testid$=" panel"] {
   background: radial-gradient(ellipse at 100% 0%, #28364a99 0%, transparent 62%),

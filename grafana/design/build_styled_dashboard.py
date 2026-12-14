@@ -15,6 +15,9 @@ PLUGIN = 'marcusolsson-dynamictext-panel'
 HOME_FACTORY = (ROOT / 'live-data.js').read_text(encoding='utf-8')
 LIVE_FACTORY = (ROOT / 'live-client.js').read_text(encoding='utf-8')
 WIDGET_BINDING = (ROOT / 'live-widgets.js').read_text(encoding='utf-8')
+CHART_BINDING = (ROOT / 'live-chart.js').read_text(encoding='utf-8')
+CHART_ZOOM = (ROOT / 'chart-zoom.js').read_text(encoding='utf-8')
+PANEL_TOOLS = (ROOT / 'panel-tools.js').read_text(encoding='utf-8')
 LIVE_INSTANCE = 'const live = globalThis.__bca152HomeLiveV1 ??= (' + LIVE_FACTORY + ')();\n'
 
 
@@ -163,8 +166,8 @@ light_panel = next((p for row in dashboard['panels'] for p in row.get('panels',[
 if light_panel:
     dashboard['panels'] = [p for p in dashboard['panels'] if p['id'] != 160] + [light_panel]
 layout = {100:(0,0,24,3),101:(0,3,6,4),102:(6,3,6,4),103:(12,3,6,4),104:(18,3,6,4),
-          120:(0,7,12,8),121:(12,7,12,8),130:(0,15,24,9),140:(0,24,14,11),150:(14,24,10,11),
-          141:(0,35,24,9)}
+          120:(0,7,12,10),121:(12,7,12,10),130:(0,17,24,11),140:(0,28,14,11),150:(14,28,10,11),
+          141:(0,39,24,11)}
 def compact(panels):
     for panel in panels:
         if panel['id'] in layout:
@@ -193,6 +196,7 @@ def charts(panels):
             panel['options']['getOption'] = panel['options']['getOption'].replace('__TITLE__', titles[panel['id']])
             panel['options']['getOption'] = panel['options']['getOption'].replace('__ROOM_ICONS__', json.dumps([icon(symbol,color) for _,_,color,symbol in rooms]))
             panel['options']['getOption'] = panel['options']['getOption'].replace('__HOME_DATA__', HOME_FACTORY)
+            panel['options']['getOption'] = panel['options']['getOption'].replace('__CHART_ZOOM__', CHART_ZOOM)
             panel['title'] = ''
             streaming(panel, [r[0] for r in rooms])
         charts(panel.get('panels', []))
@@ -204,15 +208,6 @@ for panel in dashboard['panels']:
         panel['options']['afterRender'] = LIVE_INSTANCE + 'const home = (' + HOME_FACTORY + ')();\nreturn (' + WIDGET_BINDING + ')(context,live,home);'
     elif panel['id'] in [120, 121, 130, 141]:
         render = panel['options']['getOption']
-        panel['options']['getOption'] = LIVE_INSTANCE + 'const render = context => {\n' + render + '''
-};
-const show = () => render({...context,panel:{...context.panel,data:{...context.panel.data,
-  series:[...context.panel.data.series,...live.frames()]}}});
-const option=show();
-const unsubscribe=live.subscribe(()=>{
-  if(!context.panel.chart.isDisposed?.())context.panel.chart.setOption(show(),{notMerge:true});
-});
-return {version:2,option,unsubscribe};
-'''
+        panel['options']['getOption'] = LIVE_INSTANCE + 'const render = context => {\n' + render + '\n};\nreturn (' + CHART_BINDING + ')(context,render,live,(' + PANEL_TOOLS + '),' + str(panel['id']) + ');'
 destination.write_text(json.dumps(dashboard, indent=2) + '\n', encoding='utf-8')
 print('Prepared', destination, 'with', sum(p['type'] == PLUGIN for p in dashboard['panels']), 'custom panels.')

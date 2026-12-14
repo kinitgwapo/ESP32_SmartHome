@@ -32,7 +32,7 @@ const stateLabel = value => isLight ? (value ? 'Above threshold' : 'Below thresh
 const selectedText = value => value
   ? `${rooms[value[0]]}  |  ${dateTime.format(new Date(value[1]))} → ${dateTime.format(new Date(value[2]))} SGT  |  ${stateLabel(value[3])}  |  bucket window`
   : 'No samples in this time range. Missing data remains unknown.';
-const selectedGraphic = value => ({ id: 'selected-window', type: 'text', left: 28, top: 84,
+const selectedGraphic = value => ({ id: 'selected-window', type: 'text', left: 28, top: 132,
   style: { text: selectedText(value), fill: '#eef4fb', fontSize: 12, fontFamily: 'Inter, sans-serif' } });
 const latestBounds = data.length ? [Math.min(...data.map(v => v[1])), Math.max(...data.map(v => v[2]))] : [start, stop];
 const padding = Math.max(step, (latestBounds[1] - latestBounds[0]) * .04);
@@ -53,6 +53,7 @@ const manual = chart.__shZoomChoice === 'manual' && chart.__shManualRange;
 const followingZoom = chart.__shZoomChoice === 'follow' && chart.__shLiveWindowMs;
 const bounds = manual || (followingZoom ? [Math.max(start, stop - followingZoom), stop]
   : fitMode ? fitted : [start, stop]);
+chart.__homeZoom = (__CHART_ZOOM__)(chart,start,stop,Math.max(1000,step),bounds);
 const modeText = () => `${chart.__shWindowPinned ? 'Inspecting pinned window' : chart.__shZoomChoice === 'manual'
   ? 'Inspecting zoomed history' : chart.__shFitRecorded ? 'Fitted to recorded history'
   : 'LIVE · following latest'} · Singapore time (SGT) · click a bar to inspect`;
@@ -118,7 +119,7 @@ return {
   title: { text: '__TITLE__', subtext: modeText(),
     left: 20, top: 14, textStyle: { color: '#f3f7fb', fontFamily: 'Inter, sans-serif', fontSize: 20, fontWeight: 600 },
     subtextStyle: { color: '#c4d2e0', fontSize: 12 } },
-  grid: { left: 148, right: 26, top: 118, bottom: 88 },
+  grid: { left: 148, right: 26, top: 172, bottom: 88 },
   dataZoom: [{ id: 'state-inside', type: 'inside', xAxisIndex: 0, filterMode: 'weakFilter',
     rangeMode: ['value', 'value'], startValue: bounds[0], endValue: bounds[1],
     zoomOnMouseWheel: 'ctrl', moveOnMouseWheel: false },

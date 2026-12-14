@@ -40,6 +40,8 @@ jobs:
           node grafana/design/test-live-client.cjs
           node grafana/design/test-dashboard-loading.cjs
           node grafana/design/test-live-bindings.cjs
+          node grafana/design/test-refresh-lifecycle.cjs
+          node grafana/design/test-chart-zoom.cjs
           node grafana/design/test-state-chart.cjs
       - name: Compile strict C tests with static analysis
         run: >-

@@ -4,6 +4,7 @@ const path = require('path');
 const assert = require('assert/strict');
 const source = fs.readFileSync(path.join(__dirname,'state-chart.js'),'utf8')
   .replace('__HOME_DATA__',fs.readFileSync(path.join(__dirname,'live-data.js'),'utf8'))
+  .replace('__CHART_ZOOM__',fs.readFileSync(path.join(__dirname,'chart-zoom.js'),'utf8'))
   .replace('__ROOM_ICONS__','[]').replace('__IS_LIGHT__','false').replace('__TITLE__','Motion history');
 const build = new Function('context',source);
 const t = Date.UTC(2026,11,13,15,59); // 23:59 Singapore, followed by midnight.
@@ -93,6 +94,7 @@ console.log('Passed: manual zoom retention, follow-live reset and dashboard rang
 for (const light of [false, true]) {
   const script = fs.readFileSync(path.join(__dirname, 'state-chart.js'), 'utf8')
     .replace('__HOME_DATA__',fs.readFileSync(path.join(__dirname,'live-data.js'),'utf8'))
+    .replace('__CHART_ZOOM__',fs.readFileSync(path.join(__dirname,'chart-zoom.js'),'utf8'))
     .replace('__ROOM_ICONS__', '[]').replace('__IS_LIGHT__', String(light)).replace('__TITLE__', 'State history');
   const draw = new Function('context', script), updates = [];
   const panelChart = { on(){}, off(){}, setOption: o => updates.push(o), dispatchAction(){} };

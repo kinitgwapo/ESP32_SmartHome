@@ -7,6 +7,11 @@ const [start,stop] = home.range(context,Number(context.grafana.replaceVariables(
   Number(context.grafana.replaceVariables('${__to}')));
 const frame = home.series(context.panel.data.series,unit==='%'?'humidity':'temperature',start,stop);
 const time = values(frame.fields.find(f => f.type === 'time'));
+const chart=context.panel.chart;
+const zoom=(__CHART_ZOOM__)(chart,start,stop,1000);
+chart.__homeZoom=zoom;
+if(chart.__shClimateZoom)chart.off('datazoom',chart.__shClimateZoom);
+chart.__shClimateZoom=()=>chart.__homeZoom.capture();chart.on('datazoom',chart.__shClimateZoom);
 const clock = new Intl.DateTimeFormat('en-SG', {
   timeZone: 'Asia/Singapore', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
 });
@@ -33,7 +38,12 @@ return {
     colorStops: [{ offset: 0, color: unit === '%' ? '#24463c' : '#203e50' }, { offset: 1, color: '#131b25' }] },
   textStyle: { fontFamily: 'Inter, sans-serif', color: '#d4dde8' },
   title: { text: '__TITLE__', left: 14, top: 12, textStyle: { color: '#f3f7fb', fontFamily: 'Inter, sans-serif', fontSize: 16, fontWeight: 600 } },
-  grid: { left: 54, right: 20, top: 50, bottom: 56, containLabel: false },
+  grid: { left: 54, right: 20, top: 110, bottom: 78, containLabel: false },
+  dataZoom: [{type:'inside',xAxisIndex:0,rangeMode:['value','value'],
+    startValue:zoom.bounds[0],endValue:zoom.bounds[1],zoomOnMouseWheel:'ctrl',moveOnMouseWheel:false},
+    {type:'slider',xAxisIndex:0,bottom:34,height:14,showDetail:false,showDataShadow:false,
+      rangeMode:['value','value'],startValue:zoom.bounds[0],endValue:zoom.bounds[1],
+      borderColor:'#4c6075',backgroundColor:'#182633',fillerColor:'#8ba7c02e'}],
   legend: { bottom: 6, left: 'center', textStyle: { color: '#d4dde8', fontSize: 11 },
     itemWidth: 17, itemHeight: 3, data: rooms, selectedMode: true },
   tooltip: { trigger: 'axis', confine: true, backgroundColor: '#182331',
