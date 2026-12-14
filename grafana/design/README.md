@@ -76,7 +76,7 @@ Before replacing the live dashboard, validate its 11 SQL targets, compare the
 live version against the saved baseline, and preserve a rollback export. After
 publication inspect the real Grafana render at desktop and narrower widths.
 
-## Version 54 streaming integration
+## Version 54 streaming integration (superseded)
 
 Published December 14, 2026. The saved export keeps the approved layout and
 adds Mixed SQL/Live targets to all sensor panels. Native Grafana queries use
@@ -95,3 +95,30 @@ checks. The user confirmed the isolated live preview updated automatically.
 Continuous-query server renders timed out/returned HTTP 500, so the screenshots
 listed above verify the earlier layout. They do not verify a version 54 render.
 Only the kitchen board has been flashed and physically observed streaming.
+
+## Version 56: independent first paint and Live updates
+
+Version 54's Mixed query blocked first paint: Grafana buffers that data-source
+batch until completion, while the Live branch never completes. Finite SQL now
+renders each panel on its own. A shared client in `live-client.js` subscribes
+after rendering and keeps at most 900 samples/15 minutes per room. Native
+WebSocket heartbeats and bounded reconnect backoff preserve the SQL fallback.
+The stack namespace is read from same-origin frontend settings. Authentication
+uses the viewer's session; credentials and external libraries are not embedded.
+
+`live-widgets.js` updates card text and light-table cells without replacing
+icons or units. A timer expires stale live labels. Charts use Business Charts'
+version-2 result with a cleanup function, combining stored frames with the
+shared Live buffer on each incoming message. Widget cleanup releases listeners;
+the socket closes after the last widget leaves. SQL refresh remains five seconds.
+
+The loading regression failed against version 54 and passes against the new
+export. Client, chart binding, data merge and timeline tests pass. Isolated real
+browser DOM checks passed for card updates, light state, room isolation, units,
+expiry and cleanup. The exact client received five consecutive kitchen samples
+from the real Grafana stream through one authenticated test socket. This host
+test supplies its own private credential; browser widgets use session cookies.
+The complete preview rendered in 7.3 seconds, with every panel visible.
+Main version 56 was published after comparing its panels with that preview.
+The earlier continuous-query renderer failures were part of the loading bug,
+not evidence that a blank streaming dashboard was acceptable.

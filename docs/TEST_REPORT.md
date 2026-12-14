@@ -5,7 +5,36 @@ from source inspection, generated artwork or compilation alone.
 
 ## Computer-side verification
 
-### Latest checkpoint: native Live streaming
+### Latest dashboard checkpoint: loading regression repaired
+
+The user's screenshot exposed blank sensor panels after version 54. Direct
+SQL tests, native-frame adapter tests and the earlier preview value check had
+not verified first paint through the Mixed query runner. Grafana's Mixed
+implementation buffers its batches until completion; a Live stream remains
+open, so stored SQL results were blocked too. The saved stack metadata also
+marks Mixed as non-streaming. This corrects the earlier dashboard readiness claim.
+
+Version 55 restored independent, finite SQL requests. Version 56 retains that
+first paint and attaches an independent shared Live client. The loading
+regression failed on the old export and passes on the corrected export.
+Lifecycle tests passed for one socket across widgets, namespace discovery,
+cached/native frames, heartbeat responses, reconnect and final cleanup.
+All four history wrappers render SQL before Live and redraw on a stream event.
+Isolated browser DOM tests passed for all four cards and light-table rows,
+including live updates, room isolation, preserved units, expiry and cleanup.
+The exact new client received real kitchen sequences 126..130 through one
+authenticated host WebSocket. This verifies protocol delivery; it does not
+substitute for checking a viewer's session-cookie authentication in the browser.
+
+The full corrected preview rendered in 7.3 seconds and was visually inspected:
+all cards/charts appeared, kitchen values were fresh and the other rooms stale.
+The same panels were published to main version 56 and verified by API readback.
+The actual main render completed in 7.8 seconds and was visually inspected;
+all panels appeared, including fresh kitchen light state and advancing history.
+The paused alert was preserved. No firmware was changed or flashed for this fix.
+Local screenshots remain outside Git. Test fixtures never enter InfluxDB.
+
+### Latest firmware checkpoint: native Live streaming
 
 Firmware revision `a375c0c9d14dc2f83a4f7f47f0707f5048e1ad65` passed host
 tests and all four firmware builds in

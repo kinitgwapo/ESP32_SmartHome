@@ -63,28 +63,40 @@ contact points or send messages to other people without explicit instruction.
 
 ## Verification and remaining checks
 
-The current published configuration is **version 54**, December 14, 2026:
+The current published configuration is **version 56**, December 14, 2026:
 [Smart Home Monitoring](https://gracefuldahlia3470.grafana.net/d/levzskv/smart-home-monitoring).
-All sensor panels merge SQL results with native Grafana Live `measurements`
-queries through the Mixed data source. Room cards subscribe to their own room;
-histories and the light table subscribe to all four. Configure each board's
+All sensor panels finish their SQL requests independently. After first paint,
+one shared, same-origin WebSocket subscribes to the four room streams and
+updates cards, the light table and histories. A silent or failed Live stream
+cannot block SQL rendering. Configure each board's
 private Live URL/token and the matching prefix `bca152-283a51e93b711411`.
 The current temporary push token must be renewed before its two-day expiry.
 
 The kitchen firmware was flashed and accepted live samples; an authenticated
 WebSocket check received 15 consecutive sequences. The user confirmed the
 isolated preview updated without manual refresh. All 11 SQL targets and
-actual-frame card, light-table and chart adapter checks passed. Version 54
-also handles native labels containing comma-space separators. The other three
+actual-frame card, light-table and chart adapter checks passed. Native labels
+containing comma-space separators are normalized. The other three
 rooms retain their old timestamps until their boards are flashed and running.
 
-Run both `node grafana/design/test-live-data.cjs` and
-`node grafana/design/test-state-chart.cjs`. They cover merging, room isolation,
-valid zero states, invalid/stale values, time bounds and timeline interaction.
-These fixtures are not uploaded as device measurements. The streaming server
-image renderer timed out/returned HTTP 500; the screenshots below are earlier
-polling-layout evidence, not screenshots of version 54. Reload an existing
-browser tab once to load the newly saved panel code.
+Version 54's Mixed SQL/Live requests could remain loading indefinitely because
+Mixed waits for query completion and Live streams stay open. A preview value
+check and direct query tests missed that integration failure. Version 55
+restored finite SQL; version 56 adds an independent Live client with bounded
+15-minute/900-sample buffers per room, heartbeats, reconnect backoff and cleanup.
+It uses the viewer's existing session; no service token is embedded in it.
+The exact client received five consecutive real kitchen sequences (126..130)
+using a single socket in the authenticated host test. This verifies the client
+protocol, separately from a logged-in viewer's browser session.
+
+Run the five `test-*.cjs` scripts in `grafana/design/`. They cover query loading,
+the client lifecycle, merging, immediate chart redraw, room isolation, zero/null
+values and timeline interaction. Browser DOM fixtures additionally checked
+cards, all four light rows, unit preservation, 30-second expiry and cleanup.
+Fixtures are never uploaded as device measurements. The full corrected preview
+rendered successfully in 7.3 seconds; the actual main version 56 render is
+saved locally at `tmp/grafana-main-nonblocking-v56.png`. Render duration is not
+a browser latency guarantee. Reload an open tab once to load the repaired code.
 
 Earlier design checkpoint, December 14, 2026 (Singapore time), version 52:
 [Smart Home Monitoring](https://gracefuldahlia3470.grafana.net/d/levzskv/smart-home-monitoring).
