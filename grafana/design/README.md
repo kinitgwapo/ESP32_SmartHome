@@ -32,12 +32,28 @@ and negative states, and empty-data cases. Table helpers were checked against
 the existing Singapore timestamps. Rebuilding an already styled export produces
 stable positions instead of shifting the layout again.
 
-Published version 48 on December 14, 2026 (Singapore time). The saved panel
+Published version 50 on December 14, 2026 (Singapore time). The saved panel
 configuration matched the export by readback. Actual rendered screenshots at
 1800px and 1100px widths were inspected, including all four light-table rows,
 room freshness labels, icons and the door footer. The paused alert state was
 shown from the actual rule API. Screenshots are stored locally outside Git at
-`tmp/grafana-custom-desktop.png` and `tmp/grafana-custom-narrow.png`.
+`tmp/grafana-time-desktop.png` and `tmp/grafana-time-narrow.png`.
+
+The approved light table now has freshness badges and a visible history panel.
+The approved door component has a large pending-state display, a distinct
+temperature-rule section and a direct rule link. Its layout adapts to its width.
+
+Motion and light bars support pinned selection, full dated SGT window labels,
+an amber axis marker, a white selected outline, exact window endpoints in the
+tooltip, and a fit/full-range toggle. These are aggregation windows: do not
+describe them as exact motion-event durations. Sparse historical data starts
+fitted to recorded samples; query time boundaries remain unchanged.
+
+Run `node grafana/design/test-state-chart.cjs` for isolated regression checks.
+The fixture stays local to the test process and is never written to InfluxDB.
+It covers midnight, null/zero states, window widths, selection, zoom, listener
+cleanup and empty data. Visual renders confirm the initial selection marker;
+interactive callback checks do not claim a manual browser interaction test.
 
 Before replacing the live dashboard, validate its 11 SQL targets, compare the
 live version against the saved baseline, and preserve a rollback export. After

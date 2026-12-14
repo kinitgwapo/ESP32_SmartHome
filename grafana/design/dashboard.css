@@ -90,6 +90,48 @@ body:has(.sh-brand) .react-grid-layout {
 .sh-light td { color: #d5dee9; white-space: nowrap; }
 .sh-light__room { display: flex; align-items: center; gap: 8px; }
 .sh-light img { width: 18px; height: 18px; }
+.sh-light-v2 { padding: 20px 22px; background: radial-gradient(ellipse at 100% 0%, #73501e66, transparent 65%), linear-gradient(135deg,#192b3e,#101a26); }
+.sh-light-v2__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+.sh-light-v2__head h2 { margin: 0; display: flex; align-items: center; gap: 10px; color: #f6f8fc; font-size: 22px; }
+.sh-light-v2__head h2 img { width: 26px; height: 26px; }
+.sh-light-v2__head p { margin: 7px 0 0; font-size: 12px; color: #cad7e5; }
+.sh-state-badge { display: inline-flex; align-items: center; gap: 7px; padding: 6px 9px; border: 1px solid #8da1b65c; border-radius: 7px; color: #e1eaf4; background: #53677c26; font-size: 12px; white-space: nowrap; }
+.sh-light-v2 td, .sh-light-v2 th { padding: 10px 12px; font-size: 14px; }
+.sh-light-v2 .sh-light__room { font-size: 15px; font-weight: 600; gap: 10px; }
+.sh-light-v2 .sh-light__room img { width: 22px; height: 22px; }
+.sh-light-v2__foot { display: flex; align-items: center; gap: 8px; font-size: 11px; color: #c7d6e6; margin: 10px 0 0; }
+.sh-door-v2 { box-sizing: border-box; display: flex; flex-direction: column; height: 100%; width: 100%; padding: 20px 22px; border-radius: 11px; container-type: inline-size;
+  color: #f6f8fc; font-family: Inter, sans-serif;
+  background: radial-gradient(ellipse at 100% 0%,#9c621b6b,transparent 68%),linear-gradient(135deg,#152438,#111923); }
+.sh-door-v2__head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 22px; }
+.sh-door-v2__head h2 { margin: 0; display: flex; align-items: center; gap: 10px; font-size: 21px; font-weight: 650; }
+.sh-door-v2__head h2 img { height: 24px; width: 24px; }
+.sh-alert-badge { display: inline-flex; align-items: center; gap: 6px; color: #ffd174; border: 1px solid #b9893d; padding: 6px 9px; border-radius: 8px; font-size: 12px; white-space: nowrap; }
+.sh-alert-badge img { width: 17px; height: 17px; }
+.sh-door-v2__body { display: grid; grid-template-columns: 1.25fr 1fr; gap: 20px; margin-bottom: 22px; }
+.sh-door-v2__hero { display: flex; align-items: center; gap: 13px; }
+.sh-door-v2__lock { display: flex; align-items: center; justify-content: center; width: 60px; height: 67px; flex-shrink: 0; border: 1px solid #c28b32; border-radius: 17px; background: linear-gradient(135deg,#8a632a66,#c98b1933); }
+.sh-door-v2__lock img { width: 42px; height: 42px; }
+.sh-door-v2__hero h3 { margin: 0; font-size: 24px; line-height: 1.15; font-weight: 650; letter-spacing: -.02em; }
+.sh-door-v2__device p { margin: 13px 0 13px; font-size: 12px; line-height: 1.4; color: #cbd8e8; }
+.sh-door-v2__pending { display: flex; align-items: center; gap: 8px; color: #cad9e9; font-size: 12px; }
+.sh-door-v2__pending img { width: 19px; height: 19px; }
+.sh-door-v2__rule { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; border-left: 1px solid #8ca1ba66; padding-left: 20px; color: #c9d7e7; font-size: 14px; }
+.sh-door-v2__rule strong { font-size: 27px; line-height: 1.2; color: #f6f8fc; font-weight: 650; }
+.sh-door-v2__rule .sh-alert-note { margin: 8px 0 0; color: #ffd174; font-size: 13px; }
+.sh-door-v2__foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: auto; border-top: 1px solid #8497af66; padding-top: 17px; }
+.sh-door-v2__foot > span { display: flex; align-items: center; gap: 7px; font-size: 11px; color: #c8d8e9; }
+.sh-door-v2__foot img { width: 18px; height: 18px; }
+.sh-door-v2__foot a { display: inline-flex; align-items: center; gap: 8px; padding: 9px 12px; border: 1px solid #9eb4ce; border-radius: 8px; color: #eef4fa; background: #7289a21c; text-decoration: none; font-size: 12px; white-space: nowrap; }
+.sh-door-v2__foot a:focus-visible { outline: 2px solid #ffd174; outline-offset: 3px; }
+@container (max-width: 480px) {
+  .sh-door-v2__body { grid-template-columns: 1fr; gap: 16px; margin-bottom: 16px; }
+  .sh-door-v2__hero h3 { font-size: 22px; }
+  .sh-door-v2__rule { border-left: 0; border-top: 1px solid #8ca1ba55; padding: 12px 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .sh-door-v2__rule strong { font-size: 22px; }
+  .sh-door-v2__rule .sh-alert-note { margin: 0; }
+  .sh-door-v2__foot { flex-wrap: wrap; padding-top: 12px; }
+}
 @media (max-width: 1100px) {
   .sh-room { padding: 12px; }
   .sh-room__head { display: grid; grid-template-columns: 23px 1fr; column-gap: 6px; row-gap: 2px; margin-bottom: 8px; }

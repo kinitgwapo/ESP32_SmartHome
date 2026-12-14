@@ -83,16 +83,20 @@ FROM latest''')]
         configure(panel, content)
         panel['options']['defaultContent'] = content.replace('{{freshLabel}}', 'Data unavailable').replace('{{temperatureText}}', '—').replace('{{humidityText}}', '—')
     elif panel['id'] == 140:
-        content = '''<div class="sh-light"><div class="sh-light__head"><h2>Room light</h2><span>Photoresistor threshold, not lamp power</span></div>
-<table><thead><tr><th>Room</th><th>Threshold state</th><th>Last sample · SGT</th></tr></thead><tbody>
+        content = '''<div class="sh-light sh-light-v2"><div class="sh-light-v2__head"><div><h2><img src="SUN_ICON" alt="" />Room light</h2><p>Photoresistor threshold · not lamp power</p></div><span class="sh-state-badge"><img src="CLOCK_ICON" alt="" />{{freshSummary data}}</span></div>
+<table><thead><tr><th>Room</th><th>Latest state</th><th>Last sample · SGT</th></tr></thead><tbody>
 {{#each data}}<tr><td><span class="sh-light__room" style="color:{{roomColor Room}}"><img src="{{roomIcon Room}}" alt="" />{{Room}}</span></td>
-<td>{{lookup this "Threshold state"}}</td><td>{{sampleTime (lookup this "Last sample")}}</td></tr>{{/each}}
-</tbody></table></div>'''
+<td><span class="sh-state-badge">{{lookup this "Threshold state"}}</span></td><td>{{sampleTime (lookup this "Last sample")}}</td></tr>{{/each}}
+</tbody></table><p class="sh-light-v2__foot"><img src="INFO_ICON" alt="" />Readings expire after 30 seconds without a new sample.</p></div>'''.replace('SUN_ICON',icon('sun','#F5A623')).replace('CLOCK_ICON',icon('clock-3','#D4DFEB')).replace('INFO_ICON',icon('info','#D4DFEB'))
         configure(panel, content)
         panel['options']['renderMode'] = 'allRows'
         panel['options']['helpers'] = '''const roomStyles = ROOM_STYLES;
 context.handlebars.registerHelper('roomColor', room => roomStyles[room]?.color ?? '#e2e8f0');
 context.handlebars.registerHelper('roomIcon', room => roomStyles[room]?.icon ?? '');
+context.handlebars.registerHelper('freshSummary', rows => {
+  const count = (Array.isArray(rows) ? rows : []).filter(row => ['Above threshold','Below threshold'].includes(row['Threshold state'])).length;
+  return count ? `${count} of 4 rooms have fresh readings` : 'Waiting for fresh readings';
+});
 context.handlebars.registerHelper('sampleTime', value => {
   if (value == null) return 'No sample';
   const date = new Date(value);
@@ -103,27 +107,32 @@ context.handlebars.registerHelper('sampleTime', value => {
 });'''.replace('ROOM_STYLES', json.dumps({name: {'color': color, 'icon': icon(symbol, color)} for _, name, color, symbol in rooms}))
     elif panel['id'] == 150:
         panel['targets'] = [target('SELECT 1 AS ready')]
-        content = f'''<div class="sh-door"><h2 class="sh-door__title">
-<img src="{icon('lock-keyhole', '#F5A623')}" alt="" />Door and alerts</h2>
-<div class="sh-door__line"><img src="{icon('clock-3', '#C9DBEE')}" alt="" />
-<span><strong>Door telemetry:</strong> awaiting device test</span></div>
-<div class="sh-door__line"><img src="{icon('clock-3', '#F5A623')}" alt="" />
-<span><strong>High-temperature rule:</strong> <span class="sh-alert-state">checking status…</span></span></div>
-<p class="sh-door__trigger">Trigger: &gt;35°C for 1 minute</p>
-<a class="sh-door__link" href="/alerting/list">View current alert rules</a>
-<p class="sh-door__note">Live readings expire after 30 seconds without new data.</p></div>'''
+        content = f'''<div class="sh-door-v2"><div class="sh-door-v2__head"><h2><img src="{icon('lock-keyhole','#F5A623')}" alt="" />Door &amp; alerts</h2><span class="sh-alert-badge"><img src="{icon('circle-pause','#F5A623')}" alt="" />Alert <span class="sh-alert-state">checking…</span></span></div>
+<div class="sh-door-v2__body"><div class="sh-door-v2__device"><div class="sh-door-v2__hero"><span class="sh-door-v2__lock"><img src="{icon('lock-keyhole','#F5A623')}" alt="" /></span><h3>Door status<br />unavailable</h3></div><p>Waiting for the physical MQTT / servo test.</p><span class="sh-door-v2__pending"><img src="{icon('clock-3','#C9DBEE')}" alt="" />Hardware validation pending</span></div>
+<div class="sh-door-v2__rule"><span>Temperature alert</span><strong>Above 35°C</strong><span>for 1 minute</span><p class="sh-alert-note">Checking rule status…</p></div></div>
+<div class="sh-door-v2__foot"><span><img src="{icon('info','#C9DBEE')}" alt="" />No live door state verified yet.</span><a href="/alerting/grafana/bca152-high-temperature/view">View alert rule<img src="{icon('arrow-up-right','#E3EDF7')}" alt="" /></a></div></div>'''
         script = '''// Read the current rule state using the viewer's existing Grafana session.
 const state = context.element.querySelector('.sh-alert-state');
+const note = context.element.querySelector('.sh-alert-note');
 fetch('/api/v1/provisioning/alert-rules/bca152-high-temperature', {credentials: 'same-origin'})
   .then(response => { if (!response.ok) throw new Error('Status unavailable'); return response.json(); })
-  .then(rule => { if (state && state.isConnected) state.textContent = rule.isPaused ? 'Paused' : 'Enabled'; })
-  .catch(() => { if (state && state.isConnected) state.textContent = 'Open alert rules to check'; });'''
+  .then(rule => {
+    if (state && state.isConnected) state.textContent = rule.isPaused ? 'paused' : 'enabled';
+    if (note && note.isConnected) note.textContent = rule.isPaused ? 'Rule is paused' : 'Rule is enabled';
+  })
+  .catch(() => {
+    if (state && state.isConnected) state.textContent = 'status unavailable';
+    if (note && note.isConnected) note.textContent = 'Open alert rule to check';
+  });'''
         configure(panel, content, script)
         panel['description'] = 'Current alert pause state is read from Grafana. No commands or notifications are sent.'
 
+light_panel = next((p for row in dashboard['panels'] for p in row.get('panels',[]) if p['id']==141),None)
+if light_panel:
+    dashboard['panels'] = [p for p in dashboard['panels'] if p['id'] != 160] + [light_panel]
 layout = {100:(0,0,24,3),101:(0,3,6,4),102:(6,3,6,4),103:(12,3,6,4),104:(18,3,6,4),
-          120:(0,7,12,8),121:(12,7,12,8),130:(0,15,24,6),140:(0,21,16,7),150:(16,21,8,7),
-          160:(0,28,24,1),141:(0,29,24,6)}
+          120:(0,7,12,8),121:(12,7,12,8),130:(0,15,24,9),140:(0,24,14,11),150:(14,24,10,11),
+          141:(0,35,24,9)}
 def compact(panels):
     for panel in panels:
         if panel['id'] in layout:
@@ -148,6 +157,7 @@ def charts(panels):
                 'visualEditor': {'dataset': [], 'series': [], 'code': ''}}
             titles = {120:'Temperature history',121:'Humidity history',130:'Motion history',141:'Light threshold history'}
             panel['options']['getOption'] = panel['options']['getOption'].replace('__TITLE__', titles[panel['id']])
+            panel['options']['getOption'] = panel['options']['getOption'].replace('__ROOM_ICONS__', json.dumps([icon(symbol,color) for _,_,color,symbol in rooms]))
             panel['title'] = ''
         charts(panel.get('panels', []))
 

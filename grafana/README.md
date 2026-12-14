@@ -28,8 +28,15 @@ importing into another Grafana stack. No API tokens are included.
   distinct line styles.
 - Motion segments and light history use each room's color for positive states,
   gray for negative states, and gaps for unknown data. Room labels remain visible.
-- The light table contains real last-sample timestamps. Historical light states
-  remain available in the expandable Light history row below the main overview.
+- The light table contains real last-sample timestamps and freshness badges.
+  Historical light states are shown in a visible Light threshold history panel.
+- Click a motion/light bar to pin its date and start/end window above the chart.
+  Its white outline and amber axis marker identify the selected interval. Hover
+  tooltips include seconds and full dates, including when crossing midnight.
+  All displayed times use Singapore time (SGT).
+- Bars summarize observed samples in adaptive buckets, not exact event durations.
+  Sparse historical data initially fits the recorded activity. Use the fit/full
+  range button or zoom slider to inspect it; the global query range is retained.
 - Business Text handles room cards, the light table and the door/alert card.
   Business Charts handles climate and state histories. The door card reads the
   current alert pause state from Grafana without sending notifications.
@@ -51,7 +58,7 @@ contact points or send messages to other people without explicit instruction.
 
 ## Verification and remaining checks
 
-Published on December 14, 2026 (Singapore time), custom dashboard version 48:
+Published on December 14, 2026 (Singapore time), custom dashboard version 50:
 [Smart Home Monitoring](https://gracefuldahlia3470.grafana.net/d/levzskv/smart-home-monitoring).
 The saved dashboard was read back and its panels matched the tested export.
 Its actual rendered screenshot was inspected; header spacing, live text sizes
@@ -59,7 +66,7 @@ and state legends were corrected from that review. The screenshot is saved
 locally outside the repository. The grayscale verification screenshot is
 `tmp/grafana-published.png`; the approved gradient version is
 `tmp/grafana-gradient-published.png`. Final custom-plugin renders are
-`tmp/grafana-custom-desktop.png` and `tmp/grafana-custom-narrow.png`.
+`tmp/grafana-time-desktop.png` and `tmp/grafana-time-narrow.png`.
 
 All 11 custom-dashboard SQL targets passed against the actual data source
 before publication. The light table returned four room rows with stored sample
@@ -67,6 +74,11 @@ timestamps; histories returned bounded, gap-marked results. Stale room cards
 return empty measurements and an explicit `No recent data` status. Custom
 charts were additionally exercised with actual frames and empty frames; null
 gaps stay disconnected. Screenshots were checked at 1800px and 1100px widths.
+`node grafana/design/test-state-chart.cjs` checks Singapore midnight rollover,
+zero/null handling, bucket widths, pinned selection, zoom controls, refresh
+listener cleanup and empty data using isolated fixtures. Existing real-frame
+checks also passed. These checks do not constitute a physical device test or
+a manual browser hover/click test.
 
 The alert was created in folder `bca152-smart-home` and confirmed paused by
 API readback. A read-only expression check over existing 24-hour history
