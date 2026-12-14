@@ -105,6 +105,8 @@ can scan. Press Save & connect to resume connection attempts. Buttons are
 disabled during scan/connect operations to avoid overlapping requests. Each
 saved network gets one attempt per reconnect cycle, with bounded backoff
 between cycles. The normal automatic reconnection policy remains enabled.
+This follows the [ESP-IDF scan/connection constraint](https://docs.espressif.com/projects/esp-idf/en/v5.5.2/esp32/api-reference/network/esp_wifi.html):
+a scan can fail while the station is connecting.
 Saved Wi-Fi networks are kept in NVS and automatically retried. An NVS error
 is reported without silently erasing provisioned settings.
 

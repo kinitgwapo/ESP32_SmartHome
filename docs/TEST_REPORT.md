@@ -20,6 +20,27 @@ from source inspection, generated artwork or compilation alone.
 | Portal API flow tests and sample formatting tests | Passed locally |
 | Setup page browser checks with simulated API | Wrong password, failed scan/retry, safe SSID text and open-network connection passed |
 
+### December 14 portal and serial verification
+
+Firmware revision `84fd9f60988273b71639d046e2629271c4493a64` passed all
+five jobs in [the updated verification run](https://github.com/kinitgwapo/ESP32_SmartHome/actions/runs/49195033442):
+host tests (including the new portal tests), kitchen, bathroom, bedroom, and
+livingroom_s3. The final committed kitchen image also passed its local build.
+Local bathroom and bedroom builds passed. The local S3 build stopped before
+compilation because `toolchain-riscv32-esp@14.2.0+20251107` lacks its package
+manifest; the independent CI S3 build passed. Installed packages were not
+modified to work around that local installation issue.
+
+Browser checks used a simulated API, not the physical ESP32. They verified
+wrong setup-password errors, failed scan/retry, scan-result selection, escaped
+network names, open and password-protected network saves, DHCP confirmation,
+and the completed state hiding further connection controls. The simulated
+address and readings are test fixtures, not live cloud evidence.
+
+Uploading the new image and checking scan/connect on the physical board remain
+pending until the user's serial monitor releases COM3. No current kitchen
+HTTP 204, four-node integrated run, or servo movement is claimed.
+
 Earlier CI-verified source revision: `d9fb55b1edac1c93f9ce7f248867981b24b3a52a`.
 [GitHub verification run](https://github.com/kinitgwapo/ESP32_SmartHome/actions/runs/49083399145)
 completed successfully: all five jobs passed. Firmware uses ESP-IDF 5.5.3,
