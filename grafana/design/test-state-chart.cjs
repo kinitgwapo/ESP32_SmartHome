@@ -38,6 +38,9 @@ const fitBefore=chart.__shFitRecorded;
 option.graphic.find(x=>x.id==='fit-control').children[0].onclick();
 assert.notEqual(chart.__shFitRecorded,fitBefore);
 assert(calls.some(x=>x.type==='dataZoom'&&x.startValue<x.endValue));
+// Returning live intentionally releases the previous pin. A new deliberate
+// click must still persist until the user returns live again.
+handlers.get('click')({componentType:'series',value:first,dataIndex:0});
 const firstListener=handlers.get('click');
 build(context);
 assert.notEqual(handlers.get('click'),firstListener);
@@ -85,3 +88,38 @@ const changedRange = build(liveContext);
 assert.equal(liveChart.__shZoomChoice, 'full', 'Changing dashboard duration must release an obsolete manual zoom');
 assert(changedRange.dataZoom.every(z => z.startValue === fresh - 60000));
 console.log('Passed: manual zoom retention, follow-live reset and dashboard range changes.');
+
+for (const light of [false, true]) {
+  const script = fs.readFileSync(path.join(__dirname, 'state-chart.js'), 'utf8')
+    .replace('__ROOM_ICONS__', '[]').replace('__IS_LIGHT__', String(light)).replace('__TITLE__', 'State history');
+  const draw = new Function('context', script), updates = [];
+  const panelChart = { on(){}, off(){}, setOption: o => updates.push(o), dispatchAction(){} };
+  let end = t + 900000;
+  const f = [{name:'time',type:'time',values:[end-3000,end-2000]},
+    {name:'Kitchen',type:'number',values:[0,0]}];
+  const c = {panel:{chart:panelChart,data:{series:[{fields:f}]}},
+    grafana:{replaceVariables:v=>String(v.includes('__from')?end-900000:end)},
+    echarts:{graphic:{clipRectByRect:r=>r}}};
+  let o = draw(c);
+  panelChart.__shWindowClick({componentType:'series', value:o.series[0].data[0],dataIndex:0});
+  end += 5000;
+  f[0].values = [end-3000,end-2000];
+  o = draw(c);
+  // The selected old bucket has fallen out, so click the current first bucket.
+  panelChart.__shWindowClick({componentType:'series',value:o.series[0].data[0],dataIndex:0});
+  o = draw(c);
+  o.graphic.find(g=>g.id==='fit-control').children[0].onclick();
+  assert.equal(panelChart.__shWindowPinned, false, 'Follow live must release the pinned marker as well as zoom');
+  const latest = f[0].values.at(-1);
+  assert.equal(panelChart.__shSelectedWindow[1],latest,'Follow live must immediately select the latest unchanged state');
+  const selectedUpdate=updates.filter(x=>x.graphic?.some(g=>g.id==='selected-window')).at(-1);
+  assert(selectedUpdate,'Follow live must redraw the visible date label immediately');
+  panelChart.getOption=()=>({dataZoom:[{startValue:end-60000,endValue:end}]});
+  panelChart.__shZoomChanged();
+  end+=5000;
+  f[0].values=[end-3000,end-2000];
+  const sliding=draw(c);
+  assert(sliding.dataZoom.every(z=>z.startValue===end-60000&&z.endValue===end),
+    'A zoom at the live edge must slide as new unchanged samples arrive');
+}
+console.log('Passed: motion and constant-zero light resume live marker updates after inspection.');

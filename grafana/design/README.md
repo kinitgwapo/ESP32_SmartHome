@@ -32,7 +32,7 @@ and negative states, and empty-data cases. Table helpers were checked against
 the existing Singapore timestamps. Rebuilding an already styled export produces
 stable positions instead of shifting the layout again.
 
-Published version 51 on December 14, 2026 (Singapore time). The saved panel
+Published version 52 on December 14, 2026 (Singapore time). The saved panel
 configuration matched the export by readback. Actual rendered screenshots at
 1800px and 1100px widths were inspected, including all four light-table rows,
 room freshness labels, icons and the door footer. The paused alert state was
@@ -58,6 +58,13 @@ The regression reproduces an old-only dataset followed by new kitchen samples
 on the same chart instance. This formerly retained its initial historical fit.
 Both the regression and a browser test with real ECharts 5.6.0 now confirm the
 transition to live data, preservation of intentional zoom, and follow-live reset.
+
+Version 52 extends that check to constant-zero light samples and pinned-marker
+recovery. Follow live resets the selected window, visible date and axis marker
+immediately. A zoom at the live edge retains its width and advances with the
+dashboard range; a zoom into older history is held for inspection. The chart
+subtitle shows its current mode. The real browser ECharts instance passed ten
+successive simulated refreshes for each panel, including unchanged light states.
 
 Run `node grafana/design/test-state-chart.cjs` for isolated regression checks.
 The fixture stays local to the test process and is never written to InfluxDB.

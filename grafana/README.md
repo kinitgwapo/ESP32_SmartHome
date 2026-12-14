@@ -62,7 +62,7 @@ contact points or send messages to other people without explicit instruction.
 
 ## Verification and remaining checks
 
-Published on December 14, 2026 (Singapore time), custom dashboard version 51:
+Published on December 14, 2026 (Singapore time), custom dashboard version 52:
 [Smart Home Monitoring](https://gracefuldahlia3470.grafana.net/d/levzskv/smart-home-monitoring).
 The saved dashboard was read back and its panels matched the tested export.
 Its actual rendered screenshot was inspected; header spacing, live text sizes
@@ -81,6 +81,16 @@ Historical-to-live transitions and manual zoom/reset were also exercised in
 an actual browser ECharts 5.6.0 instance, in addition to isolated regression tests.
 Reload an already open dashboard after publication to load the new chart code;
 query auto-refresh alone does not reload its panel definition.
+
+Version 52 also fixes leaving inspection: Follow live now releases the pinned
+bar, redraws the newest date label and resets both zoom controls immediately.
+A zoom whose right edge is within ten seconds of the live edge follows new
+samples while preserving its width. Older historical zooms stay stationary.
+The subtitle distinguishes LIVE following from history inspection. Both motion
+and unchanged below-threshold light were tested on the same browser chart
+instances across ten simulated refreshes; the marker and range advanced on
+each refresh without a page reload. The actual light-panel render is saved
+locally as `tmp/grafana-light-follow-v52.png`.
 
 All 11 custom-dashboard SQL targets passed against the actual data source
 before publication. The light table returned four room rows with stored sample

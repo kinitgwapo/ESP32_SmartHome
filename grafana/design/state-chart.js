@@ -49,21 +49,34 @@ const automaticFit = data.length > 0 && stop - latestBounds[1] > Math.max(30000,
 chart.__shFitRecorded = chart.__shZoomChoice === 'fit' || (!chart.__shZoomChoice && automaticFit);
 const fitMode = chart.__shFitRecorded === true && data.length > 0;
 const manual = chart.__shZoomChoice === 'manual' && chart.__shManualRange;
-const bounds = manual || (fitMode ? fitted : [start, stop]);
+const followingZoom = chart.__shZoomChoice === 'follow' && chart.__shLiveWindowMs;
+const bounds = manual || (followingZoom ? [Math.max(start, stop - followingZoom), stop]
+  : fitMode ? fitted : [start, stop]);
+const modeText = () => `${chart.__shWindowPinned ? 'Inspecting pinned window' : chart.__shZoomChoice === 'manual'
+  ? 'Inspecting zoomed history' : chart.__shFitRecorded ? 'Fitted to recorded history'
+  : 'LIVE · following latest'} · Singapore time (SGT) · click a bar to inspect`;
 const fitButton = fittedMode => ({ id: 'fit-control', type: 'group', right: 18, top: 14,
   children: [{ type: 'rect', shape: { x: 0, y: 0, width: 184, height: 33, r: 7 },
     style: { fill: '#233142', stroke: '#718096', lineWidth: 1 }, onclick: toggleFit },
-  { type: 'text', style: { x: 92, y: 17, text: fittedMode || chart.__shZoomChoice === 'manual' ? 'Follow live / full range' : 'Fit recorded activity',
+  { type: 'text', style: { x: 92, y: 17, text: chart.__shZoomChoice === 'follow' ? 'Full live range'
+    : fittedMode || chart.__shZoomChoice === 'manual' || chart.__shWindowPinned ? 'Follow live' : 'Fit recorded activity',
     textAlign: 'center', textVerticalAlign: 'middle', fill: '#f2f6fa', fontSize: 12 }, onclick: toggleFit }] });
 function toggleFit() {
   if (!data.length) return;
-  chart.__shFitRecorded = chart.__shZoomChoice === 'manual' ? false : !chart.__shFitRecorded;
+  chart.__shFitRecorded = ['manual','follow'].includes(chart.__shZoomChoice) || chart.__shWindowPinned
+    ? false : !chart.__shFitRecorded;
   chart.__shZoomChoice = chart.__shFitRecorded ? 'fit' : 'full';
   chart.__shManualRange = null;
+  chart.__shLiveWindowMs = null;
+  chart.__shWindowPinned = false;
+  chart.__shSelectedWindow = newestWindow;
   const bounds = chart.__shFitRecorded ? fitted : [start, stop];
   for (const index of [0, 1]) chart.dispatchAction({ type: 'dataZoom', dataZoomIndex: index,
     startValue: bounds[0], endValue: bounds[1] }, { silent: true });
-  chart.setOption({ graphic: [fitButton(chart.__shFitRecorded)] });
+  chart.dispatchAction({ type: 'downplay', seriesIndex: 0 }, { silent: true });
+  chart.setOption({ graphic: [selectedGraphic(newestWindow), fitButton(chart.__shFitRecorded)],
+    title: { subtext: modeText() },
+    xAxis: { axisPointer: { value: newestWindow?.[1], status: newestWindow ? 'show' : 'hide' } } });
 }
 // Replace only our own listener; auto-refresh must not accumulate click handlers.
 if (chart.__shWindowClick) chart.off('click', chart.__shWindowClick);
@@ -71,7 +84,8 @@ chart.__shWindowClick = params => {
   if (params.componentType !== 'series' || !Array.isArray(params.value)) return;
   chart.__shSelectedWindow = params.value;
   chart.__shWindowPinned = true;
-  chart.setOption({ graphic: [selectedGraphic(params.value)], xAxis: { axisPointer: { value: params.value[1], status: 'show' } } });
+  chart.setOption({ graphic: [selectedGraphic(params.value), fitButton(fitMode)],
+    title: { subtext: modeText() }, xAxis: { axisPointer: { value: params.value[1], status: 'show' } } });
   chart.dispatchAction({ type: 'downplay', seriesIndex: 0 });
   chart.dispatchAction({ type: 'highlight', seriesIndex: 0, dataIndex: params.dataIndex });
 };
@@ -80,9 +94,13 @@ if (chart.__shZoomChanged) chart.off('datazoom', chart.__shZoomChanged);
 chart.__shZoomChanged = () => {
   const zoom = chart.getOption?.().dataZoom?.[0];
   if (!Number.isFinite(zoom?.startValue) || !Number.isFinite(zoom?.endValue)) return;
-  chart.__shZoomChoice = 'manual';
-  chart.__shManualRange = [zoom.startValue, zoom.endValue];
-  chart.setOption({ graphic: [fitButton(false)] });
+  // Dragging/zooming at the latest edge means keep this window width and
+  // slide it on refresh. Only an older historical range remains stationary.
+  const follow = Math.abs(stop - zoom.endValue) <= 10000;
+  chart.__shZoomChoice = follow ? 'follow' : 'manual';
+  chart.__shLiveWindowMs = follow ? Math.max(step, zoom.endValue - zoom.startValue) : null;
+  chart.__shManualRange = follow ? null : [zoom.startValue, zoom.endValue];
+  chart.setOption({ graphic: [fitButton(false)], title: { subtext: modeText() } });
 };
 chart.on('datazoom', chart.__shZoomChanged);
 const rich = {};
@@ -96,7 +114,7 @@ return {
   backgroundColor: { type: 'radial', x: 1, y: 0, r: 1.3,
     colorStops: [{ offset: 0, color: '#413626' }, { offset: 1, color: '#111d2a' }] },
   textStyle: { fontFamily: 'Inter, sans-serif' },
-  title: { text: '__TITLE__', subtext: `${fitMode ? 'Fitted to recorded samples' : 'Selected dashboard time range'} · Singapore time (SGT) · click a bar to pin its window`,
+  title: { text: '__TITLE__', subtext: modeText(),
     left: 20, top: 14, textStyle: { color: '#f3f7fb', fontFamily: 'Inter, sans-serif', fontSize: 20, fontWeight: 600 },
     subtextStyle: { color: '#c4d2e0', fontSize: 12 } },
   grid: { left: 148, right: 26, top: 118, bottom: 88 },
