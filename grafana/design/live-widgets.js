@@ -3,13 +3,18 @@ function bindHomeWidget(context,live,home) {
   const stored=(context.panelData?.series??[]).flatMap(frame=>
     Array.from(frame.fields[0]?.values??[]).map((_,i)=>
       Object.fromEntries(frame.fields.map(f=>[f.name,f.values[i]]))));
+  if(element.__homeWidgetBinding) {
+    element.__homeWidgetBinding.stored=stored;
+    element.__homeWidgetBinding.draw();return element.__homeWidgetBinding.release;
+  }
+  const binding={stored};element.__homeWidgetBinding=binding;
   const ids=['kitchen','bathroom','bedroom','livingroom'];
   const format=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Singapore',year:'numeric',month:'2-digit',
     day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
   const write=(node,value)=>{if(node&&node.textContent!==value)node.textContent=value;};
   function draw() {
-    if(!element.isConnected)return;
-    const rows=[...stored,...ids.map(id=>live.latest(id)).filter(Boolean)];
+    if(!element.isConnected){dispose();return;}
+    const rows=[...binding.stored,...ids.map(id=>live.latest(id)).filter(Boolean)];
     const card=element.querySelector('[data-home-room]');
     if(card) {
       const row=home.latest(rows,card.dataset.homeRoom),time=home.epoch(row?.time);
@@ -36,6 +41,9 @@ function bindHomeWidget(context,live,home) {
       if(badge?.lastChild?.nodeType===3)badge.lastChild.textContent=text;
     }
   }
-  draw();const off=live.subscribe(draw),timer=setInterval(draw,1000);
-  return ()=>{off();clearInterval(timer);};
+  binding.draw=draw;
+  const off=live.subscribe(draw),timer=setInterval(draw,1000);let closed=false;
+  function dispose(){if(closed)return;closed=true;off();clearInterval(timer);delete element.__homeWidgetBinding;}
+  binding.release=()=>{if(!element.isConnected)dispose();};
+  draw();return binding.release;
 }

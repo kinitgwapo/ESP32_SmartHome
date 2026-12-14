@@ -8,7 +8,8 @@ try {
     streams=[];const metric={120:'temperature',121:'humidity',130:'motion',141:'light'}[id];
     const fields=[{name:'time',type:'time',values:[t]},
       {name:'Kitchen',type:'number',values:[0]}];
-    const calls=[],chart={on(){},off(){},setOption:option=>calls.push(option),dispatchAction(){},isDisposed:()=>false};
+    let disposed=false;
+    const calls=[],chart={on(){},off(){},setOption:option=>calls.push(option),dispatchAction(){},isDisposed:()=>disposed};
     const context={panel:{chart,data:{series:[{fields}],request:{range:{raw:{to:'now'}}}}},
       grafana:{replaceVariables:v=>String(v.includes('__from')?t-900000:t+1000)},
       echarts:{graphic:{clipRectByRect:r=>r}}};
@@ -20,7 +21,8 @@ try {
     const latest=calls.at(-1);assert(latest,'A stream event must redraw without a SQL refresh');
     if(id<130)assert.equal(latest.series[0].data.at(-1)[1],1);
     else assert(latest.series[0].data.some(row=>row[0]===0&&row[3]===1));
-    result.unsubscribe();assert.equal(listeners.size,0,'Panel cleanup must release its listener');
+    result.unsubscribe();assert.equal(listeners.size,1,'Visible chart must stay live during SQL refresh');
+    disposed=true;result.unsubscribe();assert.equal(listeners.size,0,'Unmount must release its listener');
   }
   console.log('Bindings: SQL first paint, immediate stream redraw and chart cleanup passed for all histories.');
 } finally {delete globalThis.__bca152HomeLiveV1;}
