@@ -16,13 +16,16 @@ The ignored private configuration now overrides:
 
 ```c
 #define APP_SERVO_LOCK_US 1000
-#define APP_SERVO_UNLOCK_US 2000
+#define APP_SERVO_UNLOCK_US 2500
 ```
 
-This local S3 build passed and was uploaded/hash-verified on COM10. No movement
-command was sent with the wider range at this checkpoint. It is a provisional
-test range, not a verified maximum or calibrated angle pair. The five-second
-automatic return and exact `UNLOCK` command are unchanged.
+The first broader 1000/2000 microsecond build was uploaded, but physical travel
+was not measured. The user then requested 2500 instead of 2000 microseconds.
+That local S3 build passed and was uploaded/hash-verified on COM10. No movement
+command was sent with either wider range by the agent at this checkpoint.
+The current 1000/2500 range is experimental: 2500 microseconds can reach a
+mechanical stop on some servos. It is not a verified maximum or calibrated angle
+pair. The five-second automatic return and exact `UNLOCK` command are unchanged.
 
 ## Observe before extending
 

@@ -110,3 +110,12 @@ widened to 1000/2000 microseconds, built and flash/hash-verified on COM10.
 Source defaults remain unchanged. Physical travel at this wider range is not
 yet tested; the earlier observed pass applies to 1000/1500 microseconds.
 See [servo calibration](SERVO_CALIBRATION.md) for the measurement guide and limits.
+
+At the user's subsequent request, the local unlock target was changed from
+2000 to 2500 microseconds. The S3 build passed and upload/hash verification on
+COM10 succeeded. Resting target remains 1000 microseconds. This experimental
+range has not had a physical movement test; 2500 microseconds is not a measured
+maximum or guaranteed safe endpoint for this unit. No movement command was
+issued by the agent after either calibration upload.
+A passive ten-second capture after the 2500-microsecond upload observed ten
+readings, NET:READY, accepted Influx/Live delivery, and no brownout or panic.
