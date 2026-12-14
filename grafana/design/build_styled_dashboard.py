@@ -17,6 +17,7 @@ LIVE_FACTORY = (ROOT / 'live-client.js').read_text(encoding='utf-8')
 WIDGET_BINDING = (ROOT / 'live-widgets.js').read_text(encoding='utf-8')
 CHART_BINDING = (ROOT / 'live-chart.js').read_text(encoding='utf-8')
 CHART_ZOOM = (ROOT / 'chart-zoom.js').read_text(encoding='utf-8')
+STATE_BANDS = (ROOT / 'state-bands.js').read_text(encoding='utf-8')
 PANEL_TOOLS = (ROOT / 'panel-tools.js').read_text(encoding='utf-8')
 LIVE_INSTANCE = 'const live = globalThis.__bca152HomeLiveV1 ??= (' + LIVE_FACTORY + ')();\n'
 
@@ -197,8 +198,10 @@ def charts(panels):
             panel['options']['getOption'] = panel['options']['getOption'].replace('__ROOM_ICONS__', json.dumps([icon(symbol,color) for _,_,color,symbol in rooms]))
             panel['options']['getOption'] = panel['options']['getOption'].replace('__HOME_DATA__', HOME_FACTORY)
             panel['options']['getOption'] = panel['options']['getOption'].replace('__CHART_ZOOM__', CHART_ZOOM)
+            panel['options']['getOption'] = panel['options']['getOption'].replace('__STATE_BANDS__', STATE_BANDS)
             panel['title'] = ''
             streaming(panel, [r[0] for r in rooms])
+            panel['interval'] = '1s'
         charts(panel.get('panels', []))
 
 charts(dashboard['panels'])

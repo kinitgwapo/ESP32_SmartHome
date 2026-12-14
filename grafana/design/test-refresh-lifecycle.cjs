@@ -21,10 +21,10 @@ try {
   frames=[{fields:[{name:'labels',type:'string',values:['room=kitchen']},
    {name:'time',type:'time',values:[t+i*1000]},{name:'light',type:'number',values:[i%2]}]}];
   for(const listener of listeners)listener(frames);
-  assert.equal(chart.__shSelectedWindow[1],Math.floor(wall/1000)*1000,'The displayed timestamp must follow every new light reading');
+  assert.equal(chart.__shSelectedWindow[1],wall,'The displayed timestamp must preserve every new acquisition time');
  }
  assert.equal(updated,90,'The visible history must keep updating throughout a slow SQL refresh');
- assert(lastOption.series[0].data.some(row=>row[1]===Math.floor(wall/1000)*1000));
+ assert(lastOption.series[0].data.some(row=>row[1]===wall));
  build(context);assert.equal(listeners.size,1,'SQL completion must replace context without duplicating listeners');
  disposed=true;for(const fn of [...timers.values()])fn();
  assert.equal(listeners.size,0,'A removed chart must release its Live listener');
