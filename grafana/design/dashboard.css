@@ -1,0 +1,88 @@
+/* Scope every rule to this dashboard; native navigation stays usable. */
+body:has(.sh-brand) [data-testid$=" panel"] {
+  background: radial-gradient(ellipse at 100% 0%, #28364a99 0%, transparent 62%),
+    linear-gradient(135deg, #18212d, #10171f 70%) !important;
+  border: 1px solid #53647966 !important;
+  border-radius: 12px !important;
+  box-shadow: 0 5px 16px #00000024;
+}
+body:has(.sh-brand) [data-testid="Temperature history panel"] {
+  background: radial-gradient(ellipse at 100% 0%, #18667b66, transparent 62%),
+    linear-gradient(140deg, #18212b, #10171f) !important;
+}
+body:has(.sh-brand) [data-testid="Humidity history panel"] {
+  background: radial-gradient(ellipse at 100% 0%, #32755b66, transparent 62%),
+    linear-gradient(140deg, #18212b, #10171f) !important;
+}
+body:has(.sh-brand) [data-testid="Motion history panel"] {
+  background: radial-gradient(ellipse at 100% 0%, #65522d55, transparent 66%),
+    linear-gradient(140deg, #18212b, #10171f) !important;
+}
+body:has(.sh-brand) [data-testid="Room light panel"] {
+  background: radial-gradient(ellipse at 100% 0%, #344f7866, transparent 60%),
+    linear-gradient(140deg, #18212b, #10171f) !important;
+}
+body:has(.sh-brand) .react-grid-layout {
+  background: radial-gradient(ellipse at 16% 0%, #8b4a101b, transparent 30%),
+    radial-gradient(ellipse at 45% 0%, #1578951c, transparent 32%),
+    radial-gradient(ellipse at 75% 0%, #65468720, transparent 30%);
+}
+.sh-brand, .sh-room, .sh-door {
+  box-sizing: border-box; width: 100%; height: 100%;
+  font-family: Inter, sans-serif; color: #f7f9fc;
+}
+.sh-brand {
+  padding: 15px 20px;
+  background: radial-gradient(ellipse at 60% 0%, #254f6838, transparent 65%);
+}
+.sh-brand h1 { font-size: 26px; font-weight: 650; margin: 0 0 5px; letter-spacing: -.02em; }
+.sh-brand p { margin: 0; color: #c9d4df; font-size: 13px; line-height: 1.5; }
+.sh-room { padding: 15px 18px; border-radius: 11px; overflow: hidden; }
+.sh-room--kitchen {
+  background: radial-gradient(ellipse at 100% 0%, #99610a 0%, transparent 74%),
+    linear-gradient(120deg, #291b10, #6b3c11);
+}
+.sh-room--bathroom {
+  background: radial-gradient(ellipse at 100% 0%, #0a7299 0%, transparent 74%),
+    linear-gradient(120deg, #102332, #11526b);
+}
+.sh-room--bedroom {
+  background: radial-gradient(ellipse at 100% 0%, #795e9f 0%, transparent 74%),
+    linear-gradient(120deg, #211b31, #4d385d);
+}
+.sh-room--livingroom {
+  background: radial-gradient(ellipse at 100% 0%, #3e7952 0%, transparent 74%),
+    linear-gradient(120deg, #15271f, #30543e);
+}
+.sh-room__head { display: flex; align-items: center; gap: 9px; margin-bottom: 15px; }
+.sh-room__icon { width: 23px; height: 23px; flex-shrink: 0; }
+.sh-room__name { margin: 0; font-size: 17px; font-weight: 650; }
+.sh-room__fresh { margin-left: auto; font-size: 11px; white-space: nowrap; color: #f5f7fa; }
+.sh-room__values { display: flex; align-items: center; gap: 18px; }
+.sh-room__metric { flex: 1; min-width: 0; }
+.sh-room__metric + .sh-room__metric { border-left: 1px solid #ffffff3b; padding-left: 18px; }
+.sh-room__number { font-size: 27px; line-height: 1.15; font-weight: 650; letter-spacing: -.02em; }
+.sh-room__unit { font-size: 15px; font-weight: 500; padding-left: 4px; }
+.sh-room__label { margin-top: 5px; font-size: 12px; color: #f1f4f8; }
+.sh-door {
+  padding: 18px 20px; border-radius: 11px;
+  background: radial-gradient(ellipse at 100% 0%, #a06a245e, transparent 67%),
+    linear-gradient(135deg, #1c2938, #131b25);
+}
+.sh-door__title { display: flex; align-items: center; gap: 9px; margin: 0 0 15px; font-size: 18px; font-weight: 650; }
+.sh-door__title img { width: 23px; height: 23px; }
+.sh-door__line { display: flex; align-items: flex-start; gap: 9px; margin: 0 0 13px; font-size: 13px; line-height: 1.45; }
+.sh-door__line img { width: 19px; height: 19px; flex-shrink: 0; margin-top: 1px; }
+.sh-door__line strong { font-weight: 600; }
+.sh-door__trigger { margin: -4px 0 16px 28px; color: #e2e8f0; font-size: 12px; }
+.sh-door__link { display: inline-block; color: #9ad9ff; border-top: 1px solid #8e9eb44a; padding-top: 12px; width: 100%; text-underline-offset: 3px; font-size: 13px; }
+.sh-door__link:focus-visible { outline: 2px solid #9ad9ff; outline-offset: 3px; }
+.sh-door__note { font-size: 11px; color: #c7d3df; line-height: 1.4; margin: 12px 0 0; }
+@media (max-width: 1100px) {
+  .sh-room { padding: 12px; }
+  .sh-room__head { gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+  .sh-room__fresh { margin-left: 0; }
+  .sh-room__number { font-size: 23px; }
+  .sh-room__values { gap: 10px; }
+  .sh-room__metric + .sh-room__metric { padding-left: 10px; }
+}
