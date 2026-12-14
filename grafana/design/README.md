@@ -122,3 +122,30 @@ The complete preview rendered in 7.3 seconds, with every panel visible.
 Main version 56 was published after comparing its panels with that preview.
 The earlier continuous-query renderer failures were part of the loading bug,
 not evidence that a blank streaming dashboard was acceptable.
+
+## Version 58: refresh continuity and chart-only controls
+
+Version 57 moved chart ownership into `live-chart.js`. SQL effect cleanup no
+longer removes Live delivery from a still-visible chart. One binding per chart
+updates its SQL context; disposal or DOM removal releases its listener/timer.
+`live-widgets.js` similarly retains one binding per visible element and refreshes
+its stored context. The light timestamp therefore continues during SQL loading.
+The failing cleanup regression now passes through 90 updates and verifies the
+displayed timestamp, context replacement and actual unmount cleanup.
+
+`chart-zoom.js` bounds zoom windows, preserves historical centering and slides
+a zoom at the live edge. Temperature/humidity gain the same inside/slider zoom
+as the state histories. `panel-tools.js` attaches accessible HTML buttons to
+history charts. Follow live releases the pin and manual zoom; Expand / Back
+uses Grafana's native view-panel route. Version 58 removes these controls from
+the heading, room cards, light table and door status, and restores their compact
+layout. A scope regression prevents reintroducing the extra toolbars.
+
+The real stream stayed active for 75 seconds (74 consecutive readings).
+Browser fixtures passed 90 updates/18 SQL replacements, room isolation, light
+updates, expiry and cleanup. Desktop/narrow renders and the version 57 native
+expanded view were inspected. Version 58's saved panels match its export.
+Version 59 moves state-history controls below the subtitle and reserves a
+separate selected-time row. Scoped control styling also loads in native expanded
+history views. Actual expanded motion/light renders were inspected after
+publication; their subtitle, control and selected-time rows do not overlap.

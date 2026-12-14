@@ -5,6 +5,37 @@ from source inspection, generated artwork or compilation alone.
 
 ## Computer-side verification
 
+### Current checkpoint: chart controls and refresh continuity
+
+Main dashboard version 59 is published. Zoom/expand controls are present only
+on the four histories; heading, room cards, Room light and Door & alerts are
+plain status displays. The saved panels were verified against the export.
+The existing high-temperature alert remains paused.
+Version 59 separates state-history subtitles, controls and selected timestamps.
+The actual expanded motion/light views rendered and were inspected; control
+styles also load when viewing a history without the dashboard heading.
+
+The light-refresh investigation recorded 74 consecutive real kitchen samples
+over 75 seconds (sequences 513..586), using one socket with no observed close
+or connection error. Maximum inter-arrival gap was 1,130 ms; this is not an
+end-to-end latency result. Transport remained active during that observation.
+A separate regression reproduced removal of the visible light chart's Live
+subscription on SQL effect cleanup. The repaired binding remains active while
+SQL loads, replaces its context without extra listeners, and cleans up on
+disposal or DOM removal. All 90 simulated light timestamps advanced. A real
+browser DOM fixture also passed 90 updates through 18 SQL replacements for
+the cards/table, plus zoom, room isolation, expiry and cleanup checks.
+
+Chart zoom tests cover live-edge sliding, historical centering, minimum window
+width and follow-live reset. Desktop (1800px), narrow (1100px) and the native
+expanded panel were visually inspected for version 57; the version 58 review
+removes the unneeded status toolbars. No firmware changes or reflash were made.
+The user's intermittent browser symptom still requires their post-update check;
+the controlled regressions do not prove every browser/network fault is resolved.
+
+The PDF was reread on December 14. See [lab checkpoint](LAB_CHECKPOINT.md) for
+requirements, evidence limits and remaining acceptance tests.
+
 ### Latest dashboard checkpoint: loading regression repaired
 
 The user's screenshot exposed blank sensor panels after version 54. Direct

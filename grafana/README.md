@@ -63,7 +63,7 @@ contact points or send messages to other people without explicit instruction.
 
 ## Verification and remaining checks
 
-The current published configuration is **version 56**, December 14, 2026:
+The current published configuration is **version 59**, December 14, 2026:
 [Smart Home Monitoring](https://gracefuldahlia3470.grafana.net/d/levzskv/smart-home-monitoring).
 All sensor panels finish their SQL requests independently. After first paint,
 one shared, same-origin WebSocket subscribes to the four room streams and
@@ -85,17 +85,39 @@ check and direct query tests missed that integration failure. Version 55
 restored finite SQL; version 56 adds an independent Live client with bounded
 15-minute/900-sample buffers per room, heartbeats, reconnect backoff and cleanup.
 It uses the viewer's existing session; no service token is embedded in it.
-The exact client received five consecutive real kitchen sequences (126..130)
+Version 57 also repaired refresh cleanup: a visible history chart or light
+widget keeps its Live subscription while a replacement SQL request loads.
+Unmount/disposal releases the subscription. The regression verifies 90 light
+updates and advancing timestamps during that wait. A browser fixture verified
+90 updates through 18 SQL context replacements, without duplicate listeners.
+A 75-second real stream observation received 74 consecutive kitchen readings
+(513..586), one socket, no connection errors and maximum arrival gap 1,130 ms.
+That gap measures arrival spacing, not physical-to-browser latency.
+
+Version 58 limits zoom controls to temperature, humidity, motion and light
+histories. Use + / - to change the time window, Follow live to resume the latest
+range, and Expand / Back for the native larger panel view. The heading, room
+cards, Room light table and Door & alerts have no zoom toolbar. Their compact
+layout is restored. The earlier text-size toolbar was removed at user request.
+Version 59 separates state-history subtitles, controls and selected timestamps
+into distinct rows. Controls install their own scoped styles in native expanded
+history views, where the dashboard heading is absent.
+
+The exact client previously received five consecutive real kitchen sequences (126..130)
 using a single socket in the authenticated host test. This verifies the client
 protocol, separately from a logged-in viewer's browser session.
 
-Run the five `test-*.cjs` scripts in `grafana/design/`. They cover query loading,
+Run the seven `test-*.cjs` scripts in `grafana/design/`. They cover query loading,
 the client lifecycle, merging, immediate chart redraw, room isolation, zero/null
 values and timeline interaction. Browser DOM fixtures additionally checked
 cards, all four light rows, unit preservation, 30-second expiry and cleanup.
 Fixtures are never uploaded as device measurements. The full corrected preview
 rendered successfully in 7.3 seconds; the actual main version 56 render is
-saved locally at `tmp/grafana-main-nonblocking-v56.png`. Render duration is not
+saved locally at `tmp/grafana-main-nonblocking-v56.png`. Version 58
+renders are `tmp/grafana-chart-only-desktop-v58.png` and
+`tmp/grafana-chart-only-narrow-v58.png`. Version 59 expanded-history checks are
+`tmp/grafana-control-spacing-motion-v59.png` and
+`tmp/grafana-control-spacing-light-v59.png`, outside Git. Render duration is not
 a browser latency guarantee. Reload an open tab once to load the repaired code.
 
 Earlier design checkpoint, December 14, 2026 (Singapore time), version 52:
