@@ -59,3 +59,25 @@ power stability, sensor accuracy, recovery or the required integrated run.
    reconnect and continued acquisition during servo operation.
 5. Flash/test the remaining bathroom and bedroom boards and complete the
    four-node, five-minute acceptance run and alert demonstration.
+
+## Subsequent network and command checkpoint
+
+After the user provisioned Wi-Fi, an 18-second passive COM10 capture observed
+19 readings, NET:READY, accepted Influx HTTP 204 and Grafana Live HTTP 200.
+DHT11 communication recovered: approximately 21.4 C and 69% RH were reported.
+No brownout was observed during that capture. Light raw remained saturated at
+4095, so controlled cover/illuminate testing and threshold calibration remain
+necessary; this reading alone does not prove correct light wiring or lux.
+
+One authorized non-retained QoS 1 `UNLOCK` was then sent through EMQX. The
+broker acknowledged publication. A state-topic subscription first received a
+retained LOCKED value, followed by new, non-retained UNLOCKED and LOCKED values
+about 1.437 and 5.937 seconds after publication. These are message arrival times,
+not measured motor travel or exact firmware hold duration. The initial retained
+state is not evidence of a fresh physical position.
+
+The concurrent serial capture could not open the port (`SerialException`), so
+continued acquisition during this specific actuation was not verified. The user
+missed observing the arm; physical movement and return remain unverified.
+No second command was sent automatically. Use the MQTT client to trigger a
+deliberately observed test before claiming physical servo acceptance.

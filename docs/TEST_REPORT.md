@@ -13,10 +13,11 @@ unknown gaps, and retain zoom through incoming readings. All 11 SQL targets
 passed. Desktop/narrow preview and actual expanded views were inspected.
 The real kitchen stream delivered 126 consecutive unique readings over about
 125 seconds; ten database comparisons reported no field mismatches. Kitchen
-cloud delivery is verified. The S3 was subsequently flashed on COM10 and booted;
-it remains offline and its DHT11 reports NO DATA. Bathroom/bedroom still need
-flashing/testing. EMQX is now running and computer-side TLS login/subscription
-passed; S3 MQTT/servo operation remains unverified. The alert remains paused.
+cloud delivery is verified. The S3 was subsequently flashed on COM10, provisioned
+and observed delivering Influx/Live records with valid DHT11 readings. Bathroom
+and bedroom still need flashing/testing. EMQX accepted one non-retained UNLOCK;
+fresh UNLOCKED/LOCKED reports followed. Physical arm motion and acquisition
+during actuation remain unverified. The alert remains paused.
 See the [S3 flash checkpoint](S3_FLASH_CHECKPOINT.md) for actual startup results.
 See [ECC verification](ECC_VERIFICATION.md) for exact scope, coverage, browser
 interaction checks and remaining lab acceptance work. Firmware was unchanged.
