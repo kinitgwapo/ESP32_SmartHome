@@ -5,7 +5,20 @@ from source inspection, generated artwork or compilation alone.
 
 ## Computer-side verification
 
-### Current checkpoint: chart controls and refresh continuity
+### Current checkpoint: continuous bands and steady zoom
+
+Main dashboard version 60 is published and read back. Motion/light show the
+latest two minutes by default, merge adjacent matching sampled states, preserve
+unknown gaps, and retain zoom through incoming readings. All 11 SQL targets
+passed. Desktop/narrow preview and actual expanded views were inspected.
+The real kitchen stream delivered 126 consecutive unique readings over about
+125 seconds; ten database comparisons reported no field mismatches. Only the
+kitchen is physically live; firmware for the other three boards still needs
+flashing/testing. The MQTT broker is unconfigured and the alert remains paused.
+See [ECC verification](ECC_VERIFICATION.md) for exact scope, coverage, browser
+interaction checks and remaining lab acceptance work. Firmware was unchanged.
+
+### Previous checkpoint: chart controls and refresh continuity
 
 Main dashboard version 59 is published. Zoom/expand controls are present only
 on the four histories; heading, room cards, Room light and Door & alerts are

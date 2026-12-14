@@ -1,5 +1,12 @@
 # Approved gradient design
 
+Current deployment: **version 60**. Motion/light default to a two-minute live
+window, with continuous matching sampled-state bands and explicit unknown gaps.
+Use + for a shorter time window, minus for longer, the slider for inspection,
+Follow live to resume, and Expand / Back for Grafana's larger view. Controls
+appear only on histories. Room gradients and compact status layouts are retained.
+See [verification evidence](../../docs/ECC_VERIFICATION.md) for current results.
+
 This design replaces the split native Stat bars with a single continuous room
 surface, side-by-side temperature/humidity, Lucide icons and a compact data
 freshness label. The door panel has its own amber/slate gradient and icon-led
@@ -149,3 +156,18 @@ Version 59 moves state-history controls below the subtitle and reserves a
 separate selected-time row. Scoped control styling also loads in native expanded
 history views. Actual expanded motion/light renders were inspected after
 publication; their subtitle, control and selected-time rows do not overlap.
+
+## Version 60: readable state intervals and persistent interaction
+
+`state-bands.js` keeps SQL and Live resolutions separate, overlays raw samples
+and coalesces adjacent equal states. Invalid raw light samples cut an unknown
+gap even when a stored aggregate exists. The helper is tested independently;
+renderer tests cover pinning, timestamp preservation, live windows and zoom.
+State labels use 14px room text, wider bands and adaptive seconds on the axis.
+The tooltip explains that sampled ranges are not exact physical event durations.
+
+`live-chart.js` merges options, avoids duplicate lifecycle paints and defers
+stream redraws during pointer interaction. The stream remains subscribed.
+`chart-zoom.js` uses one redraw owner per button change, keeps inspected ranges
+fixed and restores the two-minute default on Follow live. The old fit-recorded
+button and unused text-panel zoom implementation were removed.
