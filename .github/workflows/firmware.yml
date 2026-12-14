@@ -37,6 +37,9 @@ jobs:
       - name: Verify live data merging and timeline behavior
         run: |
           node grafana/design/test-live-data.cjs
+          node grafana/design/test-live-client.cjs
+          node grafana/design/test-dashboard-loading.cjs
+          node grafana/design/test-live-bindings.cjs
           node grafana/design/test-state-chart.cjs
       - name: Compile strict C tests with static analysis
         run: >-

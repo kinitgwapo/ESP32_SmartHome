@@ -13,18 +13,16 @@ css = (ROOT / 'dashboard.css').read_text(encoding='utf-8')
 icons = json.loads((ROOT / 'lucide-icons.json').read_text(encoding='utf-8'))
 PLUGIN = 'marcusolsson-dynamictext-panel'
 HOME_FACTORY = (ROOT / 'live-data.js').read_text(encoding='utf-8')
-STREAM_PREFIX = 'bca152-283a51e93b711411'
-
-
-def live_targets(room_ids):
-    return [{'refId': 'Live_' + room, 'datasource': {'type': 'grafana', 'uid': 'grafana'},
-             'queryType': 'measurements', 'channel': f'stream/{STREAM_PREFIX}-{room}/environment',
-             'buffer': 900000} for room in room_ids]
+LIVE_FACTORY = (ROOT / 'live-client.js').read_text(encoding='utf-8')
+WIDGET_BINDING = (ROOT / 'live-widgets.js').read_text(encoding='utf-8')
+LIVE_INSTANCE = 'const live = globalThis.__bca152HomeLiveV1 ??= (' + LIVE_FACTORY + ')();\n'
 
 
 def streaming(panel, room_ids):
-    panel['datasource'] = {'type': 'mixed', 'uid': '-- Mixed --'}
-    panel['targets'] = [t for t in panel['targets'] if t.get('queryType') != 'measurements'] + live_targets(room_ids)
+    # Mixed buffers responses until completion. An endless Live query would
+    # block SQL first paint; stream subscriptions must be outside this request.
+    panel['datasource'] = {'type': 'influxdb', 'uid': 'ag6n7vyl2sbnka'}
+    panel['targets'] = [t for t in panel['targets'] if 'rawSql' in t]
     panel['maxDataPoints'] = 1200
 
 
@@ -88,7 +86,7 @@ THEN humidity END),1) AS VARCHAR),'—') AS "humidityText",
 CASE WHEN MAX(time) >= now() - INTERVAL '30 seconds'
 THEN 'Receiving data' ELSE 'No recent data' END AS "freshLabel"
 FROM latest''')]
-        content = f'''<div class="sh-room sh-room--{room}">
+        content = f'''<div class="sh-room sh-room--{room}" data-home-room="{room}">
 <div class="sh-room__head"><img class="sh-room__icon" src="{icon(symbol, color)}" alt="" />
 <h2 class="sh-room__name">{name}</h2><span class="sh-room__fresh">{{{{freshLabel}}}}</span></div>
 <div class="sh-room__values"><div class="sh-room__metric">
@@ -200,5 +198,21 @@ def charts(panels):
         charts(panel.get('panels', []))
 
 charts(dashboard['panels'])
+
+for panel in dashboard['panels']:
+    if panel['id'] in [101, 102, 103, 104, 140]:
+        panel['options']['afterRender'] = LIVE_INSTANCE + 'const home = (' + HOME_FACTORY + ')();\nreturn (' + WIDGET_BINDING + ')(context,live,home);'
+    elif panel['id'] in [120, 121, 130, 141]:
+        render = panel['options']['getOption']
+        panel['options']['getOption'] = LIVE_INSTANCE + 'const render = context => {\n' + render + '''
+};
+const show = () => render({...context,panel:{...context.panel,data:{...context.panel.data,
+  series:[...context.panel.data.series,...live.frames()]}}});
+const option=show();
+const unsubscribe=live.subscribe(()=>{
+  if(!context.panel.chart.isDisposed?.())context.panel.chart.setOption(show(),{notMerge:true});
+});
+return {version:2,option,unsubscribe};
+'''
 destination.write_text(json.dumps(dashboard, indent=2) + '\n', encoding='utf-8')
 print('Prepared', destination, 'with', sum(p['type'] == PLUGIN for p in dashboard['panels']), 'custom panels.')
