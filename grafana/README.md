@@ -2,7 +2,7 @@
 
 Grafana monitoring for four physical ESP32 room nodes. Install **Business Text**
 (`marcusolsson-dynamictext-panel`) and **Business Charts** (`volkovlabs-echarts-panel`). Import
-`smart-home-dashboard.json` and select the existing InfluxDB SQL data source.
+`smart-home-dashboard.styled.json` and select the existing InfluxDB SQL data source.
 This export refers to data-source UID `ag6n7vyl2sbnka`; replace that UID when
 importing into another Grafana stack. No API tokens are included.
 
@@ -20,7 +20,7 @@ importing into another Grafana stack. No API tokens are included.
 - Both `living_room` and `livingroom` are treated as the same logical room.
   New firmware continues to write `livingroom`.
 - Light labels describe a photoresistor threshold, not a lamp's ON/OFF state.
-- The default view is 24 hours, refresh is 5 seconds, and timestamps display
+- The default view is 15 minutes, refresh is 5 seconds, and timestamps display
   in Singapore time. Historical panels remain usable when boards are idle.
 - Kitchen uses amber (`#F5A623`), bathroom aqua (`#38BDF8`), bedroom lavender
   (`#B39DDB`) and living room sage (`#8DBF9B`). Cards use continuous CSS gradients
@@ -37,6 +37,10 @@ importing into another Grafana stack. No API tokens are included.
 - Bars summarize observed samples in adaptive buckets, not exact event durations.
   Sparse historical data initially fits the recorded activity. Use the fit/full
   range button or zoom slider to inspect it; the global query range is retained.
+- Automatic fitting and selection follow newly arriving samples. A click pins
+  a window deliberately; a slider zoom remains in place until Follow live /
+  full range is selected or the dashboard duration changes. Both zoom controls
+  use the same explicit time bounds to avoid retaining an old historical range.
 - Business Text handles room cards, the light table and the door/alert card.
   Business Charts handles climate and state histories. The door card reads the
   current alert pause state from Grafana without sending notifications.
@@ -58,7 +62,7 @@ contact points or send messages to other people without explicit instruction.
 
 ## Verification and remaining checks
 
-Published on December 14, 2026 (Singapore time), custom dashboard version 50:
+Published on December 14, 2026 (Singapore time), custom dashboard version 51:
 [Smart Home Monitoring](https://gracefuldahlia3470.grafana.net/d/levzskv/smart-home-monitoring).
 The saved dashboard was read back and its panels matched the tested export.
 Its actual rendered screenshot was inspected; header spacing, live text sizes
@@ -66,7 +70,17 @@ and state legends were corrected from that review. The screenshot is saved
 locally outside the repository. The grayscale verification screenshot is
 `tmp/grafana-published.png`; the approved gradient version is
 `tmp/grafana-gradient-published.png`. Final custom-plugin renders are
-`tmp/grafana-time-desktop.png` and `tmp/grafana-time-narrow.png`.
+`tmp/grafana-refresh-desktop.png` and `tmp/grafana-refresh-narrow.png`.
+
+The version 51 review verified every panel's query against live InfluxDB data
+and inspected the actual dashboard at 1800px and 1100px widths. Kitchen values,
+temperature/humidity trends, motion/light histories and the light-table timestamp
+all showed December 14 samples. The other three rooms remained stale as expected.
+The door card correctly showed unverified hardware and a paused alert.
+Historical-to-live transitions and manual zoom/reset were also exercised in
+an actual browser ECharts 5.6.0 instance, in addition to isolated regression tests.
+Reload an already open dashboard after publication to load the new chart code;
+query auto-refresh alone does not reload its panel definition.
 
 All 11 custom-dashboard SQL targets passed against the actual data source
 before publication. The light table returned four room rows with stored sample
@@ -103,7 +117,8 @@ Completed cloud checks and remaining physical checks:
    the dashboard refresh delay and network latency.
 5. Exercise motion and light, and inspect short and long history ranges.
 6. Enable the alert when ready; demonstrate its firing and recovery with
-   controlled readings. Physical upload and alert firing remain unverified.
+   controlled readings. Kitchen uploads are confirmed; the remaining three
+   boards and alert firing/recovery still need physical validation.
 
 The original dashboard export is backed up locally at
 `tmp/smart-home-dashboard-backup.json`, outside this Git repository.

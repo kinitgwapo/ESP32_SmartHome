@@ -142,6 +142,8 @@ def compact(panels):
 compact(dashboard['panels'])
 
 dashboard['description'] = 'Approved room-gradient design with Lucide icons and real InfluxDB readings. Business Text is required for custom layouts.'
+dashboard['time'] = {'from': 'now-15m', 'to': 'now'}
+dashboard['refresh'] = '5s'
 
 def charts(panels):
     for panel in panels:

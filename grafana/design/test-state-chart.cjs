@@ -41,7 +41,7 @@ assert(calls.some(x=>x.type==='dataZoom'&&x.startValue<x.endValue));
 const firstListener=handlers.get('click');
 build(context);
 assert.notEqual(handlers.get('click'),firstListener);
-assert.equal(handlers.size,1,'Refresh must retain only one owned listener');
+assert.equal(handlers.size,2,'Refresh must retain only the owned click and zoom listeners');
 assert.deepEqual(chart.__shSelectedWindow,first,'Selection must persist while its data is present');
 context.panel.data.series=[];
 const empty=build(context);
@@ -49,3 +49,39 @@ assert.equal(empty.series[0].data.length,0);
 assert.equal(chart.__shSelectedWindow,null);
 assert(empty.graphic[0].style.text.includes('No samples'));
 console.log('Passed: Singapore midnight, zero/null states, window widths, pinned selection, zoom toggle, listener cleanup and empty data.');
+
+// Reuse one chart instance as Grafana does on auto-refresh: history arrives
+// first, then the powered-up kitchen starts sending live points hours later.
+const liveChart = { on(){}, off(){}, setOption(){}, dispatchAction(){} };
+const rangeStart = t - 3600000, rangeStop = t + 3600000;
+const liveContext = { panel: { chart: liveChart, data: { series: [{ fields: [
+  { name: 'time', type: 'time', values: [t] },
+  { name: 'Kitchen', type: 'number', values: [0] }
+] }] } }, grafana: { replaceVariables: name => String(name.includes('__from') ? rangeStart : rangeStop) },
+echarts: { graphic: { clipRectByRect: rect => rect } } };
+build(liveContext);
+assert.equal(liveChart.__shFitRecorded, true, 'Sparse old history initially fits its recorded activity');
+const fresh = rangeStop - 1000;
+liveContext.panel.data.series[0].fields[0].values.push(fresh);
+liveContext.panel.data.series[0].fields[1].values.push(1);
+const refreshed = build(liveContext);
+assert.equal(liveChart.__shFitRecorded, false, 'New live samples must release an automatic historical fit');
+assert.equal(liveChart.__shSelectedWindow[1], fresh, 'An automatic selection must follow new samples');
+assert(refreshed.dataZoom.every(z => z.startValue === rangeStart && z.endValue === rangeStop),
+  'Both inside and slider zoom must follow the same live range');
+console.log('Passed: auto-refresh transitions from historical fit to new live kitchen data.');
+liveChart.getOption = () => ({ dataZoom: [{ startValue: t, endValue: t + 10000 }] });
+liveChart.__shZoomChanged();
+const manualRefresh = build(liveContext);
+assert(manualRefresh.dataZoom.every(z => z.startValue === t && z.endValue === t + 10000),
+  'An intentional user zoom must survive refresh');
+manualRefresh.graphic.find(g => g.id === 'fit-control').children[0].onclick();
+const follow = build(liveContext);
+assert(follow.dataZoom.every(z => z.startValue === rangeStart && z.endValue === rangeStop),
+  'Follow live must release the user zoom on both controls');
+liveChart.__shZoomChanged();
+liveContext.grafana.replaceVariables = name => String(name.includes('__from') ? fresh - 60000 : rangeStop);
+const changedRange = build(liveContext);
+assert.equal(liveChart.__shZoomChoice, 'full', 'Changing dashboard duration must release an obsolete manual zoom');
+assert(changedRange.dataZoom.every(z => z.startValue === fresh - 60000));
+console.log('Passed: manual zoom retention, follow-live reset and dashboard range changes.');

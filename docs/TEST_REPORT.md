@@ -48,8 +48,13 @@ the configured threshold; physical light calibration remains pending.
 
 The capture was saved locally as `tmp/kitchen-portal-startup.log` in the parent
 workspace, with credential-bearing lines withheld. COM3 was released afterward.
-Physical portal scan/connect testing, current kitchen HTTP 204, the four-node
-integrated run and servo movement remain pending.
+The user subsequently supplied startup logs showing a Wi-Fi address, UTC sync
+and accepted Influx HTTP 204. A separate read through the actual Grafana data
+source confirmed fresh timestamped kitchen temperature/humidity, motion and
+light records on December 14. Dashboard version 51 was read back after its
+refresh fix; all 11 queries passed, and desktop/narrow renders showed current
+kitchen values and history. The remaining three nodes, controlled sensor
+stimulus tests, the four-node integrated run and servo movement remain pending.
 
 Earlier CI-verified source revision: `d9fb55b1edac1c93f9ce7f248867981b24b3a52a`.
 [GitHub verification run](https://github.com/kinitgwapo/ESP32_SmartHome/actions/runs/49083399145)
@@ -102,8 +107,8 @@ verify sensor timing, physical power, servo travel or live service behavior.
 | DHT | Compare valid values and unplug sensor to show invalid read handling | Pending |
 | PIR | Trigger rising/falling changes, including sustained HIGH | Pending |
 | Light | Cover/illuminate every LDR and record raw/threshold values | Pending |
-| InfluxDB | Current UTC-tagged records from all four simultaneous nodes | Pending |
-| Grafana | Current/history panels, units, room legends and tested alert | Pending |
+| InfluxDB | Current UTC-tagged records from all four simultaneous nodes | Kitchen confirmed; remaining three pending |
+| Grafana | Current/history panels, units, room legends and tested alert | Kitchen live panels confirmed; alert firing/recovery pending |
 | Valid unlock | MQTT client command, servo movement and five-second return | Pending |
 | Invalid command | Wrong payload/topic and retained command produce no motion | Pending |
 | Concurrent RTOS | Sensor sequence advances throughout servo hold | Pending |

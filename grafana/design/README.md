@@ -32,12 +32,12 @@ and negative states, and empty-data cases. Table helpers were checked against
 the existing Singapore timestamps. Rebuilding an already styled export produces
 stable positions instead of shifting the layout again.
 
-Published version 50 on December 14, 2026 (Singapore time). The saved panel
+Published version 51 on December 14, 2026 (Singapore time). The saved panel
 configuration matched the export by readback. Actual rendered screenshots at
 1800px and 1100px widths were inspected, including all four light-table rows,
 room freshness labels, icons and the door footer. The paused alert state was
 shown from the actual rule API. Screenshots are stored locally outside Git at
-`tmp/grafana-time-desktop.png` and `tmp/grafana-time-narrow.png`.
+`tmp/grafana-refresh-desktop.png` and `tmp/grafana-refresh-narrow.png`.
 
 The approved light table now has freshness badges and a visible history panel.
 The approved door component has a large pending-state display, a distinct
@@ -48,6 +48,16 @@ an amber axis marker, a white selected outline, exact window endpoints in the
 tooltip, and a fit/full-range toggle. These are aggregation windows: do not
 describe them as exact motion-event durations. Sparse historical data starts
 fitted to recorded samples; query time boundaries remain unchanged.
+Automatic fitting and the default selected bar are recomputed on refresh when
+live data arrives. Only a user click pins a previous selection. Manual slider
+zooms persist, and the follow-live control resets both synchronized zoom ranges.
+Changing the dashboard duration clears obsolete manual bounds. The default
+dashboard range is now the last 15 minutes, refreshed every five seconds.
+
+The regression reproduces an old-only dataset followed by new kitchen samples
+on the same chart instance. This formerly retained its initial historical fit.
+Both the regression and a browser test with real ECharts 5.6.0 now confirm the
+transition to live data, preservation of intentional zoom, and follow-live reset.
 
 Run `node grafana/design/test-state-chart.cjs` for isolated regression checks.
 The fixture stays local to the test process and is never written to InfluxDB.

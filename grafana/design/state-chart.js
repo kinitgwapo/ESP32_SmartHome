@@ -23,7 +23,9 @@ rooms.forEach((room, row) => {
   });
 });
 const validSelection = data.find(v => v[0] === chart.__shSelectedWindow?.[0] && v[1] === chart.__shSelectedWindow?.[1]);
-chart.__shSelectedWindow = validSelection || data.reduce((latest, v) => !latest || v[2] > latest[2] ? v : latest, null);
+const newestWindow = data.reduce((latest, v) => !latest || v[2] > latest[2] ? v : latest, null);
+if (!validSelection) chart.__shWindowPinned = false;
+chart.__shSelectedWindow = chart.__shWindowPinned && validSelection ? validSelection : newestWindow;
 const selected = chart.__shSelectedWindow;
 const stateLabel = value => isLight ? (value ? 'Above threshold' : 'Below threshold') : (value ? 'Motion detected' : 'Clear');
 const selectedText = value => value
@@ -34,18 +36,33 @@ const selectedGraphic = value => ({ id: 'selected-window', type: 'text', left: 2
 const latestBounds = data.length ? [Math.min(...data.map(v => v[1])), Math.max(...data.map(v => v[2]))] : [start, stop];
 const padding = Math.max(step, (latestBounds[1] - latestBounds[0]) * .04);
 const fitted = [Math.max(start, latestBounds[0] - padding), Math.min(stop, latestBounds[1] + padding)];
-if (chart.__shFitRecorded === undefined) chart.__shFitRecorded = data.length > 0 && stop - latestBounds[1] > 30000 && latestBounds[1] - latestBounds[0] < (stop - start) / 2;
+if (chart.__shManualRange && (Math.abs((chart.__shRangeSpan ?? stop - start) - (stop - start)) > 1000
+  || chart.__shManualRange[1] <= start || chart.__shManualRange[0] >= stop)) {
+  chart.__shManualRange = null;
+  chart.__shZoomChoice = 'full';
+}
+chart.__shRangeSpan = stop - start;
+// Recompute automatic fit on every refresh: a node may begin sending data
+// hours after this chart first displayed a historical-only dataset.
+const automaticFit = data.length > 0 && stop - latestBounds[1] > Math.max(30000, step * 2)
+  && latestBounds[1] - latestBounds[0] < (stop - start) / 2;
+chart.__shFitRecorded = chart.__shZoomChoice === 'fit' || (!chart.__shZoomChoice && automaticFit);
 const fitMode = chart.__shFitRecorded === true && data.length > 0;
+const manual = chart.__shZoomChoice === 'manual' && chart.__shManualRange;
+const bounds = manual || (fitMode ? fitted : [start, stop]);
 const fitButton = fittedMode => ({ id: 'fit-control', type: 'group', right: 18, top: 14,
   children: [{ type: 'rect', shape: { x: 0, y: 0, width: 184, height: 33, r: 7 },
     style: { fill: '#233142', stroke: '#718096', lineWidth: 1 }, onclick: toggleFit },
-  { type: 'text', style: { x: 92, y: 17, text: fittedMode ? 'Show full time range' : 'Fit recorded activity',
+  { type: 'text', style: { x: 92, y: 17, text: fittedMode || chart.__shZoomChoice === 'manual' ? 'Follow live / full range' : 'Fit recorded activity',
     textAlign: 'center', textVerticalAlign: 'middle', fill: '#f2f6fa', fontSize: 12 }, onclick: toggleFit }] });
 function toggleFit() {
   if (!data.length) return;
-  chart.__shFitRecorded = !chart.__shFitRecorded;
+  chart.__shFitRecorded = chart.__shZoomChoice === 'manual' ? false : !chart.__shFitRecorded;
+  chart.__shZoomChoice = chart.__shFitRecorded ? 'fit' : 'full';
+  chart.__shManualRange = null;
   const bounds = chart.__shFitRecorded ? fitted : [start, stop];
-  chart.dispatchAction({ type: 'dataZoom', dataZoomIndex: 0, startValue: bounds[0], endValue: bounds[1] });
+  for (const index of [0, 1]) chart.dispatchAction({ type: 'dataZoom', dataZoomIndex: index,
+    startValue: bounds[0], endValue: bounds[1] }, { silent: true });
   chart.setOption({ graphic: [fitButton(chart.__shFitRecorded)] });
 }
 // Replace only our own listener; auto-refresh must not accumulate click handlers.
@@ -53,11 +70,21 @@ if (chart.__shWindowClick) chart.off('click', chart.__shWindowClick);
 chart.__shWindowClick = params => {
   if (params.componentType !== 'series' || !Array.isArray(params.value)) return;
   chart.__shSelectedWindow = params.value;
+  chart.__shWindowPinned = true;
   chart.setOption({ graphic: [selectedGraphic(params.value)], xAxis: { axisPointer: { value: params.value[1], status: 'show' } } });
   chart.dispatchAction({ type: 'downplay', seriesIndex: 0 });
   chart.dispatchAction({ type: 'highlight', seriesIndex: 0, dataIndex: params.dataIndex });
 };
 chart.on('click', chart.__shWindowClick);
+if (chart.__shZoomChanged) chart.off('datazoom', chart.__shZoomChanged);
+chart.__shZoomChanged = () => {
+  const zoom = chart.getOption?.().dataZoom?.[0];
+  if (!Number.isFinite(zoom?.startValue) || !Number.isFinite(zoom?.endValue)) return;
+  chart.__shZoomChoice = 'manual';
+  chart.__shManualRange = [zoom.startValue, zoom.endValue];
+  chart.setOption({ graphic: [fitButton(false)] });
+};
+chart.on('datazoom', chart.__shZoomChanged);
 const rich = {};
 rooms.forEach((name, i) => {
   rich['icon' + i] = { height: 18, width: 18, backgroundColor: { image: icons[i] } };
@@ -73,10 +100,11 @@ return {
     left: 20, top: 14, textStyle: { color: '#f3f7fb', fontFamily: 'Inter, sans-serif', fontSize: 20, fontWeight: 600 },
     subtextStyle: { color: '#c4d2e0', fontSize: 12 } },
   grid: { left: 148, right: 26, top: 118, bottom: 88 },
-  dataZoom: [{ type: 'inside', xAxisIndex: 0, filterMode: 'weakFilter',
-    startValue: fitMode ? fitted[0] : start, endValue: fitMode ? fitted[1] : stop,
+  dataZoom: [{ id: 'state-inside', type: 'inside', xAxisIndex: 0, filterMode: 'weakFilter',
+    rangeMode: ['value', 'value'], startValue: bounds[0], endValue: bounds[1],
     zoomOnMouseWheel: 'ctrl', moveOnMouseWheel: false },
-  { type: 'slider', xAxisIndex: 0, filterMode: 'weakFilter', bottom: 35, height: 14,
+  { id: 'state-slider', type: 'slider', xAxisIndex: 0, filterMode: 'weakFilter', bottom: 35, height: 14,
+    rangeMode: ['value', 'value'], startValue: bounds[0], endValue: bounds[1],
     showDetail: false, showDataShadow: false, borderColor: '#4c6075', backgroundColor: '#182633',
     fillerColor: '#8ba7c02e', handleStyle: { color: '#bdd5eb' } }],
   tooltip: { trigger: 'item', triggerOn: 'mousemove|click', confine: true,
