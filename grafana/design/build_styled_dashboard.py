@@ -15,6 +15,7 @@ PLUGIN = 'marcusolsson-dynamictext-panel'
 HOME_FACTORY = (ROOT / 'live-data.js').read_text(encoding='utf-8')
 LIVE_FACTORY = (ROOT / 'live-client.js').read_text(encoding='utf-8')
 WIDGET_BINDING = (ROOT / 'live-widgets.js').read_text(encoding='utf-8')
+DOOR_BINDING = (ROOT / 'door-widget.js').read_text(encoding='utf-8')
 CHART_BINDING = (ROOT / 'live-chart.js').read_text(encoding='utf-8')
 CHART_ZOOM = (ROOT / 'chart-zoom.js').read_text(encoding='utf-8')
 STATE_BANDS = (ROOT / 'state-bands.js').read_text(encoding='utf-8')
@@ -142,33 +143,22 @@ context.handlebars.registerHelper('sampleTime', value => {
         panel['options']['helpers'] = 'const home = (' + HOME_FACTORY + ')();\n' + panel['options']['helpers'] + "\ncontext.handlebars.registerHelper('lightRows', data => home.lightRows(home.rows(data)));"
         streaming(panel, [r[0] for r in rooms])
     elif panel['id'] == 150:
-        panel['targets'] = [target('SELECT 1 AS ready')]
-        content = f'''<div class="sh-door-v2"><div class="sh-door-v2__head"><h2><img src="{icon('lock-keyhole','#F5A623')}" alt="" />Door &amp; alerts</h2><span class="sh-alert-badge"><img src="{icon('circle-pause','#F5A623')}" alt="" />Alert <span class="sh-alert-state">checking…</span></span></div>
-<div class="sh-door-v2__body"><div class="sh-door-v2__device"><div class="sh-door-v2__hero"><span class="sh-door-v2__lock"><img src="{icon('lock-keyhole','#F5A623')}" alt="" /></span><h3>Door status<br />unavailable</h3></div><p>Waiting for the physical MQTT / servo test.</p><span class="sh-door-v2__pending"><img src="{icon('clock-3','#C9DBEE')}" alt="" />Hardware validation pending</span></div>
-<div class="sh-door-v2__rule"><span>Temperature alert</span><strong>Above 35°C</strong><span>for 1 minute</span><p class="sh-alert-note">Checking rule status…</p></div></div>
-<div class="sh-door-v2__foot"><span><img src="{icon('info','#C9DBEE')}" alt="" />No live door state verified yet.</span><a href="/alerting/grafana/bca152-high-temperature/view">View alert rule<img src="{icon('arrow-up-right','#E3EDF7')}" alt="" /></a></div></div>'''
-        script = '''// Read the current rule state using the viewer's existing Grafana session.
-const state = context.element.querySelector('.sh-alert-state');
-const note = context.element.querySelector('.sh-alert-note');
-fetch('/api/v1/provisioning/alert-rules/bca152-high-temperature', {credentials: 'same-origin'})
-  .then(response => { if (!response.ok) throw new Error('Status unavailable'); return response.json(); })
-  .then(rule => {
-    if (state && state.isConnected) state.textContent = rule.isPaused ? 'paused' : 'enabled';
-    if (note && note.isConnected) note.textContent = rule.isPaused ? 'Rule is paused' : 'Rule is enabled';
-  })
-  .catch(() => {
-    if (state && state.isConnected) state.textContent = 'status unavailable';
-    if (note && note.isConnected) note.textContent = 'Open alert rule to check';
-  });'''
+        panel['targets'] = [target("SELECT time, room, servo_ready, servo_unlocked, mqtt_ready FROM environment WHERE room='livingroom' AND time>now()-INTERVAL '1 minute' ORDER BY time DESC LIMIT 1")]
+        content = f'''<div class="sh-door-v2"><div class="sh-door-v2__head"><h2><img src="{icon('lock-keyhole','#F5A623')}" alt="" />Door &amp; alerts</h2><span class="sh-alert-badge">Alert <span class="sh-alert-state">checking...</span></span></div>
+<div class="sh-door-v2__body"><div class="sh-door-v2__device"><div class="sh-door-v2__hero"><span class="sh-door-v2__lock"><img src="{icon('lock-keyhole','#F5A623')}" alt="" /></span><h3 data-door-state>No fresh servo report</h3></div><p class="sh-door-v2__pending" data-door-connection>Waiting for S3</p><p data-door-sample>Waiting for living-room telemetry</p></div>
+<div class="sh-door-v2__rule"><span>Temperature alert</span><strong>Above 35&deg;C</strong><span>for 1 minute</span><p class="sh-alert-note">Checking rule status...</p></div></div>
+<div class="sh-door-control"><button type="button" data-door-unlock disabled>Unlock for 5 seconds</button><p data-door-feedback role="status" aria-live="polite">Checking operator access...</p></div>
+<div class="sh-door-v2__foot"><span><img src="{icon('info','#C9DBEE')}" alt="" />PWM target reported by S3; physical position is not measured.</span><a href="/alerting/grafana/bca152-high-temperature/view">Alert rule<img src="{icon('arrow-up-right','#E3EDF7')}" alt="" /></a></div></div>'''
+        script = LIVE_INSTANCE + 'const home = (' + HOME_FACTORY + ')();\nreturn (' + DOOR_BINDING + ')(context,live,home);'
         configure(panel, content, script)
-        panel['description'] = 'Current alert pause state is read from Grafana. No commands or notifications are sent.'
+        panel['description'] = 'Fresh S3 servo target and MQTT subscription status. Admin-only manual UNLOCK; auto-return after five seconds. Rendering never sends commands. Physical position is not measured.'
 
 light_panel = next((p for row in dashboard['panels'] for p in row.get('panels',[]) if p['id']==141),None)
 if light_panel:
     dashboard['panels'] = [p for p in dashboard['panels'] if p['id'] != 160] + [light_panel]
 layout = {100:(0,0,24,3),101:(0,3,6,4),102:(6,3,6,4),103:(12,3,6,4),104:(18,3,6,4),
-          120:(0,7,12,10),121:(12,7,12,10),130:(0,17,24,11),140:(0,28,14,11),150:(14,28,10,11),
-          141:(0,39,24,11)}
+          120:(0,7,12,10),121:(12,7,12,10),130:(0,17,24,11),140:(0,28,14,13),150:(14,28,10,13),
+          141:(0,41,24,11)}
 def compact(panels):
     for panel in panels:
         if panel['id'] in layout:

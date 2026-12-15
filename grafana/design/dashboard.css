@@ -136,6 +136,14 @@ body:has(.sh-brand) .react-grid-layout {
 .sh-door-v2__foot img { width: 18px; height: 18px; }
 .sh-door-v2__foot a { display: inline-flex; align-items: center; gap: 8px; padding: 9px 12px; border: 1px solid #9eb4ce; border-radius: 8px; color: #eef4fa; background: #7289a21c; text-decoration: none; font-size: 12px; white-space: nowrap; }
 .sh-door-v2__foot a:focus-visible { outline: 2px solid #ffd174; outline-offset: 3px; }
+.sh-door-control { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 0 0 18px; }
+.sh-door-control button { min-height: 42px; border: 1px solid #ffd174; border-radius: 9px; padding: 10px 16px;
+  background: linear-gradient(120deg,#f5bd51,#cf8a23); color: #152030; font: 650 13px Inter,sans-serif; cursor: pointer; }
+.sh-door-control button:hover:enabled { background: linear-gradient(120deg,#ffdc8c,#e5a441); }
+.sh-door-control button:disabled { background: #29394b; border-color: #7e90a6; color: #c7d3e1; cursor: default; }
+.sh-door-control button:focus-visible { outline: 3px solid #9addff; outline-offset: 3px; }
+.sh-door-control p { flex: 1 1 170px; margin: 0; min-height: 32px; font-size: 12px; line-height: 1.4; color: #d2e0ef; }
+[data-door-connection][data-ready="true"] { color: #a8e5b8; }
 @container (max-width: 480px) {
   .sh-door-v2__body { grid-template-columns: 1fr; gap: 16px; margin-bottom: 16px; }
   .sh-door-v2__hero h3 { font-size: 22px; }
