@@ -1,0 +1,32 @@
+.sh-alarm-demo {
+  padding: 13px 15px;
+  margin: 0 0 14px;
+  border: 1px solid #8daec74f;
+  border-radius: 10px;
+  background: linear-gradient(110deg, #233951, #1d2b3e 60%, #403439);
+}
+.sh-alarm-demo[data-active="true"] {
+  background: linear-gradient(110deg,#59322c,#412839);
+  border-color: #ffb494;
+}
+.sh-alarm-top, .sh-alarm-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.sh-alarm-top { justify-content: space-between; color: #f2f7ff; font-size: 14px; }
+.sh-alarm-top span { color: #c7dded; font-size: 12px; }
+.sh-alarm-actions { margin: 10px 0 6px; }
+.sh-alarm-actions select, .sh-alarm-actions button {
+  min-width: 0; flex: 1 1 125px; border-radius: 7px; font-size: 14px;
+  min-height: 38px; padding: 6px 10px; cursor: pointer;
+}
+.sh-alarm-actions select { border: 1px solid #7994af; color: #f6f9ff; background: #132438; }
+.sh-alarm-actions button {
+  background: linear-gradient(100deg,#ffc7a6,#ff9984);
+  border: 1px solid #ffbca6; color: #321b19; font-weight: 600;
+}
+.sh-alarm-actions button:hover:enabled { filter: brightness(1.1); }
+.sh-alarm-actions :disabled { background: #273446; color: #bfcede; border-color: #637d96; cursor: default; }
+.sh-alarm-actions :focus-visible { outline: 3px solid #9addff; outline-offset: 2px; }
+.sh-alarm-demo p { color: #d2e0ef; font-size: 12px; line-height: 1.5; margin: 0; }
+@container (max-width: 430px) {
+  .sh-alarm-demo { padding: 8px; }
+  .sh-alarm-top, .sh-alarm-actions { gap: 5px; }
+}

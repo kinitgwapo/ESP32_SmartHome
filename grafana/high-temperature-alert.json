@@ -9,6 +9,13 @@
   "noDataState": "NoData",
   "execErrState": "Error",
   "isPaused": false,
+  "notification_settings": {
+    "receiver": "BCA152 temperature buzzer",
+    "group_by": ["grafana_folder", "alertname", "room"],
+    "group_wait": "5s",
+    "group_interval": "1m",
+    "repeat_interval": "5m"
+  },
   "annotations": {
     "summary": "Room temperature is above the demonstration threshold",
     "description": "The peak temperature in the latest 30 seconds has exceeded 35 C at each evaluation for one minute. Check the room and its DHT11 reading."

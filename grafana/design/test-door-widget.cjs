@@ -17,7 +17,8 @@ async function fixture(options={}) {
       if(url.includes('/alert-rules/'))return {ok:true,json:async()=>({isPaused:true})};
       if(options.networkError)throw new TypeError('Network unavailable');
       if(options.hold)await options.hold;
-      return {ok:!options.httpError,json:async()=>({results:{unlock:options.answer??{frames:[{
+      const ref=JSON.parse(config.body).queries[0].refId;
+      return {ok:!options.httpError,json:async()=>({results:{[ref]:options.answer??{frames:[{
         schema:{fields:[{name:'id'}]},data:{values:[['message-id']]}}]}}})};
     }};
   const live={latest:()=>row,subscribe:fn=>{subscribers.add(fn);return()=>subscribers.delete(fn);}};
@@ -28,7 +29,8 @@ async function fixture(options={}) {
     posts:()=>requests.filter(r=>r.config.method==='POST'),
     tick(ms=1000){now+=ms;for(const fn of timers)fn();},
     change(update){row={...row,...update};for(const fn of subscribers)fn();},
-    click(){listeners.get('click')?.({target:{closest:()=>true}});},
+    click(action='unlock'){listeners.get('click')?.({target:{closest:s=>s==='[data-door-'+action+']'}});},
+    select(room){const target=nodes.get('[data-door-room]');target.value=room;listeners.get('change')({target});},
     detach(){element.isConnected=false;release();}};
 }
 (async()=>{
@@ -71,4 +73,27 @@ async function fixture(options={}) {
   pending.tick(9000);pending.change({time:pending.host.Date.now()});pending.click();
   assert.equal(pending.posts().length,1,'Cooldown expiry cannot bypass an in-flight request');resolve();await settle();pending.detach();
   console.log('Door controls: manual-only command, role/freshness guards, no retained command, cooldown, errors and cleanup passed.');
+  const enabled={buzzer_ready:true,buzzer_event:0};
+  for(const [index,room] of ['kitchen','bathroom','bedroom','livingroom'].entries()){
+    const a=await fixture({row:enabled});
+    a.select(room);a.tick();assert.equal(a.posts().length,0);
+    a.click('test');a.click('test');await settle();assert.equal(a.posts().length,1);
+    const q=JSON.parse(a.posts()[0].config.body).queries[0];
+    assert.equal(q.refId,'simulate');
+    assert.deepEqual(JSON.parse(q.url_options.data),{topic:'bca152/283a51e93b711411/alerts/temperature',
+      payload:'DEMO:36:'+room,qos:1,retain:false});
+    a.tick(500);a.change({buzzer_event:16<<index,time:a.host.Date.now()});
+    assert.match(a.text('demo-note'),/S3 confirmed/);
+    assert.equal(a.text('state'),'Locked target');
+    a.tick(9000);a.change({buzzer_event:1<<index,time:a.host.Date.now()});
+    assert.match(a.text('alarm'),/^Alert/);a.click('test');assert.equal(a.posts().length,1);
+    a.detach();
+  }
+  for(const options of [{viewer:true,row:enabled},{row:{}},{row:{...enabled,time:0}},
+    {row:{...enabled,buzzer_ready:false}},{row:{...enabled,buzzer_event:1}}]){
+    const a=await fixture(options);a.click('test');await settle();assert.equal(a.posts().length,0);a.detach();
+  }
+  const timeout=await fixture({row:enabled});timeout.click('test');await settle();
+  timeout.tick(9000);assert.match(timeout.text('demo-note'),/No S3/);timeout.detach();
+  console.log('Alarm: four rooms, demo isolation, stale/offline guards, S3 confirmation and timeout passed.');
 })().catch(error=>{console.error(error);process.exitCode=1;});

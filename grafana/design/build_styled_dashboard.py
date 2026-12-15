@@ -146,27 +146,34 @@ context.handlebars.registerHelper('sampleTime', value => {
         panel['options']['helpers'] = 'const home = (' + HOME_FACTORY + ')();\n' + panel['options']['helpers'] + "\ncontext.handlebars.registerHelper('lightRows', data => home.lightRows(home.rows(data)));"
         streaming(panel, [r[0] for r in rooms])
     elif panel['id'] == 150:
-        panel['targets'] = [target('''SELECT 'livingroom' AS room, MAX(time) AS time,
-BOOL_AND(servo_ready) AS servo_ready, BOOL_AND(servo_unlocked) AS servo_unlocked,
-BOOL_AND(mqtt_ready) AS mqtt_ready FROM (
-SELECT time, servo_ready, servo_unlocked, mqtt_ready FROM environment
-WHERE room='livingroom' AND time > now()-INTERVAL '1 minute' AND time <= now()
-ORDER BY time DESC LIMIT 1) AS last_servo''')]
+        # A single record also works on older installations before buzzer fields exist.
+        panel['targets'] = [target('''SELECT * FROM environment
+WHERE room='livingroom' AND time > now()-INTERVAL '24 hours' AND time <= now()
+ORDER BY time DESC LIMIT 1''')]
         content = f'''<div class="sh-door-v2"><div class="sh-door-v2__head"><h2><img src="{icon('lock-keyhole','#F5A623')}" alt="" />Door &amp; alerts</h2><span class="sh-alert-badge">Alert <span class="sh-alert-state">checking...</span></span></div>
 <div class="sh-door-v2__body"><div class="sh-door-v2__device"><div class="sh-door-v2__hero"><span class="sh-door-v2__lock"><img src="{icon('lock-keyhole','#F5A623')}" alt="" /></span><h3 data-door-state>No fresh servo report</h3></div><p class="sh-door-v2__pending" data-door-connection>Waiting for S3</p><p data-door-sample>Waiting for living-room telemetry</p></div>
 <div class="sh-door-v2__rule"><span>Temperature alert</span><strong>Above 35&deg;C</strong><span>for 1 minute</span><p class="sh-alert-note">Checking rule status...</p></div></div>
 <div class="sh-door-control"><button type="button" data-door-unlock disabled>Unlock for 5 seconds</button><p data-door-feedback role="status" aria-live="polite">Checking operator access...</p></div>
+<div class="sh-alarm-demo" data-door-demo>
+<div class="sh-alarm-top"><strong>Temperature simulation</strong><span data-door-alarm role="status">Checking S3</span></div>
+<div class="sh-alarm-actions"><select aria-label="Simulated room" data-door-room>
+<option value="kitchen">Kitchen</option><option value="bathroom">Bathroom</option>
+<option value="bedroom">Bedroom</option><option value="livingroom">Living room</option>
+</select><button type="button" data-door-test disabled>Simulate 36 °C</button></div>
+<p data-door-demo-note aria-live="polite">Three short beeps. Sensor readings stay live.</p>
+</div>
 <div class="sh-door-v2__foot"><span><img src="{icon('info','#C9DBEE')}" alt="" />PWM target reported by S3; physical position is not measured.</span><a href="/alerting/grafana/bca152-high-temperature/view">Alert rule<img src="{icon('arrow-up-right','#E3EDF7')}" alt="" /></a></div></div>'''
         script = LIVE_INSTANCE + 'const home = (' + HOME_FACTORY + ')();\nreturn (' + DOOR_BINDING + ')(context,live,home);'
         configure(panel, content, script)
+        panel['options']['styles'] += (ROOT / 'alarm.css').read_text(encoding='utf-8')
         panel['description'] = 'Fresh S3 servo target and MQTT subscription status. Admin-only manual UNLOCK; auto-return after five seconds. Rendering never sends commands. Physical position is not measured.'
 
 light_panel = next((p for row in dashboard['panels'] for p in row.get('panels',[]) if p['id']==141),None)
 if light_panel:
     dashboard['panels'] = [p for p in dashboard['panels'] if p['id'] != 160] + [light_panel]
 layout = {100:(0,0,24,3),101:(0,3,6,4),102:(6,3,6,4),103:(12,3,6,4),104:(18,3,6,4),
-          120:(0,7,12,10),121:(12,7,12,10),130:(0,17,24,11),140:(0,28,14,13),150:(14,28,10,13),
-          141:(0,41,24,11)}
+          120:(0,7,12,10),121:(12,7,12,10),130:(0,17,24,11),140:(0,28,14,16),150:(14,28,10,16),
+          141:(0,44,24,11)}
 def compact(panels):
     for panel in panels:
         if panel['id'] in layout:
