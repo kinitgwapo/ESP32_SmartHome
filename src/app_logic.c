@@ -43,10 +43,11 @@ bool app_unlock_valid(const char *topic, size_t topic_len, const char *payload,
            memcmp(payload, "UNLOCK", 6) == 0;
 }
 
-bool app_dht11_pulses(const uint16_t *d, const uint8_t *levels, size_t count,
+app_dht_result_t app_dht11_parse(const uint16_t *d, const uint8_t *levels, size_t count,
                       float *temperature, float *humidity)
 {
-    if (!d || !levels) return false;
+    if (!d || !levels || count < 4) return DHT_NO_RESPONSE;
+    app_dht_result_t reason = DHT_TIMING;
     for (size_t start = 0; start + 82 <= count; ++start) {
         if (levels[start] != 0 || levels[start + 1] != 1 ||
             d[start] < 60 || d[start] > 110 ||
@@ -62,9 +63,18 @@ bool app_dht11_pulses(const uint16_t *d, const uint8_t *levels, size_t count,
             }
             bytes[bit / 8] = (bytes[bit / 8] << 1) | (d[high] > 50);
         }
-        if (valid && app_dht11_decode(bytes, temperature, humidity)) return true;
+        if (!valid) continue;
+        if (app_dht11_decode(bytes, temperature, humidity)) return DHT_OK;
+        reason = (uint8_t)(bytes[0] + bytes[1] + bytes[2] + bytes[3]) == bytes[4]
+            ? DHT_RANGE : DHT_CHECKSUM;
     }
-    return false;
+    return reason;
+}
+
+bool app_dht11_pulses(const uint16_t *d, const uint8_t *levels, size_t count,
+                      float *temperature, float *humidity)
+{
+    return app_dht11_parse(d, levels, count, temperature, humidity) == DHT_OK;
 }
 
 static bool valid_tag(const char *s)

@@ -108,6 +108,13 @@ int main(void)
     }
     assert(app_dht11_pulses(pulses, levels, 84, &t, &h));
     assert(!app_dht11_pulses(pulses, levels, 83, &t, &h));
+    assert(app_dht11_parse(pulses, levels, 2, &t, &h) == DHT_NO_RESPONSE);
+    assert(app_dht11_parse(pulses, levels, 83, &t, &h) == DHT_TIMING);
+    pulses[83] = 27; // Corrupt the last checksum bit.
+    assert(app_dht11_parse(pulses, levels, 84, &t, &h) == DHT_CHECKSUM);
+    assert(t == 26 && h == 55);
+    pulses[83] = 70;
+    assert(app_dht11_parse(pulses + 2, levels + 2, 82, &t, &h) == DHT_OK);
     pulses[5] = 1;
     assert(!app_dht11_pulses(pulses, levels, 84, &t, &h));
     const char *topic = "group/livingroom/door/set";

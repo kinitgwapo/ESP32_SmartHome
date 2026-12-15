@@ -53,7 +53,7 @@ static void sensor_task(void *argument)
         sample.dht_valid = result == ESP_OK;
         if (!sample.dht_valid) {
             atomic_fetch_add(&runtime->invalid, 1);
-            if (dht_was_valid || sequence % 10 == 0)
+            if (result != ESP_ERR_INVALID_RESPONSE && (dht_was_valid || sequence % 10 == 0))
                 ESP_LOGW("DHT", "NO DATA | %s | check DATA GPIO%d, power and pull-up",
                          esp_err_to_name(result), APP_DHT_PIN);
         } else if (!dht_was_valid) {

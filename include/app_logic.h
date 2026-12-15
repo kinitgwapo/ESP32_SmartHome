@@ -16,6 +16,11 @@ typedef struct { bool unlocked; int64_t deadline_us; } app_door_state_t;
 bool app_door_update(app_door_state_t *door, int64_t now, bool unlock, int64_t hold_us);
 
 bool app_dht11_decode(const uint8_t bytes[5], float *temperature, float *humidity);
+typedef enum {
+    DHT_OK, DHT_NO_RESPONSE, DHT_TIMING, DHT_CHECKSUM, DHT_RANGE
+} app_dht_result_t;
+app_dht_result_t app_dht11_parse(const uint16_t *durations, const uint8_t *levels,
+                                 size_t count, float *temperature, float *humidity);
 bool app_dht11_pulses(const uint16_t *durations, const uint8_t *levels,
                       size_t count, float *temperature, float *humidity);
 bool app_uri_component(char *output, size_t capacity, const char *input);

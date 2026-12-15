@@ -1,6 +1,7 @@
 #include "app_dht.h"
 #include "app_logic.h"
 #include "esp_check.h"
+#include "esp_log.h"
 #include "driver/gpio.h"
 #include "driver/rmt_rx.h"
 #include "freertos/FreeRTOS.h"
@@ -46,21 +47,22 @@ esp_err_t app_dht_init(int pin)
 
 esp_err_t app_dht_read(float *temperature, float *humidity)
 {
-    /* Capture the host's 20 ms start pulse too, so no release-time busy wait
-       or interrupt-disabled polling is necessary. Maximum is below 32767 us. */
+    /* Arm RX just before release. Scheduler delays during the host start
+       pulse can no longer exhaust the RMT idle timeout. */
     rmt_receive_config_t config = {
         .signal_range_min_ns = 1000, .signal_range_max_ns = 25000000,
     };
     xQueueReset(completed);
+    ESP_RETURN_ON_ERROR(gpio_set_level(data_pin, 0), "DHT", "Start pulse");
+    vTaskDelay(pdMS_TO_TICKS(20) + 1);
     esp_err_t err = rmt_receive(receiver, symbols, sizeof(symbols), &config);
+    // Always release the open-drain line, even when the receiver was busy.
+    ESP_RETURN_ON_ERROR(gpio_set_level(data_pin, 1), "DHT", "Release bus");
     if (err != ESP_OK) return err;
-    gpio_set_level(data_pin, 0);
-    vTaskDelay(pdMS_TO_TICKS(20));
-    gpio_set_level(data_pin, 1);
     size_t count;
     if (xQueueReceive(completed, &count, pdMS_TO_TICKS(80)) != pdTRUE) {
-        ESP_ERROR_CHECK(rmt_disable(receiver));
-        ESP_ERROR_CHECK(rmt_enable(receiver));
+        ESP_RETURN_ON_ERROR(rmt_disable(receiver), "DHT", "RX stop");
+        ESP_RETURN_ON_ERROR(rmt_enable(receiver), "DHT", "RX restart");
         return ESP_ERR_TIMEOUT;
     }
     uint16_t durations[128];
@@ -72,6 +74,18 @@ esp_err_t app_dht_read(float *temperature, float *humidity)
         durations[pulses] = symbols[i].duration1;
         levels[pulses++] = symbols[i].level1;
     }
-    return app_dht11_pulses(durations, levels, pulses, temperature, humidity)
-        ? ESP_OK : ESP_ERR_INVALID_RESPONSE;
+    static unsigned failures;
+    static const char *const reasons[] = {
+        "OK", "no response", "short frame or pulse timing", "checksum", "out of range"
+    };
+    while (pulses && !durations[pulses - 1]) --pulses;
+    app_dht_result_t result = app_dht11_parse(durations, levels, pulses, temperature, humidity);
+    if (result == DHT_OK) {
+        failures = 0;
+        return ESP_OK;
+    }
+    if (failures++ % 10 == 0)
+        ESP_LOGW("DHT", "GPIO%d | %s | pulses:%u idle:%d", data_pin,
+                 reasons[result], (unsigned)pulses, gpio_get_level(data_pin));
+    return ESP_ERR_INVALID_RESPONSE;
 }
