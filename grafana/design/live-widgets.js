@@ -3,6 +3,7 @@ function bindHomeWidget(context,live,home) {
   const stored=(context.panelData?.series??[]).flatMap(frame=>
     Array.from(frame.fields[0]?.values??[]).map((_,i)=>
       Object.fromEntries(frame.fields.map(f=>[f.name,f.values[i]]))));
+  if(element.querySelector('.sh-light'))live.offerLights?.(stored);
   if(element.__homeWidgetBinding) {
     element.__homeWidgetBinding.stored=stored;
     element.__homeWidgetBinding.draw();return element.__homeWidgetBinding.release;

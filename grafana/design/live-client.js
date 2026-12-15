@@ -5,8 +5,24 @@ function homeLive(host=globalThis) {
   const now=()=>host.Date.now();
   // Share immutable field arrays across panels. Rebuild only the room that changed.
   const cache=new Map(),latest=new Map(),lastLight=new Map();
-  function frames() {
-    return rooms.flatMap(room=>{
+  // Room light already queries the latest observation per room. Use it
+  // to bridge delayed Live packets without advancing motion or climate.
+  const table=new Map();
+  function offerLights(rows) {
+    let changed=false;
+    for(const row of rows) {
+      const {room,time,light,light_raw,light_valid}=row;
+      if(!rooms.includes(room)||!Number.isFinite(time)||time>now()+5000||time<now()-30000)continue;
+      if(time<=Math.max(lastLight.get(room)??0,table.get(room)?.time??0))continue;
+      if(light_valid!==false&&(![0,1].includes(light)||!Number.isInteger(light_raw)
+        ||light_raw<0||light_raw>4095))continue;
+      table.set(room,{time,light,light_raw,light_valid,labels:'room='+room,fromStore:true});
+      changed=true;
+    }
+    if(changed)emit();
+  }
+  function frames(metric) {
+    const result=rooms.flatMap(room=>{
       if(cache.has(room))return [cache.get(room)];
       const rows=[...(records.get(room)?.values()??[])].sort((a,b)=>a.time-b.time);
       if(!rows.length)return [];
@@ -14,6 +30,12 @@ function homeLive(host=globalThis) {
       const frame={refId:'Live_'+room,fields:fields.map(f=>({...f,values:rows.map(r=>r[f.name]??null)}))};
       cache.set(room,frame);return [frame];
     });
+    if(metric==='light')for(const [room,row] of table) {
+      if(row.time<now()-30000||row.time<=(lastLight.get(room)??0))continue;
+      result.push({refId:'Table_'+room,fields:Object.entries(row).map(([name,value])=>({
+        name,type:name==='time'?'time':typeof value,values:[value]}))});
+    }
+    return result;
   }
   function emit() {
     const data=frames();
@@ -157,7 +179,7 @@ function homeLive(host=globalThis) {
     const ws=socket;socket=null;ws?.close();
   }
   return {
-    frames,
+    frames,offerLights,
     latest:room=>latest.get(room)??null,
     subscribe(listener) {
       host.clearTimeout(idle);idle=null;listeners.add(listener);start();

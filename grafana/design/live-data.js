@@ -75,10 +75,13 @@ function homeData() {
   function range(context,from,to) {
     const {data,chart}=context.panel,wall=Date.now();
     const rawTo=data.request?.range?.raw?.to??data.timeRange?.raw?.to;
-    // Grafana can temporarily omit request metadata during a refresh.
-    // Decide once per range, never time out an already-following window.
+    // A panel below the fold can first mount long after Grafana resolved
+    // the range. Prefer explicit range metadata, then the dashboard URL.
     const previous=chart?.__homeRange;
-    const rolling=rawTo!=null?rawTo==='now':
+    const search=rawTo==null?context.grafana?.locationService?.getSearchObject?.():null;
+    const target=rawTo??search?.to??(globalThis.location?.search?
+      new URLSearchParams(globalThis.location.search).get('to'):null);
+    const rolling=target!=null?target==='now':
       previous&&previous.to===to?previous.rolling:Math.abs(wall-to)<15000;
     if(chart)chart.__homeRange={rolling,to};
     if(rolling) {

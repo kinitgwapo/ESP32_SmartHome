@@ -20,8 +20,11 @@ function bindHomeChart(context,render,live,tools=()=>()=>{},panelId=0) {
     detachedSince=null;
     return true;
   };
-  binding.show=()=>binding.render({...binding.context,panel:{...binding.context.panel,
-    data:{...binding.context.panel.data,series:[...(binding.context.panel.data.series??[]),...live.frames()]}}});
+  binding.show=()=>{
+    const {panel}=binding.context,frames=live.frames(panelId===141?'light':undefined);
+    return binding.render({...binding.context,panel:{...panel,
+      data:{...panel.data,series:[...(panel.data.series??[]),...frames]}}});
+  };
   let failed=false,lastPaint=0,scheduled=null;
   let dragging=false,lastPointer=0;
   const draw=()=>{

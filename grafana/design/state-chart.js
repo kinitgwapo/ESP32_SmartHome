@@ -27,21 +27,27 @@ const mode=chart.__shZoomChoice==='manual'?'Inspecting history · press Follow l
   :relative?`LIVE · ${minutes<1?Math.round(minutes*60)+' sec':Number(minutes.toFixed(1))+' min'} window`:'Historical range';
 // The band endpoint is an interval boundary, not an acquisition timestamp.
 // Display the newest valid light sample separately even while a bar is pinned.
-let sample=null;
-if(isLight&&relative)for(const {fields} of context.panel.data.series) {
+const byRoom=rooms.map(()=>null);
+const tracking=relative&&chart.__shZoomChoice!=='manual';
+if(isLight&&tracking)for(const {fields} of context.panel.data.series) {
   const column=name=>fields.find(f=>f.name===name);
   const raw=column('light_raw'),times=fields.find(f=>f.type==='time')?.values;
-  if(!raw||!times?.length)continue;
+  if(!times?.length)continue;
   const valid=column('light_valid'),labels=column('labels');
+  if(!raw&&!valid)continue;
   for(let i=times.length-1;i>=0;i--) {
-    const at=home.epoch(times[i]),value=raw.values[i];
-    if(!Number.isFinite(at)||at>stop||at<start||valid?.values[i]===false||!Number.isInteger(value))continue;
-    const id=home.room({room:raw.labels?.room,labels:labels?.values[i]});
+    const at=home.epoch(times[i]),value=raw?.values[i],invalid=valid?.values[i]===false;
+    if(!Number.isFinite(at)||at>stop||at<start)continue;
+    if(!invalid&&(!Number.isInteger(value)||value<0||value>4095))continue;
+    const id=home.room({room:raw?.labels?.room,labels:labels?.values[i]});
     const index=['kitchen','bathroom','bedroom','livingroom'].indexOf(id);
-    if(index>=0&&(!sample||at>sample.at))sample={at,value,room:rooms[index],index,stored:column('fromStore')?.values[i]===true};
+    if(index>=0&&at>(byRoom[index]?.at??0))
+      byRoom[index]={at,value,invalid,room:rooms[index],index,stored:column('fromStore')?.values[i]===true};
     break;
   }
 }
+const sample=byRoom.reduce((best,row)=>row&&!row.invalid&&(!best||row.at>best.at)?row:best,null);
+const readingTime=format({hour:'2-digit',minute:'2-digit',second:'2-digit'});
 const recent=sample&&Date.now()-sample.at<10000;
 // Several rooms may share the same bucket end. Match the displayed light
 // reading to its band, unless the user explicitly selected another time.
@@ -51,7 +57,7 @@ const selected=pinnedBand||active||newest;
 chart.__shSelectedWindow=selected;
 const pointer=selected?(pinnedBand?pinned.at:Math.min(selected[2],bounds[1])):undefined;
 const sampleText=sample&&chart.__shZoomChoice!=='manual'?
-  `${recent?(sample.stored?'InfluxDB':'Latest'):'Waiting · last sample'} · ${sample.room} · ${sample.value} / 4095 · ${format({hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(sample.at)} SGT`
+  `${recent?(sample.stored?'InfluxDB':'Latest'):'Waiting · last sample'} · ${sample.room} · ${sample.value} / 4095 · ${readingTime.format(sample.at)} SGT`
   :'';
 const selectedGraphic=value=>({id:'selected-window',type:'text',left:24,top:132,
   style:{text:value?`${rooms[value[0]]}  |  ${stateLabel(value[3])}  |  ${dateTime.format(new Date(value[1]))} → ${dateTime.format(new Date(value[2]))} SGT`
@@ -70,7 +76,15 @@ chart.__shWindowClick=params=>{
 chart.on('click',chart.__shWindowClick);
 if(chart.__shZoomChanged)chart.off('datazoom',chart.__shZoomChanged);
 chart.__shZoomChanged=()=>chart.__homeZoom.capture();chart.on('datazoom',chart.__shZoomChanged);
-const rich={};
+const rich={reading:{color:'#c4d2e0',fontSize:11,lineHeight:14}};
+function roomLabel(name) {
+  const index=rooms.indexOf(name),row=byRoom[index];
+  const label=`{icon${index}|}{name${index}|${name}}`;
+  if(!isLight||!tracking)return label;
+  const detail=!row||Date.now()-row.at>=30000?'No recent data':row.invalid?'Unknown':
+    `${row.value} · ${readingTime.format(row.at)}`;
+  return label+'\n{reading|'+detail+'}';
+}
 rooms.forEach((name,i)=>{
   rich['icon'+i]={height:19,width:19,backgroundColor:{image:icons[i]}};
   rich['name'+i]={color:colors[i],fontSize:14,fontWeight:600,padding:[0,0,0,7]};
@@ -101,7 +115,7 @@ return {
         formatter:params=>`${dateTime.format(new Date(params.value))} SGT`}},
     axisLabel:{color:'#d3dfeb',fontSize:12,margin:12,hideOverlap:true,formatter:value=>clock.format(new Date(value))},
     axisLine:{lineStyle:{color:'#7a8b9f'}},splitLine:{show:true,lineStyle:{color:'#ffffff12'}}},
-  yAxis:{type:'category',data:rooms,inverse:true,axisLabel:{rich,formatter:name=>`{icon${rooms.indexOf(name)}|}{name${rooms.indexOf(name)}|${name}}`,margin:16},
+  yAxis:{type:'category',data:rooms,inverse:true,axisLabel:{rich,formatter:roomLabel,margin:16,interval:0},
     axisTick:{show:false},axisLine:{show:false}},
   graphic:[selectedGraphic(selected),{type:'text',left:22,bottom:8,style:{text:isLight
     ?'Room color = above threshold     Gray = below threshold     Gap = unknown'

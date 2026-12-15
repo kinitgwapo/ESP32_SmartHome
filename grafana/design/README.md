@@ -1,13 +1,26 @@
 # Approved gradient design
 
-The current deployment is **version 65**. Motion/light default to a two-minute live
+Version 66 shows each room's most recent light reading and sample time.
+Motion and light history default to a two-minute live
 window, with continuous matching sampled-state bands and explicit unknown gaps.
 Use + for a shorter time window, minus for longer, the slider for inspection,
 Follow live to resume, and Expand / Back for Grafana's larger view. Controls
 appear only on histories. Room gradients and compact status layouts are retained.
 See [verification evidence](../../docs/ECC_VERIFICATION.md) for current results.
 
-## Light history in version 65
+## Reading light history
+
+In live mode, each room label shows its raw value and the sample time in
+Singapore. A gray bar can remain solid for hours while its time changes
+every few seconds. Color changes only when a reading crosses the board's
+[configured cutoff](../../docs/FIRMWARE_GUIDE.md#matching-the-light-indicators).
+
+If Room light receives a newer InfluxDB result first, the light chart
+can use it immediately. This reuses the table query. A light-only result
+cannot refresh the room's motion, climate or door status. Live readings
+take priority once they catch up. When a panel opens late and its request
+omits the range, it also checks the dashboard URL for `to=now`.
+An explicit fixed range still takes priority.
 
 The subtitle shows the room, raw light reading out of 4095 and Singapore time
 of the newest valid reading. A continuous band means the threshold state
@@ -27,7 +40,9 @@ The chart remembers a rolling range during an incomplete SQL refresh, resumes
 after a temporary page detach or interrupted drag, and keeps stored light data
 when a live frame omits light. Explicitly invalid readings still leave gaps.
 Run `node grafana/design/test-history-continuity.cjs` from the repository root
-to exercise these cases against the generated dashboard.
+to exercise these cases against the generated dashboard. The test also
+simulates 20 minutes with all four room clocks, including a threshold
+change after the first 15 minutes.
 
 ## Panel layout
 
