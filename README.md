@@ -5,8 +5,10 @@ MQTT control of a prototype living-room servo lock.
 
 The shared application uses native ESP-IDF C and FreeRTOS. The kitchen,
 bathroom and bedroom target classic ESP32 boards; the living room targets
-ESP32-S3 N16R8. The actual sensor substitution is DHT11, as reported permitted
-by the student. Hardware and live service validation remain pending.
+ESP32-S3 N16R8. The group reports instructor approval for DHT11 sensors and
+bare photoresistors. The [four-room test](docs/ECC_VERIFICATION.md) recorded
+1,200 samples in five minutes. See the [lab checklist](docs/LAB_CHECKPOINT.md)
+for remaining hardware, alert and recovery tests.
 All four firmware configurations and the host logic checks passed the
 [recorded verification run](https://github.com/kinitgwapo/ESP32_SmartHome/actions/runs/49083399145).
 

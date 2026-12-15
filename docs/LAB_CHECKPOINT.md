@@ -4,22 +4,22 @@ Checked against the six-page BCA152 Project No. 3 PDF on December 14, 2026.
 The PDF's requirements are the assignment specification; dashboard appearance
 and optional Live streaming do not replace its acceptance tests.
 
-The [December 15 verification](ECC_VERIFICATION.md) covers Grafana v63,
-the [servo control](GRAFANA_SERVO_CONTROL.md) and fresh S3 temperature,
-motion, light and MQTT reports. S3 humidity needs verification. Both classic
-bedroom and bathroom nodes and the four-board acceptance run are pending.
+The [December 15 verification](ECC_VERIFICATION.md) covers four simultaneous
+nodes, Grafana v65 and the [servo control](GRAFANA_SERVO_CONTROL.md).
+Recheck bathroom light response and DHT11 reliability, especially the later
+loss of both climate readings on the living-room S3.
 
 | PDF requirement | Current implementation / evidence |
 | --- | --- |
-| Four distinct physical room nodes (pp. 1-2) | Four reproducible environments and room/device IDs; kitchen and living-room S3 flashed/observed. Bathroom/bedroom and the four-node run remain pending. |
+| Four distinct physical room nodes (pp. 1-2) | Kitchen COM3, bathroom COM11, bedroom COM16 and separately powered living-room S3 all reported distinct room streams. Serial capture covered COM3 and COM16 during the run and COM10 later. |
 | Native ESP-IDF C and FreeRTOS; no Arduino (pp. 1-3) | `framework = espidf`, `app_main`, separate acquisition/network tasks, and separate living-room command/servo handling. All four firmware targets passed CI. |
-| About one-second sensor acquisition (p. 3) | Kitchen/S3 acquisition observed; S3 kept 1 s intervals during the servo hold. Bathroom/bedroom and induced sensor changes still need testing. |
-| Timestamped, room-tagged InfluxDB records (pp. 3-4) | Fresh kitchen records verified; S3 serial confirms accepted Influx/Live delivery. Simultaneous all-room records still need verification. |
+| About one-second sensor acquisition (p. 3) | All four rooms recorded 300 consecutive samples each. The longest interval was 1.004 s. Two kitchen DHT readings were incomplete. |
+| Timestamped, room-tagged InfluxDB records (pp. 3-4) | InfluxDB held all 1,200 records. All 390 captured serial samples matched their stored readings. |
 | Grafana temperature, humidity, motion, light, range selector and legends (p. 4) | Present. SQL reads InfluxDB; optional Live frames supplement it. Light is a photoresistor threshold, not lamp power or calibrated lux. |
 | At least one meaningful alert (p. 4) | Temperature >35 C for one minute is configured but paused. Firing/recovery and any claimed notification delivery need demonstration. |
 | MQTT living-room servo: valid command, timed return, invalid command rejection, reconnect (p. 4) | One recorded S3 cycle passed with user-observed move/return and a 5,000 ms software hold. Earlier non-return was not reproduced; repeatability, invalid commands and recovery remain pending. The PDF asks for a documented delay, not a specific five seconds. |
 | Recovery and continued acquisition during actuation (pp. 4-5) | S3 serial confirms five acquisitions during the servo hold. Deliberate physical Wi-Fi/MQTT interruption and recovery remain pending. |
-| Four boards running together for at least five minutes (p. 5) | Pending. Record start/end times, drops/invalid reads and recovery observations. |
+| Four boards running together for at least five minutes (p. 5) | Verified December 15 from 11:11:12 to 11:16:12 SGT. No new drops during that interval. See the verification table for readings and limitations. |
 | Reproducible GitHub source, per-node diagrams/photos, report and demo video (p. 5) | Source, guides and dashboard export exist. Complete actual wiring evidence, acceptance results and the physical demonstration video. |
 
 The PDF names **DHT22 sensors and LDR modules**. The actual build uses DHT11s

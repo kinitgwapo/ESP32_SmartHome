@@ -1,6 +1,75 @@
 # Steady acquisition and dashboard verification
 
-## December 15, 2026 · Grafana v63 and two-board audit
+## December 15, 2026 · Four rooms and Grafana v65
+
+InfluxDB recorded 1,200 samples between 11:11:12 and 11:16:12 SGT
+(end excluded). Each room contributed 300 consecutive sequence numbers.
+The largest interval between sensor timestamps was 1.004 seconds.
+The drop counters below are cumulative. None increased during this test.
+
+| Room | Sequence | Complete DHT11 pairs | Raw light range | Motion-positive samples | Drops at start and end |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Kitchen | 610–909 | 298 | 1098–3781 | 10 | 0 |
+| Bathroom | 3055–3354 | 300 | 0–918 | 17 | 400 |
+| Bedroom | 274–573 | 300 | 419–2855 | 11 | 121 |
+| Living room | 599–898 | 300 | 3135–4095 | 58 | 0 |
+
+Kitchen sample 784 lacked both climate values. Sample 785 had only
+temperature. Both values returned at 786. Bathroom light read zero on
+291 samples and never crossed 2048. Cover and illuminate that sensor in
+turn while watching **Room light → Raw / 4095**. A flat threshold band
+alone cannot diagnose a stopped stream.
+
+Kitchen COM3 and bedroom COM16 each matched 195 serial readings to InfluxDB
+by sequence, temperature, humidity, motion and raw light. A second capture
+matched another 49 and 50 respectively. PlatformIO held COM11 open.
+The S3 used a power brick. Only cloud data was available for those two rooms
+during the initial run.
+
+The S3 reported MQTT and servo readiness on all 300 records. Samples
+865–869 reported the unlocked target, followed by a locked target at 870.
+The separate Grafana-to-EMQX transport check used a non-retained diagnostics
+message. Neither test measured the actual arm position.
+
+### Dashboard and delivery checks
+
+The 155-second stream comparison received 610 of 620 expected frames.
+All 610 matched stored sensor data. The saved panel code passed 1,220 checks
+of motion and light. Database history covered the live gaps. A healthy
+socket can keep receiving heartbeats when an individual room falls behind.
+The original browser stall was not captured directly.
+
+Version 65 monitors each room separately. A stalled room can recover from
+InfluxDB with its original acquisition times. The 11 SQL targets returned
+HTTP 200 and data at 5 minutes, 15 minutes and 24 hours. The main dashboard
+matched the preview panels and the server rendered Light threshold history.
+
+In a separate Chrome session, blocking all live publications for 35 seconds
+on the preview triggered stored readings. On the published dashboard,
+blocking only Bathroom for 35 seconds kept Kitchen live. Bathroom switched
+to stored samples, then resumed Live without a reload. After scrolling away
+and returning, the clock still advanced beyond the two-minute window.
+These tests interrupted the browser feed only. Wi-Fi loss and broker
+reconnection on hardware still need a controlled demonstration.
+
+### Follow-up
+
+At 11:31:08 SGT, living-room sequence 1795 was missing both DHT11 values.
+Motion, light and MQTT reports continued. Bathroom and bedroom also had
+intermittent invalid DHT11 samples.
+
+The operator disconnected Bathroom to free a laptop port and moved the S3
+to USB. On COM10, all 66 samples from sequences 63–128 reported missing
+climate values. GPIO18 registered a single pulse and no sensor reply.
+All 66 matched InfluxDB by time, sequence, climate availability, motion
+and raw light. This isolates the missing values to acquisition on the S3.
+The log cannot distinguish a loose data wire, lost sensor power or a failed
+sensor. Inspect the DHT11 and observe a fresh test before replacing it.
+
+The temperature alert remained paused. Test firing and recovery before
+claiming the alert requirement.
+
+## Earlier December 15, 2026 · Grafana v63 and two-board audit
 
 All four PlatformIO environments built locally. Flash hashes matched on
 kitchen COM3 and living-room COM10. No other serial ports were flashed.
@@ -23,9 +92,8 @@ test scripts and the offline dashboard comparison passed.
 - Kitchen initially posted light and motion but GPIO18 returned no DHT
   response. After the wiring check the USB interface was detected but the
   board sent no serial bytes or fresh database samples. The operator
-  reported warmth and disconnected the board. Keep all power disconnected
-  pending inspection of the board, sensor pin orientation, power rails and
-  wiring by the lab instructor or technician. The cause is unconfirmed.
+  reported warmth and disconnected the board. The operator later reported
+  the kitchen working again. The original cause remains unconfirmed.
 - The ignored private configuration now uses a separate Live writer account.
   The device token expires January 14, 2027 at 09:12 SGT. Renew and reflash
   before then. The database uses independent credentials.

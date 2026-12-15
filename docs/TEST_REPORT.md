@@ -1,11 +1,12 @@
 # Verification status
 
-Report date: 2026-12-14. Record measured results; do not mark a test complete
-from source inspection, generated artwork or compilation alone.
+See the [December 15 four-room results](ECC_VERIFICATION.md) for the latest
+measurements. The computer-side checkpoints below preserve the earlier test
+history, including tests still pending at each date.
 
 ## Computer-side verification
 
-### Current checkpoint: continuous bands and steady zoom
+### Earlier checkpoint · continuous bands and steady zoom
 
 Main dashboard version 60 is published and read back. Motion/light show the
 latest two minutes by default, merge adjacent matching sampled states, preserve
@@ -223,14 +224,14 @@ verify sensor timing, physical power, servo travel or live service behavior.
 | DHT | Compare valid values and unplug sensor to show invalid read handling | Pending |
 | PIR | Trigger rising/falling changes, including sustained HIGH | Pending |
 | Light | Cover/illuminate every LDR and record raw/threshold values | Pending |
-| InfluxDB | Current UTC-tagged records from all four simultaneous nodes | Kitchen verified; S3 HTTP 204 delivery observed; bathroom/bedroom pending |
-| Grafana | Current/history panels, units, room legends and tested alert | Kitchen live panels confirmed; alert firing/recovery pending |
+| InfluxDB | Current UTC-tagged records from all four simultaneous nodes | 300 consecutive samples from each room in the same five minutes |
+| Grafana | Current/history panels, units, room legends and tested alert | v65 saved and rendered. All 11 queries passed at three ranges. Alert firing and recovery pending |
 | Valid unlock | MQTT client command, servo movement and five-second return | One recorded S3 cycle passed; user observed move/return; repeatability and mechanical calibration pending |
 | Invalid command | Wrong payload/topic and retained command produce no motion | Pending |
 | Concurrent RTOS | Sensor sequence advances throughout servo hold | S3 serial sequences 1383..1389 at 1 s; five acquisitions during the 5,000 ms software hold |
 | Wi-Fi recovery | Disconnect/reconnect without manual board reset | Pending |
 | MQTT recovery | Broker disconnect/reconnect; command works again afterward | Pending |
-| Integrated run | Four concurrent nodes for at least five minutes | Pending |
+| Integrated run | Four concurrent nodes for at least five minutes | Passed on December 15, 11:11:12 to 11:16:12 SGT. See [measured results](ECC_VERIFICATION.md) |
 
 For the integrated run, record start/end times, sample sequences, invalid and
 dropped counters, HTTP duration, command-to-PWM scheduling time, and observations

@@ -1,18 +1,27 @@
 # Approved gradient design
 
-The current deployment is **version 64**. Motion/light default to a two-minute live
+The current deployment is **version 65**. Motion/light default to a two-minute live
 window, with continuous matching sampled-state bands and explicit unknown gaps.
 Use + for a shorter time window, minus for longer, the slider for inspection,
 Follow live to resume, and Expand / Back for Grafana's larger view. Controls
 appear only on histories. Room gradients and compact status layouts are retained.
 See [verification evidence](../../docs/ECC_VERIFICATION.md) for current results.
 
-## Light history in version 64
+## Light history in version 65
 
 The subtitle shows the room, raw light reading out of 4095 and Singapore time
-of the newest valid live reading. A continuous band means the threshold state
-stayed the same. After ten seconds without a fresh valid reading the subtitle
-says **Last live**. The time above a selected band describes the interval.
+of the newest valid reading. A continuous band means the threshold state
+stayed the same. Check each room's **Raw / 4095** and **Last sample** in
+Room light. A zero is a measured value. A dash means the value is unavailable.
+
+If a room stops sending fresh light data for 6.5 seconds, the next check
+requests up to two minutes of recent InfluxDB samples through Grafana. All
+panels share the request. A late reply cannot displace newer live data.
+The subtitle shows **InfluxDB** for a recent recovered sample and
+**Waiting · last sample** when the latest valid sample reaches ten seconds old.
+After 30 seconds Room light hides stale values. The chart leaves actual gaps.
+Use the slider to inspect history. Dragging the plot no longer pauses following.
+Run `node grafana/design/test-live-client.cjs` to test an interrupted room.
 
 The chart remembers a rolling range during an incomplete SQL refresh, resumes
 after a temporary page detach or interrupted drag, and keeps stored light data
@@ -39,8 +48,8 @@ before importing this export into another stack.
 No HTML sanitization setting is disabled. No credentials are embedded in HTML,
 CSS, dashboard JSON or plugin JavaScript. Icons are embedded SVG images from
 Lucide's official repository. Values come from InfluxDB history and Live streams;
-missing or stale measurements stay empty. The door status remains explicitly
-pending physical validation, and the existing alert remains paused.
+missing or stale measurements stay empty. The door status reports the servo
+target. The prototype has no position feedback. The temperature alert is paused.
 
 `dashboard.css` is the shared source. `build_styled_dashboard.py` reads the
 current exported dashboard and writes a separate styled proposal. Native
