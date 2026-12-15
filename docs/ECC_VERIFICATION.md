@@ -1,5 +1,26 @@
 # Steady acquisition and dashboard verification
 
+## December 15, 2026 · Light calibration retest
+
+The [calibration table](FIRMWARE_GUIDE.md#matching-the-light-indicators)
+records the bench measurements. Both uploads passed flash verification.
+The boot logs reported 541 on Bathroom GPIO34 and 3567 on Living Room
+GPIO4. Kitchen and Bedroom kept their previous firmware and cutoff of 2048.
+
+After startup, 39 light readings per board matched InfluxDB. Two later
+USB captures matched another 183 readings per board, including the raw
+value and classification. From 12:58:28 to 13:01:44 SGT, all 64 Grafana
+Room light checks per board matched the database at the displayed second.
+Both displayed rows switched above and then below threshold during the
+retest. No manual page refresh was needed.
+
+Bathroom later returned to 4095 for 40 seconds from 13:01:14 SGT.
+The same sensor had previously alternated between 0 and 4095 with the
+flashlight off. Both DHT11 data lines also intermittently stopped replying.
+Treat the Bathroom cutoff as provisional. Confirm the divider, power and
+ground connections before repeating the test under steady light. Matching
+the stored data confirms delivery but cannot establish sensor accuracy.
+
 ## December 15, 2026 · Updated firmware on all four boards
 
 The [build and test run](https://github.com/kinitgwapo/ESP32_SmartHome/actions/runs/49460401903)

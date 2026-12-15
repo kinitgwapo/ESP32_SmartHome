@@ -83,6 +83,10 @@
 #ifndef APP_LIGHT_THRESHOLD
 #define APP_LIGHT_THRESHOLD 2048
 #endif
+#if APP_LIGHT_ANALOG
+_Static_assert(APP_LIGHT_THRESHOLD > 0 && APP_LIGHT_THRESHOLD <= 4095,
+               "The light threshold must allow both states on a 12-bit ADC");
+#endif
 #ifndef APP_SERVO_LOCK_US
 #define APP_SERVO_LOCK_US 1000
 #endif

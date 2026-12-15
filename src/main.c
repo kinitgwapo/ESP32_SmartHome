@@ -26,6 +26,10 @@ void app_main(void)
     ESP_LOGI("HOME", "ROOM:%s | DEVICE:%s | DHT:%d PIR:%d LIGHT:%d | analog:%d servo:%d",
              APP_ROOM, APP_DEVICE_ID, APP_DHT_PIN, APP_PIR_PIN, APP_LIGHT_PIN,
              APP_LIGHT_ANALOG, APP_ROOM_ID == 3 ? APP_SERVO_PIN : -1);
+#if APP_LIGHT_ANALOG
+    ESP_LOGI("HOME", "Light GPIO%d | BRIGHT at %d/4095 or higher",
+             APP_LIGHT_PIN, APP_LIGHT_THRESHOLD);
+#endif
     app_sensors_start(&runtime);
     app_door_start(&runtime);
     /* Wi-Fi/time synchronization never gate local sensor or servo tasks. */

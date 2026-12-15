@@ -30,8 +30,46 @@ own pin table/photo in the final report.
 
 For a bare LDR, the proposed divider is `3.3 V -> LDR -> ADC node -> 10 kOhm
 resistor -> GND`. Its ADC reading rises with light. `light_raw` is a raw 12-bit
-ADC count (0..4095), not lux. `light` is a configurable threshold Boolean,
-initially `light_raw >= 2048`. Calibrate the threshold under actual room light.
+ADC count from 0 to 4095. The firmware sets `light` when
+`light_raw >= APP_LIGHT_THRESHOLD`. Grafana displays that decision and the
+original count. The system does not measure lux.
+
+### Matching the light indicators
+
+Each environment in `platformio.ini` can override the default cutoff of
+2048. The startup log prints the active pin and cutoff. The following
+values apply to the dividers tested on December 15, 2026.
+
+| Board | Room light median | Flashlight median | Bright at or above |
+| --- | ---: | ---: | ---: |
+| Kitchen | 1103 | 2775 | 2048 |
+| Bedroom | 985 | 2896 | 2048 |
+| Bathroom | 0 | 964.5 | 541 (provisional) |
+| Living room S3 | 2894 | 4095 | 3567 |
+
+The two reference boards averaged 1044 in room light and 2835.5 under
+the phone flashlight. Their switching point was about 56% of the way
+between those values. Use that fraction with each other board's own
+readings to estimate its cutoff.
+
+```text
+fraction = (2048 - 1044) / (2835.5 - 1044)
+cutoff = round(room_median + fraction * (flash_median - room_median))
+```
+
+The room medians use 60 samples per board. The flashlight medians use
+six or seven consecutive samples per board. The S3 reached the ADC maximum.
+Bathroom read zero on the first pass. Its estimate uses the first six
+readings from the repeat pass before the signal fell away. It also jumped
+to 4095 with the flashlight off. Check the divider and connections if
+that repeats. No cutoff can distinguish two conditions that both read zero.
+
+To repeat the test, record steady room light for one minute. Then hold
+the same flashlight 15 cm from each sensor for 15 seconds, one at a time.
+Check that each row in Room light goes from below to above and back below
+after the beam moves away. For a more precise comparison, use a weaker
+beam that avoids clipping and repeat with the same angle and distance.
+Recalibrate after replacing a sensor or resistor.
 
 For an LDR module's digital output, override `APP_LIGHT_ANALOG` to 0 and set
 an appropriate input pin in the private configuration. Default digital active
