@@ -7,6 +7,7 @@ on:
       - 'src/**'
       - 'include/**'
       - 'tests/**'
+      - 'docs/evidence/2026-12-15/**'
       - 'platformio.ini'
       - 'CMakeLists.txt'
       - 'sdkconfig*'
@@ -37,6 +38,8 @@ jobs:
         run: node tests/test_portal.cjs
       - name: Check the published dashboard against its source
         run: python3 tests/check_dashboard.py
+      - name: Cross-check stored readings, serial logs and Grafana evidence
+        run: python3 tests/check_evidence.py
       - name: Verify live data merging and timeline behavior
         run: |
           node grafana/design/test-live-data.cjs

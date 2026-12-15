@@ -1,5 +1,9 @@
 # Steady acquisition and dashboard verification
 
+The [14:06 integrated run](evidence/2026-12-15/README.md) supersedes the earlier
+pending light and alert checks below. This file preserves the timing and
+outcomes of earlier investigations.
+
 ## December 15, 2026 · Grafana v66
 
 The earlier dashboard kept advancing during a 335-second browser check.

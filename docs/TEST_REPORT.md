@@ -1,8 +1,10 @@
 # Verification status
 
-See the [December 15 four-room results](ECC_VERIFICATION.md) for the latest
-measurements. The computer-side checkpoints below preserve the earlier test
-history, including tests still pending at each date.
+Start with the [five-minute run, serial logs, light checks, alert evaluations
+and Grafana screenshots](evidence/2026-12-15/README.md). See the
+[acceptance checklist](LAB_CHECKPOINT.md) for outstanding physical evidence.
+The [earlier dashboard results](ECC_VERIFICATION.md) and entries below
+describe previous tests and the issues open at each date.
 
 ## Computer-side verification
 
