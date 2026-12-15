@@ -50,20 +50,40 @@ importing into another Grafana stack. No API tokens are included.
 
 ## Alert
 
-`high-temperature-alert.json` is a paused Grafana alert template: the maximum
-temperature received within 30 seconds exceeds 35 C for one minute. This is
-a classroom demonstration threshold, not a safety alarm specification.
+The [temperature rule](high-temperature-alert.json) is enabled. Every minute
+Grafana checks each room's maximum temperature over the preceding 30 seconds.
+A value above 35 °C starts a pending period. If it is still above 35 °C at
+the next evaluation one minute later, Grafana raises an alert for that room.
+Short peaks between evaluation windows can be missed. Use this for the lab only.
 Before provisioning, create a Grafana folder named `BCA152 Smart home` with
 UID `bca152-smart-home`, or use an existing project folder's UID in the template.
 It uses room labels and accepts both living-room tag spellings.
 
-The alert stays paused until the team is ready to test it. Publishing this
-template does not establish notification delivery. Do not change existing
-contact points or send messages to other people without explicit instruction.
+**Alert enabled** means the rule is running. **Alert paused** means Grafana
+has stopped evaluating it. The padlock is separate and shows the S3's last
+reported servo target. A high temperature never commands the servo.
+Open [the rule](https://gracefuldahlia3470.grafana.net/alerting/grafana/bca152-high-temperature/view)
+to see each room's actual state. External notifications were not tested.
 
-## Verification and remaining checks
+On 15 December the main rule stayed Normal. We evaluated a temporary copy
+against real measurements using a 30 °C threshold, then restored its threshold
+to 35 °C. All four rooms followed this sequence in Singapore time.
 
-The current published configuration is **version 59**, December 14, 2026:
+| Evaluation | Temporary copy | Main rule |
+| --- | --- | --- |
+| 14:09:20 | Pending | Normal |
+| 14:10:20 | Alerting | Normal |
+| 14:11:20 | Normal | Normal |
+
+The [evaluation records](../docs/evidence/2026-12-15/alert.csv) contain no
+synthetic sensor readings. Recovery followed the threshold change. We removed
+the temporary copy after testing. For a repeat demonstration use a separate
+test rule with no outbound notification route and show its state transitions.
+
+## Verification history
+
+See [the v66 checks](../docs/ECC_VERIFICATION.md) for the later dashboard.
+The following entries record earlier versions starting with v59 on December 14:
 [Smart Home Monitoring](https://gracefuldahlia3470.grafana.net/d/levzskv/smart-home-monitoring).
 All sensor panels finish their SQL requests independently. After first paint,
 one shared, same-origin WebSocket subscribes to the four room streams and
@@ -162,7 +182,7 @@ listener cleanup and empty data using isolated fixtures. Existing real-frame
 checks also passed. These checks do not constitute a physical device test or
 a manual browser hover/click test.
 
-The alert was created in folder `bca152-smart-home` and confirmed paused by
+The alert was initially created in folder `bca152-smart-home` and confirmed paused by
 API readback. A read-only expression check over existing 24-hour history
 returned one temperature result per room and four false threshold results,
 without changing records or running the alert scheduler. This does not prove
@@ -175,7 +195,7 @@ recent data while boards were inactive. The prior movement query returned
 See the local sanitized `tmp/grafana-draft-verification.json` report outside
 the repository for exact results.
 
-Completed cloud checks and remaining physical checks:
+Initial cloud checklist before the four-room run:
 
 1. Completed: published with Editor access after checking for concurrent edits;
    preserved the original UID and backed up the previous version.
@@ -191,7 +211,7 @@ Completed cloud checks and remaining physical checks:
 The original dashboard export is backed up locally at
 `tmp/smart-home-dashboard-backup.json`, outside this Git repository.
 
-The current styled dashboard is version 61. Its motion and light histories open
+Version 61 introduced a default view where motion and light histories open
 on the latest two minutes, group matching sampled states into continuous bands,
 and preserve real missing-data gaps. Zoom controls are limited to histories;
 Follow live resumes the latest window after inspection. The original Native

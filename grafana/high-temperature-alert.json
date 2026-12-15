@@ -8,10 +8,10 @@
   "for": "1m",
   "noDataState": "NoData",
   "execErrState": "Error",
-  "isPaused": true,
+  "isPaused": false,
   "annotations": {
     "summary": "Room temperature is above the demonstration threshold",
-    "description": "Demonstration rule only. Validate sensor readings and threshold before enabling. No contact points are changed."
+    "description": "The peak temperature in the latest 30 seconds has exceeded 35 C at each evaluation for one minute. Check the room and its DHT11 reading."
   },
   "labels": {
     "project": "bca152",

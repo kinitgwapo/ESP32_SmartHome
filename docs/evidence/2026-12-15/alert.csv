@@ -1,0 +1,25 @@
+evaluation_sgt,rule,room,state,health
+14:09:20,Smart home / temperature above 35 C,bathroom,Normal,ok
+14:09:20,Smart home / temperature above 35 C,bedroom,Normal,ok
+14:09:20,Smart home / temperature above 35 C,kitchen,Normal,ok
+14:09:20,Smart home / temperature above 35 C,livingroom,Normal,ok
+14:09:20,BCA152 temporary temperature check,bathroom,Pending,ok
+14:09:20,BCA152 temporary temperature check,bedroom,Pending,ok
+14:09:20,BCA152 temporary temperature check,kitchen,Pending,ok
+14:09:20,BCA152 temporary temperature check,livingroom,Pending,ok
+14:10:20,Smart home / temperature above 35 C,bathroom,Normal,ok
+14:10:20,Smart home / temperature above 35 C,bedroom,Normal,ok
+14:10:20,Smart home / temperature above 35 C,kitchen,Normal,ok
+14:10:20,Smart home / temperature above 35 C,livingroom,Normal,ok
+14:10:20,BCA152 temporary temperature check,bathroom,Alerting,ok
+14:10:20,BCA152 temporary temperature check,bedroom,Alerting,ok
+14:10:20,BCA152 temporary temperature check,kitchen,Alerting,ok
+14:10:20,BCA152 temporary temperature check,livingroom,Alerting,ok
+14:11:20,Smart home / temperature above 35 C,bathroom,Normal,ok
+14:11:20,Smart home / temperature above 35 C,bedroom,Normal,ok
+14:11:20,Smart home / temperature above 35 C,kitchen,Normal,ok
+14:11:20,Smart home / temperature above 35 C,livingroom,Normal,ok
+14:11:20,BCA152 temporary temperature check,bathroom,Normal,ok
+14:11:20,BCA152 temporary temperature check,bedroom,Normal,ok
+14:11:20,BCA152 temporary temperature check,kitchen,Normal,ok
+14:11:20,BCA152 temporary temperature check,livingroom,Normal,ok
