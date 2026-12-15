@@ -191,9 +191,19 @@ Completed cloud checks and remaining physical checks:
 The original dashboard export is backed up locally at
 `tmp/smart-home-dashboard-backup.json`, outside this Git repository.
 
-The current styled dashboard is version 60. Its motion and light histories open
+The current styled dashboard is version 61. Its motion and light histories open
 on the latest two minutes, group matching sampled states into continuous bands,
 and preserve real missing-data gaps. Zoom controls are limited to histories;
 Follow live resumes the latest window after inspection. The original Native
 dashboard export remains available separately. See [ECC verification](../docs/ECC_VERIFICATION.md)
 for the actual Kitchen/Influx/Grafana checks and remaining physical lab tests.
+
+Version 61 also shows fresh S3 servo targets and MQTT subscription status, with
+an Admin-operated **Unlock for 5 seconds** button. EMQX credentials stay in the
+server-side Infinity connection. See [servo control](../docs/GRAFANA_SERVO_CONTROL.md)
+for setup, reported-state limits and the remaining physical button test.
+
+The history fix clears a selected timestamp after it leaves the visible live
+window and resumes redraw after an interrupted pointer gesture. Deliberate
+historical inspection remains fixed until **Follow live** is selected. This
+prevents two demonstrated UI stalls; it does not eliminate network latency.

@@ -1,5 +1,51 @@
 # Steady acquisition and dashboard verification
 
+## December 15 update: deployed dashboard v61
+
+This checkpoint supersedes the earlier deployment and broker status below.
+The S3 telemetry build/upload on COM10 passed, with its flash hash verified.
+Both InfluxDB and Live now carry fresh commanded servo target and MQTT
+subscription readiness fields. [Servo control](GRAFANA_SERVO_CONTROL.md)
+records the precise limits and remaining user-observed button test.
+
+- Build: living-room S3 passed locally and was uploaded. Four-target regression
+  builds are being checked separately; build evidence is distinct from flashing.
+- Types/lint: plain JavaScript is used; generated scripts passed the regression
+  harness. C host compilation passed `-Wall -Wextra -Werror -fanalyzer`.
+- Tests: all ten dashboard suites, the setup-portal suite and C host tests
+  passed. The new door suite checks no render/timer actuation, one-click sends,
+  stale/offline/permission guards, non-retained commands, cooldown and failures.
+  Numerical line coverage was not measured locally.
+- History regressions failed before their fixes: a selected time could outlive
+  the visible live window, and a lost pointer release could strand redraws.
+  Both now pass six simulated minutes for motion/light, including inspection
+  and Follow live recovery. A real ECharts ten-minute simulation also passed.
+- Real browser fixture: plus changed 120 to 60 seconds and persisted through
+  subsequent arrivals and SQL replacements; minus/Follow live restored 120.
+  An expired selection cleared while the window continued advancing. These
+  fixture samples were not written to cloud storage.
+- Target transport: over 185 seconds, 179 distinct S3 Live records arrived on
+  one socket, six Live sequences were skipped, and maximum arrival spacing was
+  3368 ms. InfluxDB retained all 185 consecutive records, sequences 380..564.
+  Fourteen SQL checks yielded 1319 matching comparisons, including repeats.
+  Both history renderers passed 358 live-window checks; no query/transport
+  error, restart or field mismatch was observed in this bounded run.
+- Deployment: all eleven SQL queries passed; preview v9 and main v61 readbacks
+  matched the candidate panels. Desktop 1800px, narrow 1100px and expanded
+  history/servo renders were inspected. Existing alert remained paused.
+- Control transport: Grafana/Infinity/EMQX reached a temporary diagnostics
+  subscriber with exact payload and retain false. No actuator command was sent
+  by this transport check; physical movement at 2500 microseconds is unverified.
+- Security/diff: configured private strings were absent from tracked files.
+  EMQX secret is in the server credential store; dedicated data-source human
+  Viewer/Editor grants were removed. Managed Grafana service grants remain.
+
+Outstanding: current S3 DHT:NO DATA, physical button movement/return at the
+experimental endpoint, two remaining boards, deliberate recovery, alert
+firing/recovery and the full five-minute four-node PDF demonstration.
+
+## Earlier checkpoint
+
 Checked December 14, 2026 (Singapore time), using ECC's verification-loop and
 security-review workflows. This report separates source checks from deployment
 and physical acceptance. It does not claim a delay-free system.

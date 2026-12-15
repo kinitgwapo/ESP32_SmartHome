@@ -65,3 +65,7 @@ Current hardware pins: SG90 orange to GPIO16, red to a separate suitable regulat
 5 V supply, brown to supply ground and S3 ground. Keep common ground connected.
 Mechanical resting/unlock targets still require calibration with the actual door.
 For verified observations and remaining work, see [S3 checkpoint](S3_FLASH_CHECKPOINT.md).
+
+Grafana now offers the same command through a server-side connection. See
+[Grafana servo control](GRAFANA_SERVO_CONTROL.md). The button sends `UNLOCK`,
+not the state text `UNLOCKED`, and does not require publishing from MQTTX.
