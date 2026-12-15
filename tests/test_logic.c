@@ -143,6 +143,8 @@ int main(void)
     }
     assert(app_dht11_pulses(pulses, levels, 84, &t, &h));
     assert(!app_dht11_pulses(pulses, levels, 83, &t, &h));
+    assert(app_dht11_parse(pulses, levels, 0, &t, &h) == DHT_NO_RESPONSE);
+    assert(t == 26 && h == 55);
     assert(app_dht11_parse(pulses, levels, 2, &t, &h) == DHT_NO_RESPONSE);
     assert(app_dht11_parse(pulses, levels, 83, &t, &h) == DHT_TIMING);
     pulses[83] = 27; // Corrupt the last checksum bit.

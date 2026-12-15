@@ -132,10 +132,31 @@ validates the message and queues one command without waiting for movement.
    [physical demo checklist](docs/LAB_CHECKPOINT.md). The firmware accepts
    `UNLOCK` and returns automatically after five seconds. Check movement
    visually because the SG90 provides no position feedback.
-5. Run `python tests/check_evidence.py` for an offline replay. The
+5. Run `python tests/verify.py` for the [offline checks](#offline-checks). The
    [CI workflow](.github/workflows/firmware.yml) also tests the portal,
    dashboard and C logic and builds all four firmware environments. All
    five jobs passed in the [15 December run](https://github.com/kinitgwapo/ESP32_SmartHome/actions/runs/49478720180).
+
+## Offline checks
+
+Open a terminal in the repository root, next to `platformio.ini`. Have Python 3,
+GCC with `-fanalyzer`, Cppcheck and Node.js on PATH. The Windows run used
+Python 3.14, GCC 15.2, Cppcheck 2.16 and Node.js 25.
+
+```powershell
+python tests/verify.py
+```
+
+| Command | Coverage |
+| --- | --- |
+| `python tests/verify.py static` | Cppcheck on application C and public headers for each room, GCC analysis of both host suites, and JavaScript, Python and JSON syntax checks |
+| `python tests/verify.py test` | C logic and HTTP tests, setup portal, dashboard behavior, dashboard export and replay of recorded evidence |
+
+The default command runs both stages. A failed check exits with a nonzero
+status. The runner uses temporary build files and excludes private settings,
+generated firmware and vendor components. It needs no board or cloud login.
+Use `pio run` separately for the four ESP-IDF builds. The physical demo
+still checks wiring, sensor response, servo movement and buzzer sound.
 
 ## Contributions and license
 

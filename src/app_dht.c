@@ -78,7 +78,10 @@ esp_err_t app_dht_read(float *temperature, float *humidity)
         "humidity outside 20-90% RH", "temperature outside 0-50 C"
     };
     while (pulses && !durations[pulses - 1]) --pulses;
-    app_dht_result_t result = app_dht11_parse(durations, levels, pulses, temperature, humidity);
+    /* Empty captures and all-zero padding contain no pulse data to parse. */
+    app_dht_result_t result = DHT_NO_RESPONSE;
+    if (pulses > 0)
+        result = app_dht11_parse(durations, levels, pulses, temperature, humidity);
     if (result == DHT_OK) {
         failures = 0;
         return ESP_OK;

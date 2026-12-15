@@ -1,5 +1,6 @@
 #include "app_portal.h"
 #include "esp_wifi_config.h"
+#include <stdint.h>
 #include <string.h>
 
 extern const uint8_t html_start[] asm("_binary_setup_html_start");
@@ -12,16 +13,28 @@ extern const uint8_t css_end[] asm("_binary_setup_css_end");
 static bool asset(const char *path, wifi_cfg_webui_asset_t *out, void *ctx)
 {
     (void)ctx;
+    const uint8_t *start, *end;
+    const char *content_type;
     if (!strcmp(path, "/index.html")) {
-        out->data = html_start; out->len = html_end - html_start;
-        out->content_type = "text/html; charset=utf-8";
+        start = html_start;
+        end = html_end;
+        content_type = "text/html; charset=utf-8";
     } else if (!strcmp(path, "/setup.js")) {
-        out->data = js_start; out->len = js_end - js_start;
-        out->content_type = "application/javascript; charset=utf-8";
+        start = js_start;
+        end = js_end;
+        content_type = "application/javascript; charset=utf-8";
     } else if (!strcmp(path, "/setup.css")) {
-        out->data = css_start; out->len = css_end - css_start;
-        out->content_type = "text/css; charset=utf-8";
+        start = css_start;
+        end = css_end;
+        content_type = "text/css; charset=utf-8";
     } else return false;
+
+    /* ESP-IDF exports separate linker symbols at the bounds of each file. */
+    if ((uintptr_t)end <= (uintptr_t)start) return false;
+    *out = (wifi_cfg_webui_asset_t){
+        .data = start, .len = (uintptr_t)end - (uintptr_t)start,
+        .gzipped = false, .content_type = content_type,
+    };
     return true;
 }
 
