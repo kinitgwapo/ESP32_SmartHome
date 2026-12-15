@@ -1,26 +1,147 @@
 # ESP32 Smart Home
 
-BCA152 Project 3: four-room sensing, InfluxDB logging, Grafana monitoring and
-MQTT control of a prototype living-room servo lock.
+**BCA152 Project 3** · Kitchen · Bathroom · Bedroom · Living room
 
-The shared application uses native ESP-IDF C and FreeRTOS. The kitchen,
-bathroom and bedroom target classic ESP32 boards; the living room targets
-ESP32-S3 N16R8. The group reports instructor approval for DHT11 sensors and
-bare photoresistors. The [four-room test](docs/ECC_VERIFICATION.md) recorded
-1,200 samples in five minutes. See the [lab checklist](docs/LAB_CHECKPOINT.md)
-for remaining hardware, alert and recovery tests.
-All four firmware configurations and the host logic checks passed the
-[recorded verification run](https://github.com/kinitgwapo/ESP32_SmartHome/actions/runs/49083399145).
+Four ESP32 boards measure temperature, relative humidity, motion and light once
+a second. Each board sends its own time-stamped records to InfluxDB. The
+living-room ESP32-S3 also operates a **bench servo** over MQTT while sampling
+continues. The project uses native **ESP-IDF C and FreeRTOS** throughout.
 
-- [Setup, task design and proposed pins](docs/FIRMWARE_GUIDE.md)
-- [Review of the original four room branches](docs/BRANCH_REVIEW.md)
-- [Verification status and physical test procedure](docs/TEST_REPORT.md)
+[Wiring](docs/WIRING.md) · [Firmware guide](docs/FIRMWARE_GUIDE.md) · [Dashboard](grafana/README.md) · [Test report](docs/TEST_REPORT.md) · [Lab checklist](docs/LAB_CHECKPOINT.md)
 
-The original groupmate's sensor, Wi-Fi and InfluxDB work remains in the
-`Bedroom`, `Bathroom`, `Kitchen` and `Livingroom` branches. The shared C
-application adapts that architecture, fixes validation and timing issues, and
-adds MQTT/servo control. See the branch review for exact source checkpoints.
+![Grafana showing the four physical boards, 15 December 2026](docs/evidence/2026-12-15/rooms.png)
+
+On 15 December, the boards logged **1,200 valid samples in five minutes**.
+The [run report](docs/evidence/2026-12-15/README.md) includes serial logs,
+SQL results, screenshots, and alert evaluations. The [live dashboard](https://gracefuldahlia3470.grafana.net/d/levzskv/smart-home-monitoring?from=now-15m&to=now)
+requires access to the group's Grafana instance.
+
+## Hardware
+
+| Quantity | Part | Use |
+| ---: | --- | --- |
+| 3 | Classic ESP32 development boards | Kitchen, Bathroom and Bedroom |
+| 1 | ESP32-S3 N16R8 | Living room and servo |
+| 4 | DHT11 modules | One temperature and humidity sensor per board |
+| 4 | PIR modules | Digital motion input |
+| 4 each | Bare photoresistor and 10 kΩ resistor | Light voltage divider |
+| 1 | Tower Pro SG90 | Demonstration lock on GPIO16 of the S3 |
+| As needed | Breadboards, jumpers, USB data cables, board power and a suitable 5 V servo supply | Independent nodes, with the servo and S3 sharing ground |
+| As needed | DHT data pull-ups to 3V3 | Only when the module lacks one |
+
+The assignment lists DHT22s and LDR modules. The group reports instructor
+approval to use DHT11s and bare photoresistors. These readings have different
+precision and the divider measures relative light. The count is not lux.
+See [each board's circuit and pin table](docs/WIRING.md).
+
+## How the four boards communicate
+
+```mermaid
+flowchart LR
+  K[Kitchen] --> W[Wi-Fi]
+  B[Bathroom] --> W
+  R[Bedroom] --> W
+  S[Living room S3] --> W
+  W -->|HTTPS| I[(InfluxDB)]
+  I -->|SQL| G[Grafana dashboard and temperature rule]
+  W -.->|Optional Live stream| G
+  M[MQTTX] -->|UNLOCK| E[EMQX broker]
+  E -->|MQTT over TLS| S
+  S -->|Reported target| E
+  S -->|PWM| A[SG90]
+```
+
+The boards share no sensor bus. InfluxDB stores acquisition time in UTC in
+the `home_monitoring` bucket with 30-day retention. The `environment` measurement
+uses tags `room` and `device_id`. Fields include `temperature` (°C), `humidity`
+(% RH), `motion`, `light`, `light_raw` (0–4095), validity flags, sequence and
+health counters. [Schema and timing](docs/FIRMWARE_GUIDE.md#influxdb-and-grafana).
+
+## Build and run
+
+1. Open this directory in PlatformIO. The shared [platformio.ini](platformio.ini)
+   pins Espressif32 6.13.0. The entry point is [app_main](src/main.c).
+2. With power off, wire one board using its diagram. Verify its labels and
+   choose its environment below. USB port numbers can change.
+3. Copy [the example configuration](include/app_secrets.example.h) to
+   `include/app_secrets.h` locally. Set the private setup password, database
+   URL, organization, bucket and scoped write credentials. Use a separate read
+   credential for Grafana. Configure the S3's MQTT TLS endpoint, credentials
+   and unique topic. Keep the private header out of Git. For a different
+   write token per board, select its token before building that environment.
+4. Run the commands below in the PlatformIO terminal. Replace `kitchen` and
+   `COM3` with the matching environment and detected port for each board.
+
+| Environment | Device | DHT11 | PIR | Light | Bright at |
+| --- | --- | ---: | ---: | ---: | ---: |
+| kitchen | kitchen-01 | 18 | 17 | 34 | 2048 |
+| bathroom | bathroom-01 | 18 | 17 | 34 | 3679 |
+| bedroom | bedroom-01 | 18 | **27** | 34 | 2048 |
+| livingroom_s3 | livingroom-01 | 18 | 17 | **4** | 3567 |
+
+```console
+pio device list
+pio run -e kitchen
+pio run -e kitchen -t upload --upload-port COM3
+pio device monitor --port COM3 --baud 115200
+```
+
+5. At first boot, join `Home-ROOM-XXXX` using the configured setup password.
+   Open `192.168.4.1`, unlock setup and choose the 2.4 GHz network. Check
+   `HOME` for the room ID, `READ` for changing samples, `CLOCK: SYNCED` for
+   time and `CLOUD: DELIVERED` for upload acknowledgement.
+6. Configure the [Grafana data source, dashboard and alert](grafana/README.md).
+   The [styled dashboard](grafana/smart-home-dashboard.styled.json) includes
+   four room cards, climate trends, motion, light and the S3 target. Grafana
+   Live is optional. SQL supplies history and fallback. See the separate
+   [server-side button setup](docs/GRAFANA_SERVO_CONTROL.md) for authorized users.
+
+## FreeRTOS scheduling
+
+Higher numbers mean higher priority. Each task has its own stack. Motion
+notifications and the return deadline take priority over network work.
+
+| Task | Priority | Stack bytes | Wake-up and work |
+| --- | ---: | ---: | --- |
+| motion | 6 | 3072 | Core 1, notified by either edge on the PIR pin |
+| servo | 5 | 4096 | S3 core 1, waits for a command or the five-second return deadline |
+| sensors | 4 | 4096 | Core 1, acquires and validates data every 1,000 ms |
+| influx | 3 | 12288 | Uploads when data is ready, up to ten queued records per request |
+| grafana_live | 3 | 12288 | Optional, uploads the latest sample as it becomes available |
+| mqtt_setup | 3 | 4096 | S3, starts MQTT, resubscribes and publishes target changes |
+| clock_retry | 2 | 4096 | Switches time servers after 15 s, then 60 s after the first round, exits on sync |
+
+The Wi-Fi and time event bits let network tasks wait while local sampling runs.
+The Influx queue holds 60 samples. When full, the oldest is discarded and the
+drop counter increases. Live uses a separate one-item overwrite queue.
+The PIR interrupt wakes a task and the sensor task samples the actual pin
+level. Atomic flags share device health and servo state. The MQTT callback
+validates the message and queues one command without waiting for movement.
+
+## Demonstrate and verify
+
+1. Run all four boards for at least five minutes. Compare the sequences and
+   times using the [report query](docs/evidence/2026-12-15/README.md#recheck-and-limitations).
+2. Trigger one PIR and change the light over one divider. Match the room,
+   sample time and state in the serial output, database and Grafana.
+3. Show the [temperature rule](grafana/README.md#alert) and its separate test.
+   The temperature rule has no control over the servo.
+4. Follow the [MQTT client steps](docs/MQTT_CONTROL.md) and
+   [physical demo checklist](docs/LAB_CHECKPOINT.md). The firmware accepts
+   `UNLOCK` and returns automatically after five seconds. Check movement
+   visually because the SG90 provides no position feedback.
+5. Run `python tests/check_evidence.py` for an offline replay. The
+   [CI workflow](.github/workflows/firmware.yml) also tests the portal,
+   dashboard and C logic and builds all four firmware environments. All
+   five jobs passed in the [15 December run](https://github.com/kinitgwapo/ESP32_SmartHome/actions/runs/49478720180).
+
+## Contributions and license
+
+The group's original sensor, Wi-Fi and InfluxDB implementations remain on
+`Bedroom`, `Bathroom`, `Kitchen` and `Livingroom`. The shared C application
+adapts that work and adds timing, validation, MQTT and servo handling.
+See the [original branch review](docs/BRANCH_REVIEW.md).
 
 Wi-Fi provisioning uses the native C component from
-[esp_wifi_config](https://github.com/WiFiConfig/esp_wifi_config/tree/648b887d11abadfd24514e2e7a8d90f15760d807),
+[esp_wifi_config](https://github.com/WiFiConfig/esp_wifi_config/tree/648b887d11abadfd24514e2e7a8d90f15760d807)
 under its MIT license. No Arduino framework or Arduino library is used.

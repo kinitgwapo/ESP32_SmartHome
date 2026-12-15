@@ -6,6 +6,45 @@ and Grafana screenshots](evidence/2026-12-15/README.md). See the
 The [earlier dashboard results](ECC_VERIFICATION.md) and entries below
 describe previous tests and the issues open at each date.
 
+## Extended monitoring, 15 December 2026
+
+From **14:06:00 to 14:26:00 SGT**, the HomeMonitoring SQL data source
+returned 4,800 rows. This interval includes the first five minutes in the
+[detailed capture](evidence/2026-12-15/README.md). Do not add the two totals.
+Each row had temperature, humidity, a light count and a motion state.
+
+| Room | Rows | First to last sequence | New drops | New invalid reads |
+| --- | ---: | ---: | ---: | ---: |
+| Kitchen | 1,200 | 7252–8451 | 0 | 0 |
+| Bathroom | 1,200 | 1031–2230 | 0 | 0 |
+| Bedroom | 1,200 | 785–1984 | 0 | 0 |
+| Living room | 1,200 | 9–1208 | 0 | 0 |
+
+The S3 reported `mqtt_ready` on all 1,200 samples. This check covers
+database delivery. Only the shorter browser checks measured panel updates.
+Recheck in Grafana Explore using the following UTC query while data is retained.
+
+```sql
+SELECT room, COUNT(*) AS rows_seen, MIN(sequence) AS first_sample, MAX(sequence) AS last_sample,
+  COUNT(temperature) AS temperatures, COUNT(humidity) AS humidities,
+  COUNT(light_raw) AS lights, COUNT(motion) AS motion_levels,
+  MAX(dropped)-MIN(dropped) AS drops, MAX(invalid)-MIN(invalid) AS invalid_change,
+  SUM(CASE WHEN mqtt_ready THEN 1 ELSE 0 END) AS mqtt_ready_count
+  FROM environment
+  WHERE time >= TIMESTAMP '2026-12-15 06:06:00' AND time < TIMESTAMP '2026-12-15 06:26:00'
+  GROUP BY room ORDER BY room
+```
+
+## Physical servo checkpoint
+
+The [S3 serial extract](evidence/servo-cycle.log) shows unlock at uptime
+1,383,783 ms and return at 1,388,783 ms. Samples 1384 through 1388 arrived
+between those targets. The operator saw the arm move and return. This was
+the earlier 1000/1500 µs configuration. The [current configuration](SERVO_CALIBRATION.md)
+needs a separate physical check. Before submission, add the four node photos,
+the invalid command and recovery observations, and the video link from the
+[demonstration checklist](LAB_CHECKPOINT.md#record-the-remaining-demonstration).
+
 ## Computer-side verification
 
 ### Earlier checkpoint · continuous bands and steady zoom
