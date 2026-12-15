@@ -22,8 +22,10 @@ test scripts and the offline dashboard comparison passed.
   card reports the failed metric. No servo command was sent during this audit.
 - Kitchen initially posted light and motion but GPIO18 returned no DHT
   response. After the wiring check the USB interface was detected but the
-  board sent no serial bytes or fresh database samples. Verify power and
-  boot with sensors disconnected before reconnecting one sensor at a time.
+  board sent no serial bytes or fresh database samples. The operator
+  reported warmth and disconnected the board. Keep all power disconnected
+  pending inspection of the board, sensor pin orientation, power rails and
+  wiring by the lab instructor or technician. The cause is unconfirmed.
 - The ignored private configuration now uses a separate Live writer account.
   The device token expires January 14, 2027 at 09:12 SGT. Renew and reflash
   before then. The database uses independent credentials.
