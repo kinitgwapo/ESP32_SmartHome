@@ -1,8 +1,36 @@
 # Steady acquisition and dashboard verification
 
-## December 15 update: deployed dashboard v61
+## December 15, 2026 · Grafana v63 and two-board audit
 
-This checkpoint supersedes the earlier deployment and broker status below.
+All four PlatformIO environments built locally. Flash hashes matched on
+kitchen COM3 and living-room COM10. No other serial ports were flashed.
+The host C tests with GCC static analysis, portal tests, all ten Grafana
+test scripts and the offline dashboard comparison passed.
+
+- The Grafana preview and saved dashboard matched. All 11 queries passed
+  against the 15-minute and 24-hour views. The alert remained paused.
+- During an intermediate 185-second window InfluxDB held 185 distinct
+  sequence numbers per active board. The S3 Live stream skipped three
+  sequence numbers. Stored history covered the gaps.
+- On the final firmware the S3 stream ran for 145 seconds with no observed
+  sequence gaps. Both zoom windows followed the clock in 294 ECharts checks.
+  The 836 repeated comparisons against InfluxDB had no mismatches. This was
+  a script using the saved panel code and a real stream. Browser interaction
+  and a four-board soak still need separate tests.
+- S3 temperature, light, motion and MQTT readiness arrived in InfluxDB.
+  Humidity was outside the configured range and was omitted. The room
+  card reports the failed metric. No servo command was sent during this audit.
+- Kitchen initially posted light and motion but GPIO18 returned no DHT
+  response. After the wiring check the USB interface was detected but the
+  board sent no serial bytes or fresh database samples. Verify power and
+  boot with sensors disconnected before reconnecting one sensor at a time.
+- The ignored private configuration now uses a separate Live writer account.
+  The device token expires January 14, 2027 at 09:12 SGT. Renew and reflash
+  before then. The database uses independent credentials.
+
+## Earlier December 15 checkpoint for dashboard v61
+
+These results describe the earlier deployment and broker status.
 The S3 telemetry build/upload on COM10 passed, with its flash hash verified.
 Both InfluxDB and Live now carry fresh commanded servo target and MQTT
 subscription readiness fields. [Servo control](GRAFANA_SERVO_CONTROL.md)

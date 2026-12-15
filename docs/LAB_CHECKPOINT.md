@@ -4,11 +4,10 @@ Checked against the six-page BCA152 Project No. 3 PDF on December 14, 2026.
 The PDF's requirements are the assignment specification; dashboard appearance
 and optional Live streaming do not replace its acceptance tests.
 
-December 15 update: [Grafana v61 servo control](GRAFANA_SERVO_CONTROL.md) and
-fresh S3 target/MQTT telemetry are deployed. The 185-second S3 check retained
-every sample in InfluxDB, but its DHT11 returned no valid readings. The earlier
-valid-DHT observation below is historical; current DHT wiring/readings need
-verification. Bathroom/bedroom and full four-node acceptance remain pending.
+The [December 15 verification](ECC_VERIFICATION.md) covers Grafana v63,
+the [servo control](GRAFANA_SERVO_CONTROL.md) and fresh S3 temperature,
+motion, light and MQTT reports. S3 humidity needs verification. Both classic
+bedroom and bathroom nodes and the four-board acceptance run are pending.
 
 | PDF requirement | Current implementation / evidence |
 | --- | --- |
