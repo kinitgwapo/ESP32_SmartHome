@@ -129,18 +129,21 @@ int app_format_record(char *buffer, size_t capacity, const char *room,
     if (s->dht_valid && (!isfinite(s->temperature) || !isfinite(s->humidity) ||
         s->temperature < 0 || s->temperature > 50 ||
         s->humidity < 20 || s->humidity > 90)) return -1;
-    char dht[80] = "", light[64] = "";
+    char dht[80] = "", light[64] = "", servo[80] = "";
     if (s->dht_valid)
         snprintf(dht, sizeof(dht), ",temperature=%.1f,humidity=%.1f",
                  (double)s->temperature, (double)s->humidity);
     if (s->light_valid)
         snprintf(light, sizeof(light), ",light=%di,light_raw=%di", s->light, s->light_raw);
+    if (s->servo_ready && !strcmp(room, "livingroom"))
+        snprintf(servo, sizeof(servo), ",servo_ready=true,servo_unlocked=%s,mqtt_ready=%s",
+                 s->servo_unlocked ? "true" : "false", s->mqtt_ready ? "true" : "false");
     int n = snprintf(buffer, capacity,
         "environment,room=%s,device_id=%s motion=%di,dht_valid=%s,light_valid=%s"
-        "%s%s,rssi=%di,sequence=%" PRIu32 "i,dropped=%" PRIu32
+        "%s%s%s,rssi=%di,sequence=%" PRIu32 "i,dropped=%" PRIu32
         "i,invalid=%" PRIu32 "i %" PRId64 "\n",
         room, device, s->motion, s->dht_valid ? "true" : "false",
-        s->light_valid ? "true" : "false", dht, light, rssi,
+        s->light_valid ? "true" : "false", dht, light, servo, rssi,
         s->sequence, s->dropped, s->invalid, s->timestamp_us);
     return n > 0 && (size_t)n < capacity ? n : -1;
 }

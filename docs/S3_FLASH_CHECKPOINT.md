@@ -119,3 +119,24 @@ maximum or guaranteed safe endpoint for this unit. No movement command was
 issued by the agent after either calibration upload.
 A passive ten-second capture after the 2500-microsecond upload observed ten
 readings, NET:READY, accepted Influx/Live delivery, and no brownout or panic.
+
+## Servo telemetry upload: December 15, 2026
+
+The S3 was rebuilt and uploaded on COM10 after the user closed its Serial Monitor.
+Upload completed successfully in 47.156 seconds and verified the flash hash.
+GPIO4 and the private 1000/2500-microsecond targets were preserved. The update
+adds `servo_ready`, `servo_unlocked` and `mqtt_ready` to living-room samples;
+classic room nodes omit those fields. Servo state is a commanded PWM target,
+not encoder feedback. MQTT readiness means the command subscription was acknowledged.
+
+Initial passive serial capture found one-second sampling, DHT:NO DATA and
+Wi-Fi reason 201 (saved AP not found). After the user enabled the network,
+another capture showed NET:READY, Influx HTTP 204, Live HTTP 200, ten readings
+in ten seconds, and no brownout or panic observed. DHT still returned no data.
+No actuator command was sent during these captures.
+
+The subsequent 185-second cloud observation verified all 185 consecutive stored
+records and fresh servo/MQTT fields. Six sequences were skipped by the latest
+Live stream, with no missing record in the corresponding Influx history. See
+[the Grafana control checkpoint](GRAFANA_SERVO_CONTROL.md) for evidence limits
+and the remaining physical movement/return check.

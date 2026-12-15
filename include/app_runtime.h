@@ -11,6 +11,7 @@ typedef struct {
     QueueHandle_t live_samples;
     EventGroupHandle_t events;
     atomic_uint dropped, invalid;
+    atomic_bool servo_ready, servo_unlocked, mqtt_ready;
 } app_runtime_t;
 
 void app_sensors_start(app_runtime_t *runtime);

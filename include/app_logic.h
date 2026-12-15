@@ -7,6 +7,7 @@ typedef struct {
     float temperature, humidity;
     int light_raw;
     bool light, motion, dht_valid, light_valid;
+    bool servo_ready, servo_unlocked, mqtt_ready;
     int64_t timestamp_us, acquired_us;
     uint32_t sequence, dropped, invalid;
 } app_sample_t;

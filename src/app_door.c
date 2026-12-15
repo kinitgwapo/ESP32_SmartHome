@@ -16,14 +16,14 @@ static const char *TAG = "door";
 static QueueHandle_t commands;
 static TaskHandle_t mqtt_manager_handle;
 static esp_mqtt_client_handle_t client;
-static atomic_bool unlocked;
+static app_runtime_t *door_runtime;
 #define MQTT_CONNECTED_NOTIFY BIT0
 #define POSITION_NOTIFY BIT1
 
 static void publish_position(void)
 {
     if (client) esp_mqtt_client_enqueue(client, APP_STATE_TOPIC,
-        atomic_load(&unlocked) ? "UNLOCKED" : "LOCKED", 0, 1, true, true);
+        atomic_load(&door_runtime->servo_unlocked) ? "UNLOCKED" : "LOCKED", 0, 1, true, true);
 }
 
 static int64_t set_position(bool open)
@@ -33,7 +33,8 @@ static int64_t set_position(bool open)
     ESP_ERROR_CHECK(ledc_set_duty(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0, duty));
     ESP_ERROR_CHECK(ledc_update_duty(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0));
     int64_t applied_at = esp_timer_get_time();
-    atomic_store(&unlocked, open);
+    atomic_store(&door_runtime->servo_unlocked, open);
+    atomic_store(&door_runtime->servo_ready, true);
     /* Even outbox enqueue can wait for an MQTT mutex: keep it off this task. */
     if (mqtt_manager_handle) xTaskNotify(mqtt_manager_handle, POSITION_NOTIFY, eSetBits);
     ESP_LOGI(TAG, "PWM target=%s pulse_us=%u", open ? "UNLOCKED" : "LOCKED", pulse);
@@ -74,10 +75,13 @@ static void mqtt_event(void *arg, esp_event_base_t base, int32_t id, void *data)
     (void)base;
     esp_mqtt_event_handle_t event = data;
     if (id == MQTT_EVENT_CONNECTED) {
+        atomic_store(&door_runtime->mqtt_ready, false);
         xTaskNotify(mqtt_manager_handle, MQTT_CONNECTED_NOTIFY, eSetBits);
     } else if (id == MQTT_EVENT_DISCONNECTED) {
+        atomic_store(&door_runtime->mqtt_ready, false);
         ESP_LOGW(TAG, "MQTT disconnected; automatic reconnect enabled");
     } else if (id == MQTT_EVENT_SUBSCRIBED) {
+        atomic_store(&door_runtime->mqtt_ready, true);
         ESP_LOGI(TAG, "MQTT command subscription acknowledged");
     } else if (id == MQTT_EVENT_DATA) {
         if (!app_unlock_valid(event->topic, event->topic_len, event->data,
@@ -131,6 +135,7 @@ static void mqtt_manager(void *argument)
 
 void app_door_start(app_runtime_t *runtime)
 {
+    door_runtime = runtime;
     ledc_timer_config_t timer = {.speed_mode = LEDC_LOW_SPEED_MODE,
         .duty_resolution = LEDC_TIMER_14_BIT, .timer_num = LEDC_TIMER_0,
         .freq_hz = 50, .clk_cfg = LEDC_AUTO_CLK};

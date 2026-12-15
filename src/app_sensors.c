@@ -74,6 +74,9 @@ static void sensor_task(void *argument)
             ESP_LOGW(TAG, "Light ADC read rejected");
         }
         sample.motion = gpio_get_level(APP_PIR_PIN) != 0;
+        sample.servo_ready = atomic_load(&runtime->servo_ready);
+        sample.servo_unlocked = atomic_load(&runtime->servo_unlocked);
+        sample.mqtt_ready = atomic_load(&runtime->mqtt_ready);
         sample.acquired_us = esp_timer_get_time();
         struct timeval now;
         gettimeofday(&now, NULL);

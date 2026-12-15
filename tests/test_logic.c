@@ -129,6 +129,18 @@ int main(void)
     assert(app_format_record(line, sizeof(line), "kitchen", "kitchen-01", &s, -55) > 0);
     assert(strstr(line, "temperature=26.0,humidity=55.0"));
     assert(strstr(line, " 1797123456789000\n")); /* Explicit UTC acquisition time. */
+    s.servo_ready = true; s.servo_unlocked = true; s.mqtt_ready = true;
+    assert(app_format_record(line, sizeof(line), "livingroom", "livingroom-01", &s, -55) > 0);
+    assert(strstr(line, ",servo_ready=true,servo_unlocked=true,mqtt_ready=true"));
+    s.servo_unlocked = false; s.mqtt_ready = false;
+    assert(app_format_live_record(line, sizeof(line), "livingroom", "livingroom-01", &s, -55) > 0);
+    assert(strstr(line, ",servo_ready=true,servo_unlocked=false,mqtt_ready=false"));
+    assert(strstr(line, " 1797123456789000000\n"));
+    assert(app_format_record(line, sizeof(line), "kitchen", "kitchen-01", &s, -55) > 0);
+    assert(!strstr(line, "servo_") && !strstr(line, "mqtt_ready"));
+    s.servo_ready = false;
+    assert(app_format_record(line, sizeof(line), "livingroom", "livingroom-01", &s, -55) > 0);
+    assert(!strstr(line, "servo_"));
     assert(app_format_live_record(line, sizeof(line), "kitchen", "kitchen-01", &s, -55) > 0);
     assert(strstr(line, " 1797123456789000000\n")); /* Live ingestion requires nanoseconds. */
     assert(strstr(line, "temperature=26.0,humidity=55.0"));
