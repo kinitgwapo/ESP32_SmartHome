@@ -6,8 +6,8 @@ and optional Live streaming do not replace its acceptance tests.
 
 The [December 15 verification](ECC_VERIFICATION.md) covers four simultaneous
 nodes, Grafana v65 and the [servo control](GRAFANA_SERVO_CONTROL.md).
-Recheck bathroom light response and DHT11 reliability, especially the later
-loss of both climate readings on the living-room S3.
+Bathroom light crossed the threshold during the repeat run. Check DHT11
+reliability in the bathroom and living room before the final demo.
 
 | PDF requirement | Current implementation / evidence |
 | --- | --- |

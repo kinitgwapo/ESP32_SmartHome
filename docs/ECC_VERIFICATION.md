@@ -69,6 +69,34 @@ sensor. Inspect the DHT11 and observe a fresh test before replacing it.
 The temperature alert remained paused. Test firing and recovery before
 claiming the alert requirement.
 
+### Repeat run after checking the S3 wiring
+
+The S3 sent 21 valid climate pairs intermittently from 11:39:32 through
+11:40:08 SGT. Its sample counter kept advancing across the reported wire
+change, so a full power cycle could not be confirmed. Another 136 COM10
+samples across three captures matched their InfluxDB records. The last
+36 all lacked DHT11 data and GPIO18 still reported no reply.
+
+From 11:42:35 to 11:47:35 SGT (end excluded), all four rooms again logged
+300 consecutive samples each without increasing their drop counters.
+
+| Room | Sequence | Complete DHT11 pairs | Raw light range |
+| --- | --- | ---: | ---: |
+| Kitchen | 2493–2792 | 299 | 752–1054 |
+| Bathroom | 165–464 | 239 | 0–3499 |
+| Bedroom | 2157–2456 | 300 | 256–623 |
+| Living room | 500–799 | 0 | 155–3539 |
+
+Bathroom crossed the light threshold in this run. Its climate readings
+began dropping out at 11:46:34 SGT and briefly returned later. We could
+only verify its cloud data. The S3 reported MQTT ready on all 300 samples.
+Treat both climate channels as unresolved until they pass a repeat test.
+
+The [host checks and all four firmware builds](https://github.com/kinitgwapo/ESP32_SmartHome/actions/runs/49456647708)
+passed. On the published light panel, zoom in shortened the window from
+two minutes to one, zoom out restored two minutes, and Follow live kept
+receiving fresh timestamps. No firmware was flashed during this audit.
+
 ## Earlier December 15, 2026 · Grafana v63 and two-board audit
 
 All four PlatformIO environments built locally. Flash hashes matched on
