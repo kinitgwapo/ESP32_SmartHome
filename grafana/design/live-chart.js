@@ -22,14 +22,19 @@ function bindHomeChart(context,render,live,tools=()=>()=>{},panelId=0) {
   };
   binding.show=()=>binding.render({...binding.context,panel:{...binding.context.panel,
     data:{...binding.context.panel.data,series:[...(binding.context.panel.data.series??[]),...live.frames()]}}});
-  let failed=false,lastPaint=0;
+  let failed=false,lastPaint=0,scheduled=null;
   let dragging=false,lastPointer=0;
   const draw=()=>{
     if(!ready())return;
     // A pointer can leave an iframe without any release event.
     if(dragging&&Date.now()-lastPointer<3000)return;
     dragging=false;
-    try {chart.setOption(binding.show(),{notMerge:false,replaceMerge:['series','graphic']});failed=false;lastPaint=Date.now();}
+    try {
+      // Rebuild the option model after a failed merge instead of indefinitely
+      // reusing a damaged canvas state. The time window lives on the chart.
+      chart.setOption(binding.show(),failed?{notMerge:true}:{notMerge:false,replaceMerge:['series','graphic']});
+      failed=false;lastPaint=Date.now();
+    }
     catch {if(!failed)console.warn('History redraw failed; retrying without interrupting live reception.');failed=true;}
   };
   const dom=chart.getDom?.(),doc=dom?.ownerDocument,win=doc?.defaultView;
@@ -47,12 +52,20 @@ function bindHomeChart(context,render,live,tools=()=>()=>{},panelId=0) {
   win?.addEventListener?.('blur',up);win?.addEventListener?.('pointerup',up,true);
   chart.__homeRedraw=draw;
   const removeTools=tools(context,panelId,'chart');
-  const off=live.subscribe(draw);
+  // Four rooms arrive separately. Coalesce bursts but always paint the tail.
+  const update=()=>{
+    if(scheduled!=null)return;
+    const delay=400-(Date.now()-lastPaint);
+    if(delay<=0||!win?.setTimeout)draw();
+    else scheduled=win.setTimeout(()=>{scheduled=null;draw();},delay);
+  };
+  const off=live.subscribe(update);
   // Grafana may enter Loading and invoke effect cleanup before replacement
   // SQL arrives. Keep the visible chart subscribed during that wait.
   const timer=setInterval(()=>{if(ready()&&Date.now()-lastPaint>=1500)draw();},1000);
   function dispose() {
     if(closed)return;closed=true;off();clearInterval(timer);removeTools();delete chart.__homeRedraw;
+    if(scheduled!=null)win.clearTimeout(scheduled);
     dom?.removeEventListener?.('pointerdown',down);
     doc?.removeEventListener?.('pointerup',up,true);doc?.removeEventListener?.('pointercancel',up,true);
     doc?.removeEventListener?.('pointermove',hover,true);doc?.removeEventListener?.('visibilitychange',visibility);

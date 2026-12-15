@@ -32,7 +32,9 @@ function homeData() {
       const fresh=Number.isFinite(time)&&time>=now-30000&&time<=now+5000;
       const state=!fresh?'No recent data':row.light_valid===false?'Unknown':row.light!=null
         ?Number(row.light)?'Above threshold':'Below threshold':row['Threshold state']??'Unknown';
-      return {Room:names[i],'Threshold state':state,'Last sample':Number.isFinite(time)?time:null};
+      const raw=row?.light_raw;
+      return {Room:names[i],'Threshold state':state,'Last sample':Number.isFinite(time)?time:null,
+        raw:fresh&&row.light_valid!==false&&Number.isInteger(raw)&&raw>=0&&raw<=4095?String(raw):'—'};
     });
   }
   function series(frames,metric,from,to) {

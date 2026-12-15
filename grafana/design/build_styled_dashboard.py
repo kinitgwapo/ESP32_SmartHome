@@ -117,14 +117,14 @@ context.handlebars.registerHelper('homeFresh',(data,room) => {
         for room, *_ in rooms:
             condition = "room IN ('livingroom','living_room')" if room == 'livingroom' else f"room = '{room}'"
             latest_lights.append(f'''SELECT '{room}' AS room, MAX(time) AS time,
-MAX(light) AS light, BOOL_AND(light_valid) AS light_valid FROM (
-SELECT time, light, light_valid FROM environment WHERE {condition} AND time <= now()
+MAX(light) AS light, MAX(light_raw) AS light_raw, BOOL_AND(light_valid) AS light_valid FROM (
+SELECT time, light, light_raw, light_valid FROM environment WHERE {condition} AND time <= now()
 ORDER BY time DESC LIMIT 1) AS last_sample''')
         panel['targets'] = [target('\nUNION ALL\n'.join(latest_lights))]
         content = '''<div class="sh-light sh-light-v2"><div class="sh-light-v2__head"><div><h2><img src="SUN_ICON" alt="" />Room light</h2><p>Photoresistor threshold · not lamp power</p></div><span class="sh-state-badge"><img src="CLOCK_ICON" alt="" />{{freshSummary data}}</span></div>
-<table><thead><tr><th>Room</th><th>Latest state</th><th>Last sample · SGT</th></tr></thead><tbody>
+<table><thead><tr><th>Room</th><th>Latest state</th><th>Raw / 4095</th><th>Last sample · SGT</th></tr></thead><tbody>
 {{#each (lightRows data)}}<tr><td><span class="sh-light__room" style="color:{{roomColor Room}}"><img src="{{roomIcon Room}}" alt="" />{{Room}}</span></td>
-<td><span class="sh-state-badge">{{lookup this "Threshold state"}}</span></td><td>{{sampleTime (lookup this "Last sample")}}</td></tr>{{/each}}
+<td><span class="sh-state-badge">{{lookup this "Threshold state"}}</span></td><td>{{raw}}</td><td>{{sampleTime (lookup this "Last sample")}}</td></tr>{{/each}}
 </tbody></table><p class="sh-light-v2__foot"><img src="INFO_ICON" alt="" />Readings expire after 30 seconds without a new sample.</p></div>'''.replace('SUN_ICON',icon('sun','#F5A623')).replace('CLOCK_ICON',icon('clock-3','#D4DFEB')).replace('INFO_ICON',icon('info','#D4DFEB'))
         configure(panel, content)
         panel['options']['renderMode'] = 'allData'

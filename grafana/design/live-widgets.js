@@ -32,7 +32,8 @@ function bindHomeWidget(context,live,home) {
         write(cells[1]?.querySelector('.sh-state-badge'),row['Threshold state']);
         const t=row['Last sample'];
         const parts=t==null?null:Object.fromEntries(format.formatToParts(new Date(t)).map(p=>[p.type,p.value]));
-        write(cells[2],parts?`${parts.year}-${parts.month}-${parts.day} ${parts.hour}:${parts.minute}:${parts.second}`:'No sample');
+        write(cells[2],row.raw);
+        write(cells[3],parts?`${parts.year}-${parts.month}-${parts.day} ${parts.hour}:${parts.minute}:${parts.second}`:'No sample');
       });
       const count=states.filter(r=>['Above threshold','Below threshold'].includes(r['Threshold state'])).length;
       const badge=element.querySelector('.sh-light-v2__head .sh-state-badge');

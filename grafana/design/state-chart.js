@@ -22,11 +22,8 @@ const pinnedBand=pinned&&pinned.at>=bounds[0]&&pinned.at<=bounds[1]
   &&data.find(v=>v[0]===pinned.row&&v[1]<=pinned.at&&v[2]>=pinned.at);
 if(pinned&&!pinnedBand){chart.__shWindowPinned=false;chart.__shPinned=null;}
 const newest=visible.reduce((best,v)=>!best||Math.min(v[2],bounds[1])>Math.min(best[2],bounds[1])?v:best,null);
-const selected=pinnedBand||newest;
-chart.__shSelectedWindow=selected;
-const pointer=selected?(pinnedBand?pinned.at:Math.min(selected[2],bounds[1])):undefined;
 const minutes=(bounds[1]-bounds[0])/60000;
-const mode=chart.__shZoomChoice==='manual'?'Inspecting history · collection continues'
+const mode=chart.__shZoomChoice==='manual'?'Inspecting history · press Follow live to resume'
   :relative?`LIVE · ${minutes<1?Math.round(minutes*60)+' sec':Number(minutes.toFixed(1))+' min'} window`:'Historical range';
 // The band endpoint is an interval boundary, not an acquisition timestamp.
 // Display the newest valid light sample separately even while a bar is pinned.
@@ -41,13 +38,20 @@ if(isLight&&relative)for(const {fields} of context.panel.data.series) {
     if(!Number.isFinite(at)||at>stop||at<start||valid?.values[i]===false||!Number.isInteger(value))continue;
     const id=home.room({room:raw.labels?.room,labels:labels?.values[i]});
     const index=['kitchen','bathroom','bedroom','livingroom'].indexOf(id);
-    if(index>=0&&(!sample||at>sample.at))sample={at,value,room:rooms[index]};
+    if(index>=0&&(!sample||at>sample.at))sample={at,value,room:rooms[index],index,stored:column('fromStore')?.values[i]===true};
     break;
   }
 }
 const recent=sample&&Date.now()-sample.at<10000;
-const sampleText=sample?
-  `${recent?'Latest':'Last live'} · ${sample.room} · ${sample.value} / 4095 · ${format({hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(sample.at)} SGT`
+// Several rooms may share the same bucket end. Match the displayed light
+// reading to its band, unless the user explicitly selected another time.
+const active=recent&&chart.__shZoomChoice!=='manual'&&visible.find(v=>
+  v[0]===sample.index&&v[1]<=sample.at&&v[2]>sample.at);
+const selected=pinnedBand||active||newest;
+chart.__shSelectedWindow=selected;
+const pointer=selected?(pinnedBand?pinned.at:Math.min(selected[2],bounds[1])):undefined;
+const sampleText=sample&&chart.__shZoomChoice!=='manual'?
+  `${recent?(sample.stored?'InfluxDB':'Latest'):'Waiting · last sample'} · ${sample.room} · ${sample.value} / 4095 · ${format({hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(sample.at)} SGT`
   :'';
 const selectedGraphic=value=>({id:'selected-window',type:'text',left:24,top:132,
   style:{text:value?`${rooms[value[0]]}  |  ${stateLabel(value[3])}  |  ${dateTime.format(new Date(value[1]))} → ${dateTime.format(new Date(value[2]))} SGT`
@@ -81,7 +85,8 @@ return {
     subtextStyle:{color:'#c4d2e0',fontSize:13}},
   grid:{left:148,right:26,top:172,bottom:88},
   dataZoom:[{id:'state-inside',type:'inside',xAxisIndex:0,filterMode:'weakFilter',rangeMode:['value','value'],
-    startValue:bounds[0],endValue:bounds[1],zoomOnMouseWheel:'ctrl',moveOnMouseWheel:false},
+    startValue:bounds[0],endValue:bounds[1],zoomOnMouseWheel:'ctrl',moveOnMouseWheel:false,
+    moveOnMouseMove:false,preventDefaultMouseMove:false},
     {id:'state-slider',type:'slider',xAxisIndex:0,filterMode:'weakFilter',bottom:35,height:16,
       rangeMode:['value','value'],startValue:bounds[0],endValue:bounds[1],showDetail:false,showDataShadow:false,
       borderColor:'#4c6075',backgroundColor:'#182633',fillerColor:'#8ba7c02e',handleStyle:{color:'#bdd5eb'}}],

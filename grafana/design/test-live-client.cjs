@@ -15,6 +15,9 @@ const factory=new Function('return ('+fs.readFileSync(file,'utf8')+')')();
     Date:{now:()=>now},URL,AbortSignal,
     setTimeout:(fn,ms)=>{timers.set(++timerId,{fn,ms});return timerId;},
     clearTimeout:id=>timers.delete(id),console:{warn(){}}};
+  let recover,queries=0,resolveQuery;
+  host.setInterval=(fn,ms)=>{assert.equal(ms,2500);recover=fn;return 101;};
+  host.clearInterval=id=>{assert.equal(id,101);recover=null;};
   const live=factory(host);let events=0;
   const off=live.subscribe(()=>events++),off2=live.subscribe(()=>{});
   // SQL can render before namespace discovery or any socket message.
@@ -45,6 +48,45 @@ const factory=new Function('return ('+fs.readFileSync(file,'utf8')+')')();
     data:{values:[['room=kitchen'],[now],[1]]}}}}});
   assert.deepEqual(live.frames()[0].fields.find(f=>f.name==='temperature').values,[31.8,32,null]);
   assert.equal(live.latest('kitchen').light,1);
+  // Keep one room and protocol heartbeats alive while another room stalls.
+  host.fetch=(url,options)=>{
+    assert.equal(url,'/api/ds/query');
+    const {queries:[query]}=JSON.parse(options.body);
+    assert.equal(query.refId,'backup');assert.match(query.rawSql,/LIMIT 520/);
+    queries++;
+    return new Promise(resolve=>{resolveQuery=frame=>resolve({ok:true,json:async()=>({
+      results:{backup:{frames:[frame]}}
+    })});});
+  };
+  const stored=(room,time,light,raw)=>({
+    schema:{fields:['room','time','light','light_raw'].map(name=>({name}))},
+    data:{values:[room,time,light,raw]}
+  });
+  const bath=socket.sent.find(p=>p.subscribe?.channel.includes('-bathroom/'));
+  const sendBath=()=>socket.message({push:{channel:bath.subscribe.channel,pub:{data:{
+    schema,data:{values:[['room=bathroom'],[now],[29],[1]]}
+  }}}});
+  await recover();assert.equal(queries,0);
+  now+=7000;sendBath();socket.message({});
+  const first=recover();await recover();assert.equal(queries,1);
+  resolveQuery(stored(['kitchen','bathroom'],[now-1000,now],[0,0],[0,400]));
+  await first;
+  assert.equal(live.latest('kitchen').time,now-1000);
+  assert.equal(live.latest('kitchen').light_raw,0);
+  assert.equal(live.latest('kitchen').fromStore,true);
+  assert.equal(live.latest('bathroom').light,1,'Do not replace a healthy channel');
+  now+=2500;await recover();assert.equal(queries,1,'Shared backup must be rate limited');
+  now+=5000;sendBath();
+  const second=recover();assert.equal(queries,2);
+  // Live returns before the database responds. It still uses its own wire schema.
+  socket.message({push:{channel:sub.subscribe.channel,pub:{data:{data:{values:[['room=kitchen'],[now],[1]]}}}}});
+  resolveQuery(stored(['kitchen','kitchen'],[now,now-1000],[0,0],[123,456]));
+  await second;
+  assert.equal(live.latest('kitchen').time,now);
+  assert.equal(live.latest('kitchen').light,1);
+  assert(!live.latest('kitchen').fromStore);
+  assert(live.frames()[0].fields.find(f=>f.name==='light_raw').values.includes(456));
+  assert.equal(live.latest('bedroom'),null,'A silent room stays unknown');
   const watchdog=[...timers.values()].find(t=>t.ms===45000);assert(watchdog);
   watchdog.fn();assert(socket.closed,'A half-open stream must reconnect');
   socket.close();
@@ -54,5 +96,6 @@ const factory=new Function('return ('+fs.readFileSync(file,'utf8')+')')();
   off2();
   const idle=[...timers.values()].find(t=>t.ms===2000);assert(idle);idle.fn();
   assert(sockets[1].closed,'Final widget cleanup must close its socket');
+  assert.equal(recover,null,'Stop backup checks with the last widget');
   console.log('Live client: nonblocking startup, shared socket, room frames, heartbeat, recovery and cleanup passed.');
 })().catch(e=>{console.error(e);process.exitCode=1;});

@@ -3,39 +3,89 @@ function homeLive(host=globalThis) {
   const historyFields=new Map(),schemas=new Map(),records=new Map(),pending=new Map();
   let watchdog=null,socket=null,namespace=null,retry=null,idle=null,failures=0,serial=1,starting=false;
   const now=()=>host.Date.now();
+  // Share immutable field arrays across panels. Rebuild only the room that changed.
+  const cache=new Map(),latest=new Map(),lastLight=new Map();
   function frames() {
     return rooms.flatMap(room=>{
+      if(cache.has(room))return [cache.get(room)];
       const rows=[...(records.get(room)?.values()??[])].sort((a,b)=>a.time-b.time);
       if(!rows.length)return [];
       const fields=[...(historyFields.get(room)?.values()??[])];
-      return [{refId:'Live_'+room,fields:fields.map(f=>({...f,values:rows.map(r=>r[f.name]??null)}))}];
+      const frame={refId:'Live_'+room,fields:fields.map(f=>({...f,values:rows.map(r=>r[f.name]??null)}))};
+      cache.set(room,frame);return [frame];
     });
   }
   function emit() {
     const data=frames();
     for(const listener of listeners)try{listener(data);}catch{/* One detached widget cannot stop the others. */}
   }
-  function ingest(room,payload) {
+  function ingest(room,payload,stored=false) {
     if(!room||!payload)return;
     if(Array.isArray(payload.schema?.fields)) {
       // Optional sensors may disappear for one frame. Decode using the wire
       // schema, but retain columns needed to draw earlier valid readings.
-      schemas.set(room,payload.schema);
+      if(!stored)schemas.set(room,payload.schema);
       const columns=historyFields.get(room)??new Map();
       for(const field of payload.schema.fields)columns.set(field.name,field);
       historyFields.set(room,columns);
     }
-    const fields=schemas.get(room)?.fields,values=payload.data?.values;
+    const fields=(stored?payload.schema:schemas.get(room))?.fields,values=payload.data?.values;
     if(!fields||!values?.length)return;
     const rows=records.get(room)??new Map();
     for(let i=0;i<(values[0]?.length??0);i++) {
       const row=Object.fromEntries(fields.map((f,j)=>[f.name,values[j]?.[i]??null]));
-      if(Number.isFinite(row.time)&&row.time<=now()+5000)rows.set(row.time,row);
+      if(!Number.isFinite(row.time)||row.time>now()+5000||row.time<now()-900000)continue;
+      // A slow SQL response cannot roll back a more recent device sample.
+      if(stored&&rows.has(row.time)&&rows.get(row.time).light!=null)continue;
+      rows.set(row.time,row);
+      if(row.time>=(latest.get(room)?.time??0))latest.set(room,row);
+      if(row.light!=null||row.light_valid===false)
+        lastLight.set(room,Math.max(lastLight.get(room)??0,row.time));
     }
     const cutoff=now()-900000;
     for(const time of rows.keys())if(time<cutoff)rows.delete(time);
     while(rows.size>900)rows.delete(Math.min(...rows.keys()));
-    records.set(room,rows);emit();
+    records.set(room,rows);cache.delete(room);
+    if(!stored)emit();
+  }
+  // Heartbeats and other rooms can keep a WebSocket alive while samples stop.
+  // Recover only from recorded observations, keeping their acquisition times.
+  let recoveryTimer=null,recovering=false,lastRetry=0;
+  const startedAt=now();
+  async function recover() {
+    if(!listeners.size||recovering||host.document?.hidden)return;
+    const end=now();
+    const stale=rooms.filter(room=>end-(lastLight.get(room)??startedAt)>6500);
+    if(!stale.length)return;
+    // A powered-off node does not need continuous polling.
+    const recent=stale.some(room=>end-(lastLight.get(room)??startedAt)<30000);
+    if(end-lastRetry<(recent?5000:30000))return;
+    lastRetry=end;recovering=true;
+    try {
+      const rawSql="SELECT time, room, sequence, temperature, humidity, dht_valid, dht_partial, motion, light, light_raw, light_valid, servo_ready, servo_unlocked, mqtt_ready FROM environment WHERE time > now() - INTERVAL '2 minutes' AND time <= now() ORDER BY time DESC LIMIT 520";
+      const q={refId:'backup',datasource:{type:'influxdb',uid:'ag6n7vyl2sbnka'},dataset:'iox',
+        format:'table',rawQuery:true,rawSql,maxDataPoints:520};
+      const res=await host.fetch('/api/ds/query',{method:'POST',credentials:'same-origin',
+        headers:{'Content-Type':'application/json'},signal:host.AbortSignal.timeout(8000),
+        body:JSON.stringify({from:String(end-120000),to:String(end),queries:[q]})});
+      if(!res.ok)return;
+      const data=await res.json();
+      if(!listeners.size)return;
+      for(const frame of data.results?.backup?.frames??[]) {
+        const fields=frame.schema.fields,values=frame.data.values;
+        const labels=values[fields.findIndex(f=>f.name==='room')];
+        if(!labels)continue;
+        for(const room of stale) {
+          const indices=labels.flatMap((name,i)=>name===room?[i]:[]);
+          if(!indices.length)continue;
+          ingest(room,{schema:{fields:[...fields,{name:'labels',type:'string'},{name:'fromStore',type:'boolean'}]},
+            data:{values:[...values.map(col=>indices.map(i=>col[i])),indices.map(()=>'room='+room),
+              indices.map(()=>true)]}},true);
+        }
+      }
+      emit();
+    } catch { /* The regular Grafana queries continue independently. */ }
+    finally {recovering=false;}
   }
   function send(value){socket?.send(JSON.stringify(value));}
   function schedule() {
@@ -101,17 +151,17 @@ function homeLive(host=globalThis) {
   }
   function stop() {
     if(listeners.size)return;
+    if(recoveryTimer!=null)host.clearInterval(recoveryTimer);
+    recoveryTimer=null;
     host.clearTimeout(watchdog);host.clearTimeout(retry);retry=null;
     const ws=socket;socket=null;ws?.close();
   }
   return {
     frames,
-    latest(room) {
-      const rows=[...(records.get(room)?.values()??[])];
-      return rows.reduce((best,row)=>!best||row.time>best.time?row:best,null);
-    },
+    latest:room=>latest.get(room)??null,
     subscribe(listener) {
       host.clearTimeout(idle);idle=null;listeners.add(listener);start();
+      if(recoveryTimer==null&&host.setInterval)recoveryTimer=host.setInterval(recover,2500);
       return ()=>{listeners.delete(listener);if(!listeners.size&&!idle)idle=host.setTimeout(()=>{idle=null;stop();},2000);};
     },
   };

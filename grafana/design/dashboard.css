@@ -109,6 +109,14 @@ body:has(.sh-brand) .react-grid-layout {
 .sh-light-v2__head p { margin: 7px 0 0; font-size: 12px; color: #cad7e5; }
 .sh-state-badge { display: inline-flex; align-items: center; gap: 7px; padding: 6px 9px; border: 1px solid #8da1b65c; border-radius: 7px; color: #e1eaf4; background: #53677c26; font-size: 12px; white-space: nowrap; }
 .sh-light-v2 td, .sh-light-v2 th { padding: 10px 12px; font-size: 14px; }
+.sh-light-v2 td:nth-child(n+3) { font-variant-numeric: tabular-nums; }
+.sh-light-v2 { container-type: inline-size; }
+@container (max-width: 620px) {
+  .sh-light-v2 td, .sh-light-v2 th { padding: 7px 5px; font-size: 12px; white-space: normal; }
+  .sh-light-v2 .sh-light__room { font-size: 12px; gap: 5px; }
+  .sh-light-v2 .sh-state-badge { white-space: normal; }
+  .sh-light-v2__head { flex-wrap: wrap; margin-bottom: 10px; }
+}
 .sh-light-v2 .sh-light__room { font-size: 15px; font-weight: 600; gap: 10px; }
 .sh-light-v2 .sh-light__room img { width: 22px; height: 22px; }
 .sh-light-v2__foot { display: flex; align-items: center; gap: 8px; font-size: 11px; color: #c7d6e6; margin: 10px 0 0; }

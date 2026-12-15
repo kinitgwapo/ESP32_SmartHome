@@ -36,6 +36,13 @@ for(const light of [false,true]) {
  const context={panel:{chart:p,data:{series:[raw],request:{intervalMs:1000,range:{raw:{to:'now'}}}}},
   grafana:{replaceVariables:v=>String(v.includes('__from')?now-900000:now)},echarts:c.echarts};
  option=draw(context);assert.equal(option.series[0].data.length,1,'Unchanged sampled states must form a continuous band');
+ assert.equal(option.dataZoom[0].moveOnMouseMove,false,'A canvas drag must not silently pause following');
+ if(light) {
+  raw.fields.push({name:'light_raw',type:'number',values:[4,0]},{name:'fromStore',type:'boolean',values:[false,true]});
+  assert.match(JSON.stringify(draw(context)),/InfluxDB/);
+  raw.fields.at(-1).values[1]=false;
+  assert.match(JSON.stringify(draw(context)),/Latest/);
+ }
  assert.equal(option.dataZoom[0].endValue-option.dataZoom[0].startValue,120000,'Live view starts at two minutes');
  p.__homeZoom.change(.5);option=draw(context);assert.equal(option.dataZoom[0].endValue-option.dataZoom[0].startValue,60000);
  p.getOption=()=>({dataZoom:[{startValue:now-500000,endValue:now-400000}]});p.__shZoomChanged();
