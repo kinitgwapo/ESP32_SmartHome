@@ -19,7 +19,7 @@ Signal pin proposals, pending photographs and physical board identification:
 | Signal | Three classic boards | Living-room S3 |
 | --- | --- | --- |
 | DHT11 data | GPIO18 | GPIO18 |
-| PIR output | GPIO17 | GPIO17 |
+| PIR output | Kitchen and bathroom GPIO17, bedroom GPIO27 (D27) | GPIO17 |
 | Bare LDR divider / analog module output | GPIO34 / ADC1 channel 6 | GPIO4 / ADC1 channel 3 |
 | Servo control | None | GPIO16 |
 
