@@ -18,7 +18,9 @@ const stateLabel=value=>isLight?(value?'Above threshold':'Below threshold'):(val
 const visible=data.filter(v=>v[2]>bounds[0]&&v[1]<bounds[1]);
 if(!chart.__shWindowPinned)chart.__shPinned=null;
 const pinned=chart.__shPinned;
-const pinnedBand=pinned&&data.find(v=>v[0]===pinned.row&&v[1]<=pinned.at&&v[2]>=pinned.at);
+// A click must not keep displaying a timestamp that has left the live viewport.
+const pinnedBand=pinned&&pinned.at>=bounds[0]&&pinned.at<=bounds[1]
+  &&data.find(v=>v[0]===pinned.row&&v[1]<=pinned.at&&v[2]>=pinned.at);
 if(pinned&&!pinnedBand){chart.__shWindowPinned=false;chart.__shPinned=null;}
 const newest=visible.reduce((best,v)=>!best||Math.min(v[2],bounds[1])>Math.min(best[2],bounds[1])?v:best,null);
 const selected=pinnedBand||newest;

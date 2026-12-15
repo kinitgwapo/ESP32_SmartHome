@@ -17,10 +17,16 @@ function bindHomeChart(context,render,live,tools=()=>()=>{},panelId=0) {
     try {chart.setOption(binding.show(),{notMerge:false,replaceMerge:['series','graphic']});failed=false;lastPaint=Date.now();}
     catch {if(!failed)console.warn('History redraw failed; retrying without interrupting live reception.');failed=true;}
   };
-  const dom=chart.getDom?.(),doc=dom?.ownerDocument;
+  const dom=chart.getDom?.(),doc=dom?.ownerDocument,win=doc?.defaultView;
   const down=()=>{dragging=true;},up=()=>{if(dragging){dragging=false;draw();}};
+  const hover=event=>{if(dragging&&event.buttons===0)up();};
+  const visibility=()=>{if(doc.hidden)up();};
   dom?.addEventListener?.('pointerdown',down);
-  doc?.addEventListener?.('pointerup',up);doc?.addEventListener?.('pointercancel',up);
+  // Capture release before canvas handlers can stop propagation. Losing focus
+  // or returning without a pressed button must also release a stranded gesture.
+  doc?.addEventListener?.('pointerup',up,true);doc?.addEventListener?.('pointercancel',up,true);
+  doc?.addEventListener?.('pointermove',hover,true);doc?.addEventListener?.('visibilitychange',visibility);
+  win?.addEventListener?.('blur',up);win?.addEventListener?.('pointerup',up,true);
   chart.__homeRedraw=draw;
   const removeTools=tools(context,panelId,'chart');
   const off=live.subscribe(draw);
@@ -31,7 +37,9 @@ function bindHomeChart(context,render,live,tools=()=>()=>{},panelId=0) {
   function dispose() {
     if(closed)return;closed=true;off();clearInterval(timer);removeTools();delete chart.__homeRedraw;
     dom?.removeEventListener?.('pointerdown',down);
-    doc?.removeEventListener?.('pointerup',up);doc?.removeEventListener?.('pointercancel',up);
+    doc?.removeEventListener?.('pointerup',up,true);doc?.removeEventListener?.('pointercancel',up,true);
+    doc?.removeEventListener?.('pointermove',hover,true);doc?.removeEventListener?.('visibilitychange',visibility);
+    win?.removeEventListener?.('blur',up);win?.removeEventListener?.('pointerup',up,true);
     if(chart.__homeLiveBinding===binding)delete chart.__homeLiveBinding;
   }
   binding.release=()=>{if(!alive())dispose();};
