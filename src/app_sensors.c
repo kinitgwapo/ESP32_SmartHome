@@ -79,9 +79,10 @@ static void sensor_task(void *argument)
         sample.mqtt_ready = atomic_load(&runtime->mqtt_ready);
         sample.acquired_us = esp_timer_get_time();
         struct timeval now;
-        gettimeofday(&now, NULL);
-        if (xEventGroupGetBits(runtime->events) & APP_TIME_READY)
+        if (xEventGroupGetBits(runtime->events) & APP_TIME_READY) {
+            gettimeofday(&now, NULL);
             sample.timestamp_us = (int64_t)now.tv_sec * 1000000 + now.tv_usec;
+        }
         sample.sequence = ++sequence;
         sample.dropped = atomic_load(&runtime->dropped);
         sample.invalid = atomic_load(&runtime->invalid);

@@ -17,6 +17,7 @@
 #include <inttypes.h>
 #include <stdio.h>
 #include <string.h>
+#include <sys/time.h>
 
 static const char *TAG = "network";
 static app_runtime_t *state;
@@ -49,7 +50,7 @@ static void connection_event(void *arg, esp_event_base_t base, int32_t id, void 
     }
 }
 
-static size_t collect_batch(char *body, size_t capacity, unsigned *records)
+static size_t collect_batch(char *body, size_t capacity, unsigned *records, int64_t *oldest_us)
 {
     size_t used = 0;
     *records = 0;
@@ -58,8 +59,10 @@ static size_t collect_batch(char *body, size_t capacity, unsigned *records)
     app_sample_t sample;
     while (*records < APP_BATCH_SIZE &&
            xQueueReceive(state->samples, &sample, 0) == pdTRUE) {
-        if (!sample.timestamp_us ||
-            esp_timer_get_time() - sample.acquired_us > APP_MAX_SAMPLE_AGE_US) {
+        struct timeval clock;
+        gettimeofday(&clock, NULL);
+        if (!app_prepare_timestamp(&sample, esp_timer_get_time(),
+                (int64_t)clock.tv_sec * 1000000 + clock.tv_usec, APP_MAX_SAMPLE_AGE_US)) {
             atomic_fetch_add(&state->dropped, 1);
             continue;
         }
@@ -70,6 +73,7 @@ static size_t collect_batch(char *body, size_t capacity, unsigned *records)
             ESP_LOGW(TAG, "Record rejected during serialization");
             continue;
         }
+        if (!*records) *oldest_us = sample.acquired_us;
         used += n;
         ++*records;
     }
@@ -115,12 +119,21 @@ static void transmit_task(void *unused)
         /* Wake on acquisition, not one second after the last HTTP request.
          * Peek leaves the first record for collect_batch to validate/drain. */
         app_sample_t pending;
-        xQueuePeek(state->samples, &pending, portMAX_DELAY);
+        if (xQueuePeek(state->samples, &pending, portMAX_DELAY) != pdTRUE) continue;
+        if (!(xEventGroupGetBits(state->events) & APP_WIFI_READY)) continue;
         unsigned records;
-        size_t size = collect_batch(body, sizeof(body), &records);
+        int64_t oldest_us = 0;
+        size_t size = collect_batch(body, sizeof(body), &records, &oldest_us);
         bool delivered = false;
         for (unsigned attempt = 0; records && attempt < 3; ++attempt) {
-            if (!(xEventGroupGetBits(state->events) & APP_WIFI_READY)) break;
+            // Keep the in-flight batch across a brief Wi-Fi outage. Check age
+            // against the oldest record before retrying the identical payload.
+            int64_t remaining = APP_MAX_SAMPLE_AGE_US -
+                                (esp_timer_get_time() - oldest_us);
+            if (remaining <= 0) break;
+            EventBits_t bits = xEventGroupWaitBits(state->events, APP_WIFI_READY,
+                pdFALSE, pdTRUE, pdMS_TO_TICKS(remaining / 1000));
+            if (!(bits & APP_WIFI_READY)) break;
             ESP_ERROR_CHECK(esp_http_client_set_post_field(client, body, size));
             int64_t started = esp_timer_get_time();
             esp_err_t err = esp_http_client_perform(client);
@@ -137,7 +150,7 @@ static void transmit_task(void *unused)
             ESP_LOGW("CLOUD", "SEND FAILED | HTTP:%d %s | attempt:%u/3 records:%u",
                      status, esp_err_to_name(err), attempt + 1, records);
             /* Redirects/configuration errors need correction, not infinite retries. */
-            if (err == ESP_OK && status >= 300 && status < 500 && status != 429) break;
+            if (err == ESP_OK && status >= 300 && status < 500 && status != 408 && status != 429) break;
             vTaskDelay(pdMS_TO_TICKS(250U << attempt));
         }
         if (records && !delivered) {

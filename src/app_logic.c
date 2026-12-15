@@ -77,6 +77,22 @@ bool app_dht11_pulses(const uint16_t *d, const uint8_t *levels, size_t count,
     return app_dht11_parse(d, levels, count, temperature, humidity) == DHT_OK;
 }
 
+/* Only reconstruct boot samples after SNTP has supplied a real UTC anchor.
+ * The monotonic counter and RAM queue share the same boot lifetime. */
+bool app_prepare_timestamp(app_sample_t *s, int64_t uptime_us, int64_t utc_us,
+                           int64_t max_age_us)
+{
+    if (!s || s->acquired_us < 0 || uptime_us < s->acquired_us ||
+        utc_us < 1700000000000000LL) return false;
+    int64_t age = uptime_us - s->acquired_us;
+    if (age > max_age_us) return false;
+    if (!s->timestamp_us) {
+        if (utc_us - age < 1700000000000000LL) return false;
+        s->timestamp_us = utc_us - age;
+    }
+    return s->timestamp_us >= 1700000000000000LL;
+}
+
 static bool valid_tag(const char *s)
 {
     if (!s || !*s) return false;

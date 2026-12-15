@@ -23,6 +23,8 @@ app_dht_result_t app_dht11_parse(const uint16_t *durations, const uint8_t *level
                                  size_t count, float *temperature, float *humidity);
 bool app_dht11_pulses(const uint16_t *durations, const uint8_t *levels,
                       size_t count, float *temperature, float *humidity);
+bool app_prepare_timestamp(app_sample_t *sample, int64_t uptime_us, int64_t utc_us,
+                           int64_t max_age_us);
 bool app_uri_component(char *output, size_t capacity, const char *input);
 bool app_unlock_valid(const char *topic, size_t topic_len, const char *payload,
                       size_t payload_len, size_t total_len, size_t offset,

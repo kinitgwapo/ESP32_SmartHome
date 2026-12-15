@@ -17,6 +17,7 @@ static QueueHandle_t commands;
 static TaskHandle_t mqtt_manager_handle;
 static esp_mqtt_client_handle_t client;
 static app_runtime_t *door_runtime;
+static atomic_bool connected;
 #define MQTT_CONNECTED_NOTIFY BIT0
 #define POSITION_NOTIFY BIT1
 
@@ -75,12 +76,21 @@ static void mqtt_event(void *arg, esp_event_base_t base, int32_t id, void *data)
     (void)base;
     esp_mqtt_event_handle_t event = data;
     if (id == MQTT_EVENT_CONNECTED) {
+        atomic_store(&connected, true);
         atomic_store(&door_runtime->mqtt_ready, false);
         xTaskNotify(mqtt_manager_handle, MQTT_CONNECTED_NOTIFY, eSetBits);
     } else if (id == MQTT_EVENT_DISCONNECTED) {
+        atomic_store(&connected, false);
         atomic_store(&door_runtime->mqtt_ready, false);
         ESP_LOGW(TAG, "MQTT disconnected; automatic reconnect enabled");
     } else if (id == MQTT_EVENT_SUBSCRIBED) {
+        // An MQTT 3 SUBACK can explicitly refuse the requested subscription.
+        if (!atomic_load(&connected) ||
+            (event->data && event->data_len > 0 && (uint8_t)event->data[0] >= 0x80)) {
+            atomic_store(&door_runtime->mqtt_ready, false);
+            ESP_LOGW(TAG, "Command subscription unavailable");
+            return;
+        }
         atomic_store(&door_runtime->mqtt_ready, true);
         ESP_LOGI(TAG, "MQTT command subscription acknowledged");
     } else if (id == MQTT_EVENT_DATA) {
@@ -112,24 +122,31 @@ static void mqtt_manager(void *argument)
         .network.timeout_ms = 3000,
         .session.keepalive = 15,
     };
-    client = esp_mqtt_client_init(&config);
-    if (!client) {
-        ESP_LOGE(TAG, "MQTT allocation failed; door remains at resting position");
-        vTaskDelete(NULL);
-        return;
-    }
-    ESP_ERROR_CHECK(esp_mqtt_client_register_event(client, ESP_EVENT_ANY_ID, mqtt_event, NULL));
-    ESP_ERROR_CHECK(esp_mqtt_client_start(client));
+    // Keep the notification target alive even if allocation fails at boot.
     for (;;) {
-        uint32_t notifications;
-        xTaskNotifyWait(0, UINT32_MAX, &notifications, portMAX_DELAY);
-        /* Subscribe outside the MQTT callback, including after reconnection. */
-        if (notifications & MQTT_CONNECTED_NOTIFY) {
+        client = esp_mqtt_client_init(&config);
+        if (client && esp_mqtt_client_register_event(client, ESP_EVENT_ANY_ID,
+                mqtt_event, NULL) == ESP_OK && esp_mqtt_client_start(client) == ESP_OK)
+            break;
+        if (client) esp_mqtt_client_destroy(client);
+        client = NULL;
+        ESP_LOGW(TAG, "MQTT startup failed; retrying in 10 seconds");
+        vTaskDelay(pdMS_TO_TICKS(10000));
+    }
+    for (;;) {
+        uint32_t notifications = 0;
+        // A lost SUBACK need not wait for the next Wi-Fi disconnect.
+        bool waiting = atomic_load(&connected) && !atomic_load(&runtime->mqtt_ready);
+        BaseType_t notified = xTaskNotifyWait(0, UINT32_MAX, &notifications,
+            waiting ? pdMS_TO_TICKS(10000) : portMAX_DELAY);
+        if (!atomic_load(&connected)) continue;
+        if ((notifications & MQTT_CONNECTED_NOTIFY) ||
+            (!notified && !atomic_load(&runtime->mqtt_ready))) {
             int message = esp_mqtt_client_subscribe_single(client, APP_COMMAND_TOPIC, 1);
-            if (message < 0) ESP_LOGW(TAG, "Subscribe failed; reconnect will retry");
-            else ESP_LOGI(TAG, "Subscribed to %s", APP_COMMAND_TOPIC);
+            if (message < 0) ESP_LOGW(TAG, "Subscribe failed; retrying in 10 seconds");
+            else ESP_LOGI(TAG, "Requested subscription to %s", APP_COMMAND_TOPIC);
         }
-        publish_position();
+        if (notified) publish_position();
     }
 }
 

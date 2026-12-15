@@ -58,8 +58,26 @@ static void test_sensor_and_record_boundaries(void)
     assert(strcmp(buffer, "test%2Fbucket%3Fx%3D1") == 0);
 }
 
+static void test_boot_samples(void)
+{
+    const int64_t utc = 1797123456789000LL, ttl = 60000000;
+    app_sample_t sample = {.acquired_us = 2000000};
+    assert(!app_prepare_timestamp(NULL, 5000000, utc, ttl));
+    assert(!app_prepare_timestamp(&sample, 5000000, 0, ttl));
+    assert(!app_prepare_timestamp(&sample, 1000000, utc, ttl));
+    assert(!app_prepare_timestamp(&sample, 62000001, utc, ttl));
+    assert(sample.timestamp_us == 0);
+    assert(app_prepare_timestamp(&sample, 5000000, utc, ttl));
+    assert(sample.timestamp_us == utc - 3000000);
+    // Retries never change the record identity.
+    assert(app_prepare_timestamp(&sample, 62000000, utc + 58000000, ttl));
+    assert(sample.timestamp_us == utc - 3000000);
+    assert(!app_prepare_timestamp(&sample, 62000001, utc + 58000001, ttl));
+}
+
 int main(void)
 {
+    test_boot_samples();
     char display[128];
     app_sample_t displayed = {.sequence = 25, .temperature = 30.8f, .humidity = 83,
         .dht_valid = true, .light_valid = true, .light = true, .light_raw = 2300};

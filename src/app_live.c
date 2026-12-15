@@ -57,6 +57,11 @@ static void live_task(void *argument)
         } else {
             ESP_LOGW("LIVE", "Push failed: HTTP:%d %s; next attempt uses newest sample",
                      status, esp_err_to_name(result));
+            if (result == ESP_OK && (status == 401 || status == 403)) {
+                ESP_LOGW("LIVE", "Check device token permissions or expiry. Influx logging continues.");
+                vTaskDelay(pdMS_TO_TICKS(60000));
+                continue;
+            }
             if (failures < 4) ++failures;
             vTaskDelay(pdMS_TO_TICKS(500U << failures));
         }
