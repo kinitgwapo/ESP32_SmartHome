@@ -44,7 +44,7 @@ values apply to the dividers tested on December 15, 2026.
 | --- | ---: | ---: | ---: |
 | Kitchen | 1103 | 2775 | 2048 |
 | Bedroom | 985 | 2896 | 2048 |
-| Bathroom | 0 | 964.5 | 541 (provisional) |
+| Bathroom | 3149 | Pending after rewiring | 3679 (estimated) |
 | Living room S3 | 2894 | 4095 | 3567 |
 
 The two reference boards averaged 1044 in room light and 2835.5 under
@@ -57,12 +57,15 @@ fraction = (2048 - 1044) / (2835.5 - 1044)
 cutoff = round(room_median + fraction * (flash_median - room_median))
 ```
 
-The room medians use 60 samples per board. The flashlight medians use
-six or seven consecutive samples per board. The S3 reached the ADC maximum.
-Bathroom read zero on the first pass. Its estimate uses the first six
-readings from the repeat pass before the signal fell away. It also jumped
-to 4095 with the flashlight off. Check the divider and connections if
-that repeats. No cutoff can distinguish two conditions that both read zero.
+Kitchen, Bedroom and Living room each use 60 room readings and six or
+seven flashlight readings. The S3 reached the ADC maximum.
+
+After the Bathroom wiring correction, 240 readings in the same room
+ranged from 2830 to 3479. The old cutoff of 541 classified all of them
+as bright. Using 3149 as the baseline and the ADC ceiling of 4095 as a
+temporary upper bound gives 3679. Replace 4095 in this calculation with
+a measured flashlight median when available. The raw ADC counts still
+come directly from each board. Only the bright/below decision changes.
 
 To repeat the test, record steady room light for one minute. Then hold
 the same flashlight 15 cm from each sensor for 15 seconds, one at a time.

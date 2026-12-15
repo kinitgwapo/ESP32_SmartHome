@@ -1,6 +1,19 @@
 # Steady acquisition and dashboard verification
 
-## December 15, 2026 · Light calibration retest
+## December 15, 2026 · Bathroom after rewiring
+
+Between 13:06:47 and 13:10:46 SGT, 240 Bathroom samples ranged from
+2830 to 3479 with a median of 3149. The old 541 cutoff was below the
+entire range. The [new estimate](FIRMWARE_GUIDE.md#matching-the-light-indicators)
+uses the ADC maximum until a new bright reference is measured.
+
+Only Bathroom was flashed. COM5 passed flash verification and reported
+GPIO34 with a cutoff of 3679. All 39 startup light values and states
+matched InfluxDB. Between 13:15:30 and 13:17:46 SGT, all four boards
+reported below threshold for all 137 readings per room. This checks
+agreement in room light. The bright transition still needs a physical test.
+
+## December 15, 2026 · Light calibration before rewiring
 
 The [calibration table](FIRMWARE_GUIDE.md#matching-the-light-indicators)
 records the bench measurements. Both uploads passed flash verification.
