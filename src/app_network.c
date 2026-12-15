@@ -4,7 +4,7 @@
 #include "app_portal.h"
 #include "esp_crt_bundle.h"
 #include "esp_event.h"
-#include "esp_http_client.h"
+#include "app_http_post.h"
 #include "esp_log.h"
 #include "esp_mac.h"
 #include "esp_netif.h"
@@ -134,10 +134,9 @@ static void transmit_task(void *unused)
             EventBits_t bits = xEventGroupWaitBits(state->events, APP_WIFI_READY,
                 pdFALSE, pdTRUE, pdMS_TO_TICKS(remaining / 1000));
             if (!(bits & APP_WIFI_READY)) break;
-            ESP_ERROR_CHECK(esp_http_client_set_post_field(client, body, size));
             int64_t started = esp_timer_get_time();
-            esp_err_t err = esp_http_client_perform(client);
-            int status = esp_http_client_get_status_code(client);
+            int status;
+            esp_err_t err = app_http_post(client, body, (int)size, &status);
             if (err == ESP_OK && status == 204) {
                 if (successful_batches++ % 10 == 0 || previous_failure)
                     ESP_LOGI("CLOUD", "DELIVERED | HTTP:204 records:%u | send:%" PRId64 "ms | batches:%u",
@@ -151,7 +150,7 @@ static void transmit_task(void *unused)
                      status, esp_err_to_name(err), attempt + 1, records);
             /* Redirects/configuration errors need correction, not infinite retries. */
             if (err == ESP_OK && status >= 300 && status < 500 && status != 408 && status != 429) break;
-            vTaskDelay(pdMS_TO_TICKS(250U << attempt));
+            if (attempt < 2) vTaskDelay(pdMS_TO_TICKS(250U << attempt));
         }
         if (records && !delivered) {
             atomic_fetch_add(&state->dropped, records);

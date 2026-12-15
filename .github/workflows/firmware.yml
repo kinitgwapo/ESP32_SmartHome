@@ -56,6 +56,10 @@ jobs:
           -I include src/app_logic.c tests/test_logic.c -o tests/logic_tests
       - name: Run analyzed tests
         run: ./tests/logic_tests
+      - name: Verify HTTP retries cannot acknowledge the wrong sample
+        run: |
+          gcc -std=c11 -Wall -Wextra -Werror -fanalyzer -I tests/fakes -I include tests/test_http_post.c -o /tmp/http_post_tests
+          /tmp/http_post_tests
       - name: Compile memory and undefined behavior checks
         run: >-
           gcc -std=c11 -Wall -Wextra -Werror

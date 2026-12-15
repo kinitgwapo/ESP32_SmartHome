@@ -2,7 +2,7 @@
 #include "app_logic.h"
 #include "app_runtime.h"
 #include "esp_crt_bundle.h"
-#include "esp_http_client.h"
+#include "app_http_post.h"
 #include "esp_log.h"
 #include "esp_timer.h"
 #include "esp_wifi.h"
@@ -42,10 +42,9 @@ static void live_task(void *argument)
         int rssi = esp_wifi_sta_get_ap_info(&ap) == ESP_OK ? ap.rssi : -127;
         int length = app_format_live_record(body, sizeof(body), APP_ROOM, APP_DEVICE_ID, &sample, rssi);
         if (length < 0) continue;
-        ESP_ERROR_CHECK(esp_http_client_set_post_field(client, body, length));
         int64_t started = esp_timer_get_time();
-        esp_err_t result = esp_http_client_perform(client);
-        int status = esp_http_client_get_status_code(client);
+        int status;
+        esp_err_t result = app_http_post(client, body, length, &status);
         if (result == ESP_OK && status >= 200 && status < 300) {
             if (sent++ % 10 == 0 || failures)
                 ESP_LOGI("LIVE", "PUSHED #%" PRIu32 " | HTTP:%d send:%" PRId64 "ms age:%" PRId64 "ms skipped:%" PRIu32,
