@@ -7,6 +7,7 @@ typedef struct {
     float temperature, humidity;
     int light_raw;
     bool light, motion, dht_valid, light_valid;
+    bool temperature_valid, humidity_valid;
     bool servo_ready, servo_unlocked, mqtt_ready;
     int64_t timestamp_us, acquired_us;
     uint32_t sequence, dropped, invalid;
@@ -17,7 +18,7 @@ bool app_door_update(app_door_state_t *door, int64_t now, bool unlock, int64_t h
 
 bool app_dht11_decode(const uint8_t bytes[5], float *temperature, float *humidity);
 typedef enum {
-    DHT_OK, DHT_NO_RESPONSE, DHT_TIMING, DHT_CHECKSUM, DHT_RANGE
+    DHT_OK, DHT_NO_RESPONSE, DHT_TIMING, DHT_CHECKSUM, DHT_RANGE, DHT_TEMP_ONLY, DHT_RH_ONLY
 } app_dht_result_t;
 app_dht_result_t app_dht11_parse(const uint16_t *durations, const uint8_t *levels,
                                  size_t count, float *temperature, float *humidity);

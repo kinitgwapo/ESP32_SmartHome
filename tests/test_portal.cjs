@@ -31,6 +31,15 @@ async function main() {
   assert(calls.every(c => c.options.cache === 'no-store'));
   const rejected = createClient(async () => response({ error: 'Unauthorized' }, 401), 'admin', 'wrong');
   await assert.rejects(rejected.status(), /setup password/i);
+  const plain401 = createClient(async () => ({
+    status: 401, ok: false, json: async () => { throw new SyntaxError(); }
+  }), 'admin', 'wrong');
+  await assert.rejects(plain401.status(), /setup password/i);
+  let polls = 0;
+  const waiting = createClient(async () => response({
+    state: 'connected', ssid: 'Home', ip: ++polls === 1 ? '0.0.0.0' : '192.168.1.20'
+  }), 'admin', 'test', async () => {});
+  assert.equal((await waiting.waitConnected('Home')).ip, '192.168.1.20');
   const broken = createClient(async () => response({ error: 'Scan failed' }, 500), 'admin', 'private');
   await assert.rejects(broken.scan(), /Scan failed/);
   const offline = createClient(async () => { throw new TypeError('Failed to fetch'); }, 'admin', 'private');

@@ -133,6 +133,24 @@ int main(void)
     assert(t == 26 && h == 55);
     pulses[83] = 70;
     assert(app_dht11_parse(pulses + 2, levels + 2, 82, &t, &h) == DHT_OK);
+    const uint8_t partial[][5] = {{98,0,29,5,132},{65,0,52,0,117},{0,0,0,0,0}};
+    const app_dht_result_t expected[] = {DHT_TEMP_ONLY, DHT_RH_ONLY, DHT_RANGE};
+    for (int i = 0; i < 3; i++) {
+        for (size_t bit = 0; bit < 40; bit++)
+            pulses[5 + 2 * bit] = partial[i][bit/8] & (1 << (7-bit%8)) ? 70 : 27;
+        t = h = NAN;
+        assert(app_dht11_parse(pulses, levels, 84, &t, &h) == expected[i]);
+        assert(i == 0 ? t == 29.5f : isnan(t));
+        assert(i == 1 ? h == 65 : isnan(h));
+        app_sample_t part = {.temperature=t, .humidity=h, .temperature_valid=isfinite(t),
+            .humidity_valid=isfinite(h), .timestamp_us=1797123456789000LL};
+        char record[384];
+        assert(app_format_record(record, sizeof(record), "kitchen", "k1", &part, -50)>0);
+        assert((strstr(record, "temperature=")!=NULL) == (i==0));
+        assert((strstr(record, "humidity=")!=NULL) == (i==1));
+        assert((strstr(record, "dht_partial=true")!=NULL) == (i!=2));
+        assert(!strstr(record, "nan"));
+    }
     pulses[5] = 1;
     assert(!app_dht11_pulses(pulses, levels, 84, &t, &h));
     const char *topic = "group/livingroom/door/set";

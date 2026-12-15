@@ -41,8 +41,11 @@ DHT11 data needs an external pull-up to 3.3 V, typically 4.7..10 kOhm, unless
 the sensor board already provides one. The internal pull-up is only a fallback.
 Use a power supply compatible with the exact sensor module. The firmware
 accepts checksum-valid DHT11 values within 0..50 C and 20..90% RH. Values
-outside this conservative operating range are flagged invalid, not replaced
-with old readings. Sensor substitution and accuracy limitations belong in the
+outside this conservative operating range are flagged invalid. If a
+checksum-verified, well-formed frame has only one usable value, the node
+sends that value with `dht_partial=true` and `dht_valid=false`. A bad
+checksum or missing response leaves both climate fields absent. The serial
+log identifies the failing channel. The invalid count includes partial frames. Sensor substitution and accuracy limitations belong in the
 final submission.
 
 Use a separate adequately rated servo supply if needed, with a common ground
@@ -165,12 +168,14 @@ hold time still limits physical event resolution.
 RMT hardware captures DHT11 pulses, including the host start pulse. The sensor
 task yields for the 20 ms start pulse and then waits for an RMT completion
 notification. It does not disable interrupts for the full DHT transaction.
-The 25 ms RMT stop threshold permits capture of the start pulse; this adds
+The 30 ms RMT stop threshold permits capture of the start pulse and adds
 bounded acquisition latency without blocking the door or network tasks.
 
 The 60-entry sample queue preserves about one minute of measurements. A full
-queue discards its oldest record and increments a counter. The uploader skips
-records acquired before UTC was known or more than 60 seconds ago. HTTP has
+queue discards its oldest record and increments a counter. Once SNTP synchronizes, the uploader estimates UTC for recent boot
+samples by subtracting elapsed monotonic time from the synchronized clock.
+Samples older than 60 seconds are discarded. A short Wi-Fi outage preserves
+an in-flight batch until its oldest record reaches the retry cutoff. HTTP has
 a 3-second socket timeout and at most three attempts per batch, with backoff.
 DNS/TLS and Internet behavior still prevent a hard timing guarantee. Failed
 batches are counted as dropped, rather than retried forever ahead of new data.
@@ -181,6 +186,11 @@ one-second sleep after a successful request. Grafana Live has a separate
 one-entry queue: acquisition overwrites it with the newest sample. A slow Live
 request therefore cannot block sensing or fill the Influx history queue.
 Live skips samples over three seconds old and uses bounded failure backoff.
+Use a separate Grafana service account with the Live writer role for
+`APP_GRAFANA_TOKEN`. Keep it in the ignored local header. On HTTP 401 or
+403, check expiry and permissions. The device waits one minute before
+trying Live again. InfluxDB uploads continue. Renew the device token and
+reflash before expiration to maintain Live updates.
 Its HTTPS client has a 2.5-second socket timeout and validates certificates.
 DNS/TLS scheduling can still exceed a socket timeout or delay delivery.
 

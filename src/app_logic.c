@@ -65,8 +65,26 @@ app_dht_result_t app_dht11_parse(const uint16_t *d, const uint8_t *levels, size_
         }
         if (!valid) continue;
         if (app_dht11_decode(bytes, temperature, humidity)) return DHT_OK;
-        reason = (uint8_t)(bytes[0] + bytes[1] + bytes[2] + bytes[3]) == bytes[4]
-            ? DHT_RANGE : DHT_CHECKSUM;
+        if ((uint8_t)(bytes[0] + bytes[1] + bytes[2] + bytes[3]) != bytes[4]) {
+            reason = DHT_CHECKSUM;
+            continue;
+        }
+        reason = DHT_RANGE;
+        // A partial reading still needs a well-formed, checksum-verified
+        // nonzero frame. Never treat an empty frame as a zero temperature.
+        if (!temperature || !humidity || bytes[1] > 9 || bytes[3] > 9 ||
+            bytes[0] > 100 || bytes[2] > 60 || !(bytes[0] || bytes[1] || bytes[2] || bytes[3]))
+            continue;
+        float t = bytes[2] + bytes[3] * 0.1f;
+        float h = bytes[0] + bytes[1] * 0.1f;
+        if (t <= 50 && h > 0 && h <= 100) {
+            *temperature = t;
+            return DHT_TEMP_ONLY;
+        }
+        if (h >= 20 && h <= 90) {
+            *humidity = h;
+            return DHT_RH_ONLY;
+        }
     }
     return reason;
 }
@@ -74,7 +92,12 @@ app_dht_result_t app_dht11_parse(const uint16_t *d, const uint8_t *levels, size_
 bool app_dht11_pulses(const uint16_t *d, const uint8_t *levels, size_t count,
                       float *temperature, float *humidity)
 {
-    return app_dht11_parse(d, levels, count, temperature, humidity) == DHT_OK;
+    float t, h;
+    if (!temperature || !humidity || app_dht11_parse(d, levels, count, &t, &h) != DHT_OK)
+        return false;
+    *temperature = t;
+    *humidity = h;
+    return true;
 }
 
 /* Only reconstruct boot samples after SNTP has supplied a real UTC anchor.
@@ -127,6 +150,10 @@ int app_format_sample(char *buffer, size_t capacity, const app_sample_t *s)
     if (s->dht_valid && isfinite(s->temperature) && isfinite(s->humidity))
         snprintf(climate, sizeof(climate), "TEMP:%4.1f C | RH:%4.1f%%",
                  (double)s->temperature, (double)s->humidity);
+    else if (s->temperature_valid && isfinite(s->temperature))
+        snprintf(climate, sizeof(climate), "TEMP:%4.1f C | RH:INVALID", (double)s->temperature);
+    else if (s->humidity_valid && isfinite(s->humidity))
+        snprintf(climate, sizeof(climate), "TEMP:INVALID | RH:%4.1f%%", (double)s->humidity);
     if (s->light_valid)
         snprintf(light, sizeof(light), "LIGHT:%s %d", s->light ? "BRIGHT" : "DARK", s->light_raw);
     int n = snprintf(buffer, capacity, "#%05" PRIu32 " | %s | PIR:%s | %s",
@@ -152,13 +179,20 @@ int app_format_record(char *buffer, size_t capacity, const char *room,
 {
     if (!buffer || !s || !capacity || !valid_tag(room) || !valid_tag(device) ||
         s->timestamp_us < 1700000000000000LL) return -1;
-    if (s->dht_valid && (!isfinite(s->temperature) || !isfinite(s->humidity) ||
-        s->temperature < 0 || s->temperature > 50 ||
-        s->humidity < 20 || s->humidity > 90)) return -1;
+    bool temp = s->dht_valid || s->temperature_valid;
+    bool rh = s->dht_valid || s->humidity_valid;
+    if (temp && (!isfinite(s->temperature) || s->temperature < 0 || s->temperature > 50))
+        return -1;
+    if (rh && (!isfinite(s->humidity) || s->humidity < 20 || s->humidity > 90))
+        return -1;
     char dht[80] = "", light[64] = "", servo[80] = "";
-    if (s->dht_valid)
-        snprintf(dht, sizeof(dht), ",temperature=%.1f,humidity=%.1f",
-                 (double)s->temperature, (double)s->humidity);
+    if (temp)
+        snprintf(dht, sizeof(dht), ",temperature=%.1f", (double)s->temperature);
+    if (rh) {
+        size_t used = strlen(dht);
+        snprintf(dht + used, sizeof(dht) - used, ",humidity=%.1f", (double)s->humidity);
+    }
+    if (temp != rh) strcat(dht, ",dht_partial=true");
     if (s->light_valid)
         snprintf(light, sizeof(light), ",light=%di,light_raw=%di", s->light, s->light_raw);
     if (s->servo_ready && !strcmp(room, "livingroom"))

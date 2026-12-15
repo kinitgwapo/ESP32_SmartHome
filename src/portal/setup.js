@@ -6,7 +6,7 @@
     if (!bytes || bytes > 32) throw new Error('Network name must contain 1–32 bytes. Spaces count.');
     const passwordBytes = new TextEncoder().encode(password).length;
     if (password && !/^[a-f0-9]{64}$/i.test(password) && (passwordBytes < 8 || passwordBytes > 63))
-      throw new Error('Wi-Fi password must contain 8–63 characters, or 64 hexadecimal digits.');
+      throw new Error('Wi-Fi password must contain 8–63 bytes, or 64 hexadecimal digits.');
   }
   function createClient(fetcher, username, password, delay = sleep) {
     const encoded = new TextEncoder().encode(`${username}:${password}`);
@@ -21,8 +21,8 @@
           headers: { Authorization: authorization, 'Content-Type': 'application/json' },
           ...(body === undefined ? {} : { body: JSON.stringify(body) })
         });
-        const data = await res.json().catch(() => { throw new Error('The ESP32 returned an incomplete reply. Try again.'); });
         if (res.status === 401) throw new Error('Incorrect setup password. Unlock the setup page again.');
+        const data = await res.json().catch(() => { throw new Error('The ESP32 returned an incomplete reply. Try again.'); });
         if (!res.ok) throw new Error(data.error || `ESP32 request failed (${res.status}).`);
         return data;
       } catch (error) {
@@ -59,7 +59,7 @@
         const deadline = Date.now() + 45000;
         for (let n = 0; n < 45 && Date.now() < deadline; n++) {
           const status = await request('/status');
-          if (status.state === 'connected' && status.ssid === ssid && status.ip) return status;
+          if (status.state === 'connected' && status.ssid === ssid && status.ip && status.ip !== '0.0.0.0') return status;
           await delay(1000);
         }
         throw new Error('Connection was not confirmed. Check the Wi-Fi password and 2.4 GHz signal, then retry.');

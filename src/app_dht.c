@@ -47,18 +47,16 @@ esp_err_t app_dht_init(int pin)
 
 esp_err_t app_dht_read(float *temperature, float *humidity)
 {
-    /* Arm RX just before release. Scheduler delays during the host start
-       pulse can no longer exhaust the RMT idle timeout. */
+    // Include the initial falling edge so an unanswered host pulse can
+    // be distinguished from a missing input path. Leave timing headroom.
     rmt_receive_config_t config = {
-        .signal_range_min_ns = 1000, .signal_range_max_ns = 25000000,
+        .signal_range_min_ns = 1000, .signal_range_max_ns = 30000000,
     };
     xQueueReset(completed);
+    ESP_RETURN_ON_ERROR(rmt_receive(receiver, symbols, sizeof(symbols), &config), "DHT", "Arm RX");
     ESP_RETURN_ON_ERROR(gpio_set_level(data_pin, 0), "DHT", "Start pulse");
     vTaskDelay(pdMS_TO_TICKS(20) + 1);
-    esp_err_t err = rmt_receive(receiver, symbols, sizeof(symbols), &config);
-    // Always release the open-drain line, even when the receiver was busy.
     ESP_RETURN_ON_ERROR(gpio_set_level(data_pin, 1), "DHT", "Release bus");
-    if (err != ESP_OK) return err;
     size_t count;
     if (xQueueReceive(completed, &count, pdMS_TO_TICKS(80)) != pdTRUE) {
         ESP_RETURN_ON_ERROR(rmt_disable(receiver), "DHT", "RX stop");
@@ -76,7 +74,8 @@ esp_err_t app_dht_read(float *temperature, float *humidity)
     }
     static unsigned failures;
     static const char *const reasons[] = {
-        "OK", "no response", "short frame or pulse timing", "checksum", "out of range"
+        "OK", "no response", "short frame or pulse timing", "checksum", "out of range",
+        "humidity outside 20-90% RH", "temperature outside 0-50 C"
     };
     while (pulses && !durations[pulses - 1]) --pulses;
     app_dht_result_t result = app_dht11_parse(durations, levels, pulses, temperature, humidity);

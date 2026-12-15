@@ -51,6 +51,8 @@ static void sensor_task(void *argument)
         app_sample_t sample = {.temperature = NAN, .humidity = NAN};
         esp_err_t result = app_dht_read(&sample.temperature, &sample.humidity);
         sample.dht_valid = result == ESP_OK;
+        sample.temperature_valid = isfinite(sample.temperature);
+        sample.humidity_valid = isfinite(sample.humidity);
         if (!sample.dht_valid) {
             atomic_fetch_add(&runtime->invalid, 1);
             if (result != ESP_ERR_INVALID_RESPONSE && (dht_was_valid || sequence % 10 == 0))
