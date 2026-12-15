@@ -1,6 +1,124 @@
 # Steady acquisition and dashboard verification
 
-## December 15, 2026 · Four rooms and Grafana v65
+## December 15, 2026 · Updated firmware on all four boards
+
+The [build and test run](https://github.com/kinitgwapo/ESP32_SmartHome/actions/runs/49460401903)
+passed the host checks and all four firmware targets at `4ba99ca`. This
+revision includes the HTTP retry fix from `9f49b4b`. Each USB upload passed
+flash hash verification. Each board then identified itself by room and
+sent 39 serial readings that matched InfluxDB by sequence, approximate
+capture time, temperature, humidity, motion and raw light.
+
+| Room | USB at upload | Clock synchronized after boot | Startup matches |
+| --- | --- | ---: | ---: |
+| Kitchen | COM3 | 3.127 s | 39/39 |
+| Bathroom | COM5 | 15.121 s | 39/39 |
+| Bedroom | COM16 | 3.911 s | 39/39 |
+| Living room (S3) | COM10 | 6.570 s | 39/39 |
+
+An earlier Bedroom boot had an IP address but never acquired UTC during
+the observation. Its 60-sample queue filled and it dropped 70 readings
+by 130 seconds. The revised firmware rotates time servers while waiting
+for the first synchronization. The successful reboots verify startup.
+The tests did not deliberately block the primary server to force failover.
+
+Bathroom moved from COM11 to COM5. All 11 readings captured on COM5
+matched the Bathroom stream before flashing. Bedroom moved to a power
+brick for the combined test. Bathroom retried Wi-Fi, briefly queued data
+and saw a timeout on each upload path at startup. Its first 39 samples
+still reached storage. The S3 had two invalid DHT11 pairs at 12:08:34
+and 12:08:50 SGT before the combined test.
+
+### Five minutes on the updated firmware
+
+From **12:11:45 to 12:16:45 SGT** (end excluded), InfluxDB stored 1,200
+consecutive readings with valid temperature and humidity. Every board
+reported zero drops. The S3 reported MQTT and servo ready on all 300
+samples. This is a software readiness check. No door command was issued.
+
+| Room | Sequence | Valid DHT11 pairs | Max interval | Raw light | Samples with motion |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Kitchen | 397–696 | 300 | 1.002 s | 951–1142 | 12 |
+| Bathroom | 16–315 | 300 | 1.001 s | 0–259 | 0 |
+| Bedroom | 127–426 | 300 | 1.001 s | 848–1002 | 40 |
+| Living room | 325–624 | 300 | 1.001 s | 3068–3194 | 52 |
+
+Motion counts represent samples, so a single movement may span several.
+Bathroom stayed below the light threshold and its PIR stayed clear. For
+the demo, verify both with a light change and a walk past the sensor.
+
+### Serial and browser checks after all four uploads
+
+The simultaneous USB capture covered Kitchen (210 samples), Bathroom
+(210) and the living-room S3 (211). All 631 matched InfluxDB, including
+motion and raw light. These logs contained seven HTTP timeout warnings
+across the storage and Live paths. All three reported network ready at
+the end of the capture. Bedroom ran on external power, so its readings
+were checked through InfluxDB and Grafana.
+
+Chrome loaded the published v65 dashboard with a rolling 15-minute range
+and five-second refresh. From 12:12:00 to 12:14:28 SGT, each of the four
+Room light timestamps advanced at every check. Light threshold history
+redrew on all 30 checks, including after scrolling away and back. There
+were no page errors or manual reloads. All 120 browser samples matched
+the stored timestamp, DHT validity, raw light, temperature and humidity.
+
+The median age of the latest Live sample in the browser ranged from
+0.512 to 0.594 seconds across rooms. The oldest sample was 8.033 seconds
+old in Kitchen. These are observations of the shared browser data, not a
+guaranteed latency for individual readings. On the history chart, one solid
+bar can cover the entire two-minute view if the light remains on the same
+side of the threshold. Check **Latest** and **Last sample** for freshness.
+
+## December 15, 2026 · Five minutes after sensor recovery
+
+Bathroom began sending valid temperature and humidity again at 11:49:14 SGT.
+The living-room S3 followed at 11:50:25. Its first 65 captured serial samples
+after recovery matched InfluxDB. The cause of the earlier dropouts remains
+unconfirmed.
+
+From **11:50:35 to 11:55:35 SGT** (end excluded) the four devices recorded
+1,200 consecutive room samples in total. All 1,200 had complete DHT11 pairs.
+The longest interval between acquisitions was 1.001 seconds. No drop
+counter increased. The S3 reported MQTT ready on every sample.
+
+| Room | Sequence | Temperature (°C) | Humidity (% RH) | Raw light | Serial matches |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Kitchen | 2973–3272 | 30.8–31.3 | 85–86 | 929–1125 | 131/131 |
+| Bathroom | 645–944 | 30.5–31.1 | 70–71.5 | 0–299 | Cloud only |
+| Bedroom | 2637–2936 | 30.8–31.3 | 70–71 | 112–679 | 133/133 |
+| Living room | 980–1279 | 32.8–33.3 | 82–84 | 3091–3230 | 133/133 |
+
+Chrome monitored the published v65 dashboard from 11:52:07 to 11:54:35.
+All 120 room snapshots matched the corresponding stored temperature, humidity,
+validity and raw light values. The light panel redrew at all 30 checks with
+no page errors. No room timestamp moved backward. The living-room table
+timestamp repeated once. The browser used the InfluxDB backup for four S3
+snapshots and resumed Live without reloading. The oldest observed S3 sample
+in the browser's shared stream cache was 8.159 seconds old.
+
+### Timeout handling
+
+This run used the boards' previously installed firmware. COM10 reported
+repeated HTTP timeouts followed by a Live success with 25 skipped sequence
+numbers. The database still had the full sequence. In the installed ESP-IDF
+client, a header timeout can leave the client waiting for the previous
+response. Replacing the body alone can then misattribute the next success.
+
+Commit `9f49b4b` closes unfinished requests before the next write, keeps
+completed connections reusable, and tests both latest-only Live delivery
+and a retry of an unchanged, timestamped database batch. Run the isolated
+test from the repository root with GCC.
+
+```sh
+gcc -std=c11 -Wall -Wextra -Werror -I tests/fakes -I include tests/test_http_post.c -o tests/logic_tests
+./tests/logic_tests
+```
+
+The simulated timeout checks request handling. The 11:50 run predates the
+firmware change. The updated hardware results are at the top of this page.
+
+## Earlier December 15 run · Four rooms and Grafana v65
 
 InfluxDB recorded 1,200 samples between 11:11:12 and 11:16:12 SGT
 (end excluded). Each room contributed 300 consecutive sequence numbers.
