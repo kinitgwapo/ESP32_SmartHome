@@ -26,6 +26,7 @@ requires access to the group's Grafana instance.
 | 4 | PIR modules | Digital motion input |
 | 4 each | Bare photoresistor and 10 kΩ resistor | Light voltage divider |
 | 1 | Tower Pro SG90 | Demonstration lock on GPIO16 of the S3 |
+| 1 set | 5 V active buzzer, 2N2222A, base resistor and protection as required | [Shared temperature alert on S3 GPIO5](docs/BUZZER.md) |
 | As needed | Breadboards, jumpers, USB data cables, board power and a suitable 5 V servo supply | Independent nodes, with the servo and S3 sharing ground |
 | As needed | DHT data pull-ups to 3V3 | Only when the module lacks one |
 
@@ -109,6 +110,7 @@ notifications and the return deadline take priority over network work.
 | influx | 3 | 12288 | Uploads when data is ready, up to ten queued records per request |
 | grafana_live | 3 | 12288 | Optional, uploads the latest sample as it becomes available |
 | mqtt_setup | 3 | 4096 | S3, starts MQTT, resubscribes and publishes target changes |
+| buzzer | 3 | 3072 | S3, waits for temperature alerts and simulation commands from any room |
 | clock_retry | 2 | 4096 | Switches time servers after 15 s, then 60 s after the first round, exits on sync |
 
 The Wi-Fi and time event bits let network tasks wait while local sampling runs.

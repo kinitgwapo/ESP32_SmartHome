@@ -63,7 +63,10 @@ It uses room labels and accepts both living-room tag spellings.
 has stopped evaluating it. The padlock is separate and shows the S3's last
 reported servo target. A high temperature never commands the servo.
 Open [the rule](https://gracefuldahlia3470.grafana.net/alerting/grafana/bca152-high-temperature/view)
-to see each room's actual state. External notifications were not tested.
+to see each room's actual state. Before importing the rule, provision its
+[MQTT contact point](../docs/BUZZER.md#configure-automatic-notifications).
+Dashboard v67 also has a separate **Simulate 36 °C** button. The simulation
+uses a dedicated message and leaves the measured temperatures unchanged.
 
 On 15 December the main rule stayed Normal. We evaluated a temporary copy
 against real measurements using a 30 °C threshold, then restored its threshold

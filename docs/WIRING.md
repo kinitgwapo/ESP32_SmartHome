@@ -103,6 +103,7 @@ External supply GND ─────── ● ──── SG90 ground (brown)
 | PIR OUT | 17 | High means motion |
 | Divider junction | 4 | ADC1 channel 3, bright at 3567 or higher |
 | SG90 control | 16 | 50 Hz PWM, five-second hold followed by automatic return |
+| Buzzer driver | 5 | [2N2222A wiring and checks](BUZZER.md) for one shared 5 V active buzzer |
 
 Use a separately rated servo supply with common ground. Never power the motor
 from 3V3. Keep the arm free and the prototype detached from any real entrance.
