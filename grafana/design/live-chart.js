@@ -6,21 +6,39 @@ function bindHomeChart(context,render,live,tools=()=>()=>{},panelId=0) {
     return {version:2,option:existing.show(),notMerge:false,unsubscribe:existing.release};
   }
   const binding={context,render};chart.__homeLiveBinding=binding;
-  const alive=()=>!chart.isDisposed?.()&&chart.getDom?.()?.isConnected!==false;
+  // The last panel may briefly leave the DOM while scrolling or resizing.
+  // Skip off-screen paints but keep this binding until disposal or unmount.
+  let detachedSince=null,closed=false;
+  const ready=()=>{
+    if(closed)return false;
+    if(chart.isDisposed?.()){dispose();return false;}
+    if(chart.getDom?.()?.isConnected===false) {
+      detachedSince??=Date.now();
+      if(typeof chart.isDisposed!=='function'&&Date.now()-detachedSince>=30000)dispose();
+      return false;
+    }
+    detachedSince=null;
+    return true;
+  };
   binding.show=()=>binding.render({...binding.context,panel:{...binding.context.panel,
-    data:{...binding.context.panel.data,series:[...binding.context.panel.data.series,...live.frames()]}}});
+    data:{...binding.context.panel.data,series:[...(binding.context.panel.data.series??[]),...live.frames()]}}});
   let failed=false,lastPaint=0;
-  let dragging=false;
+  let dragging=false,lastPointer=0;
   const draw=()=>{
-    if(!alive()){dispose();return;}
-    if(dragging)return; // Live reception continues while a user moves the slider.
+    if(!ready())return;
+    // A pointer can leave an iframe without any release event.
+    if(dragging&&Date.now()-lastPointer<3000)return;
+    dragging=false;
     try {chart.setOption(binding.show(),{notMerge:false,replaceMerge:['series','graphic']});failed=false;lastPaint=Date.now();}
     catch {if(!failed)console.warn('History redraw failed; retrying without interrupting live reception.');failed=true;}
   };
   const dom=chart.getDom?.(),doc=dom?.ownerDocument,win=doc?.defaultView;
-  const down=()=>{dragging=true;},up=()=>{if(dragging){dragging=false;draw();}};
-  const hover=event=>{if(dragging&&event.buttons===0)up();};
-  const visibility=()=>{if(doc.hidden)up();};
+  const down=()=>{dragging=true;lastPointer=Date.now();},up=()=>{if(dragging){dragging=false;draw();}};
+  const hover=event=>{
+    if(!dragging)return;
+    if(event.buttons===0)up();else lastPointer=Date.now();
+  };
+  const visibility=()=>{dragging=false;if(!doc.hidden)draw();};
   dom?.addEventListener?.('pointerdown',down);
   // Capture release before canvas handlers can stop propagation. Losing focus
   // or returning without a pressed button must also release a stranded gesture.
@@ -32,8 +50,7 @@ function bindHomeChart(context,render,live,tools=()=>()=>{},panelId=0) {
   const off=live.subscribe(draw);
   // Grafana may enter Loading and invoke effect cleanup before replacement
   // SQL arrives. Keep the visible chart subscribed during that wait.
-  const timer=setInterval(()=>{if(!alive())dispose();else if(Date.now()-lastPaint>=1500)draw();},1000);
-  let closed=false;
+  const timer=setInterval(()=>{if(ready()&&Date.now()-lastPaint>=1500)draw();},1000);
   function dispose() {
     if(closed)return;closed=true;off();clearInterval(timer);removeTools();delete chart.__homeRedraw;
     dom?.removeEventListener?.('pointerdown',down);
@@ -42,6 +59,6 @@ function bindHomeChart(context,render,live,tools=()=>()=>{},panelId=0) {
     win?.removeEventListener?.('blur',up);win?.removeEventListener?.('pointerup',up,true);
     if(chart.__homeLiveBinding===binding)delete chart.__homeLiveBinding;
   }
-  binding.release=()=>{if(!alive())dispose();};
+  binding.release=()=>{if(chart.isDisposed?.())dispose();};
   return {version:2,option:binding.show(),notMerge:false,unsubscribe:binding.release};
 }

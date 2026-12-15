@@ -21,7 +21,10 @@ function homeStateBands(frames,metric,from,to,home,intervalMs=1000) {
         const index=ids.indexOf(room);if(index<0)return;
         const valid=metric!=='light'||column('light_valid')?.values?.[i]!==false;
         const value=raw?.values?.[i];
-        layers[index].live.push([a,b,valid&&(value===0||value===1)?value:null]);
+        // Only an explicit invalid flag may cut a hole in stored history.
+        // A frame containing just another sensor cannot override this one.
+        if(valid&&value!==0&&value!==1)return;
+        layers[index].live.push([a,b,valid?value:null]);
       } else names.forEach((name,index)=>{
         const value=column(name)?.values?.[i];
         if(value===0||value===1)layers[index].sql.push([a,b,value]);

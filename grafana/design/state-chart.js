@@ -4,8 +4,7 @@ const icons=__ROOM_ICONS__,isLight=__IS_LIGHT__,chart=context.panel.chart;
 const home=(__HOME_DATA__)();
 const [start,stop]=home.range(context,Number(context.grafana.replaceVariables('${__from}')),
   Number(context.grafana.replaceVariables('${__to}')));
-const rawTo=context.panel.data.request?.range?.raw?.to;
-const relative=rawTo==='now'||rawTo==null&&Math.abs(Date.now()-stop)<15000;
+const relative=chart.__homeRange.rolling;
 const zoom=(__CHART_ZOOM__)(chart,start,stop,1000,undefined,relative?120000:0);
 chart.__homeZoom=zoom;
 const bounds=zoom.bounds;
@@ -29,6 +28,27 @@ const pointer=selected?(pinnedBand?pinned.at:Math.min(selected[2],bounds[1])):un
 const minutes=(bounds[1]-bounds[0])/60000;
 const mode=chart.__shZoomChoice==='manual'?'Inspecting history · collection continues'
   :relative?`LIVE · ${minutes<1?Math.round(minutes*60)+' sec':Number(minutes.toFixed(1))+' min'} window`:'Historical range';
+// The band endpoint is an interval boundary, not an acquisition timestamp.
+// Display the newest valid light sample separately even while a bar is pinned.
+let sample=null;
+if(isLight&&relative)for(const {fields} of context.panel.data.series) {
+  const column=name=>fields.find(f=>f.name===name);
+  const raw=column('light_raw'),times=fields.find(f=>f.type==='time')?.values;
+  if(!raw||!times?.length)continue;
+  const valid=column('light_valid'),labels=column('labels');
+  for(let i=times.length-1;i>=0;i--) {
+    const at=home.epoch(times[i]),value=raw.values[i];
+    if(!Number.isFinite(at)||at>stop||at<start||valid?.values[i]===false||!Number.isInteger(value))continue;
+    const id=home.room({room:raw.labels?.room,labels:labels?.values[i]});
+    const index=['kitchen','bathroom','bedroom','livingroom'].indexOf(id);
+    if(index>=0&&(!sample||at>sample.at))sample={at,value,room:rooms[index]};
+    break;
+  }
+}
+const recent=sample&&Date.now()-sample.at<10000;
+const sampleText=sample?
+  `${recent?'Latest':'Last live'} · ${sample.room} · ${sample.value} / 4095 · ${format({hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(sample.at)} SGT`
+  :'';
 const selectedGraphic=value=>({id:'selected-window',type:'text',left:24,top:132,
   style:{text:value?`${rooms[value[0]]}  |  ${stateLabel(value[3])}  |  ${dateTime.format(new Date(value[1]))} → ${dateTime.format(new Date(value[2]))} SGT`
     :'No samples in this range. Missing readings remain unknown.',fill:'#edf4fc',fontSize:13,fontFamily:'Inter, sans-serif'}});
@@ -56,7 +76,7 @@ return {
   aria:{enabled:true,description:`${isLight?'Light threshold':'Motion'} history. Bands group matching sampled states. Gaps are unknown.`},
   backgroundColor:{type:'radial',x:1,y:0,r:1.3,colorStops:[{offset:0,color:'#413626'},{offset:1,color:'#111d2a'}]},
   textStyle:{fontFamily:'Inter, sans-serif'},
-  title:{text:'__TITLE__',subtext:mode+' · Singapore time (SGT)',left:20,top:14,
+  title:{text:'__TITLE__',subtext:sampleText?mode+' · '+sampleText:mode+' · Singapore time (SGT)',left:20,top:14,
     textStyle:{color:'#f3f7fb',fontFamily:'Inter, sans-serif',fontSize:20,fontWeight:600},
     subtextStyle:{color:'#c4d2e0',fontSize:13}},
   grid:{left:148,right:26,top:172,bottom:88},

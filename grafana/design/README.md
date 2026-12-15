@@ -1,11 +1,26 @@
 # Approved gradient design
 
-The current deployment is **version 63**. Motion/light default to a two-minute live
+The current deployment is **version 64**. Motion/light default to a two-minute live
 window, with continuous matching sampled-state bands and explicit unknown gaps.
 Use + for a shorter time window, minus for longer, the slider for inspection,
 Follow live to resume, and Expand / Back for Grafana's larger view. Controls
 appear only on histories. Room gradients and compact status layouts are retained.
 See [verification evidence](../../docs/ECC_VERIFICATION.md) for current results.
+
+## Light history in version 64
+
+The subtitle shows the room, raw light reading out of 4095 and Singapore time
+of the newest valid live reading. A continuous band means the threshold state
+stayed the same. After ten seconds without a fresh valid reading the subtitle
+says **Last live**. The time above a selected band describes the interval.
+
+The chart remembers a rolling range during an incomplete SQL refresh, resumes
+after a temporary page detach or interrupted drag, and keeps stored light data
+when a live frame omits light. Explicitly invalid readings still leave gaps.
+Run `node grafana/design/test-history-continuity.cjs` from the repository root
+to exercise these cases against the generated dashboard.
+
+## Panel layout
 
 This design replaces the split native Stat bars with a single continuous room
 surface, side-by-side temperature/humidity, Lucide icons and a compact data

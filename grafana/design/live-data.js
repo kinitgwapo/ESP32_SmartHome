@@ -71,15 +71,21 @@ function homeData() {
       ({name,type:'number',values:times.map(t=>points.get(t)[i])}))]};
   }
   function range(context,from,to) {
-    const rawTo=context.panel.data.request?.range?.raw?.to;
-    const streaming=context.panel.data.series.some(s=>s.fields.some(f=>f.name==='labels'));
-    if(streaming&&(rawTo==='now'||rawTo==null&&Math.abs(Date.now()-to)<15000)) {
-      const wall=Date.now();
+    const {data,chart}=context.panel,wall=Date.now();
+    const rawTo=data.request?.range?.raw?.to??data.timeRange?.raw?.to;
+    // Grafana can temporarily omit request metadata during a refresh.
+    // Decide once per range, never time out an already-following window.
+    const previous=chart?.__homeRange;
+    const rolling=rawTo!=null?rawTo==='now':
+      previous&&previous.to===to?previous.rolling:Math.abs(wall-to)<15000;
+    if(chart)chart.__homeRange={rolling,to};
+    if(rolling) {
       const newest=context.panel.data.series.filter(s=>s.fields.some(f=>f.name==='labels'))
         .flatMap(s=>Array.from(s.fields.find(f=>f.type==='time')?.values??[]))
         .map(epoch).filter(t=>Number.isFinite(t)&&t<=wall+5000);
       // A small device/browser clock offset must not hide the newest frame.
-      const now=Math.max(to,wall,...newest.map(t=>t+1));return [now-(to-from),now];
+      const now=newest.reduce((end,t)=>Math.max(end,t+1),Math.max(to,wall));
+      return [now-(to-from),now];
     }
     return [from,to];
   }
