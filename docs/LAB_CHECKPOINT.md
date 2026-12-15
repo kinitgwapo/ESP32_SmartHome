@@ -5,10 +5,11 @@ The PDF's requirements are the assignment specification; dashboard appearance
 and optional Live streaming do not replace its acceptance tests.
 
 The [December 15 verification](ECC_VERIFICATION.md) covers four simultaneous
-nodes, Grafana v65 and the [servo control](GRAFANA_SERVO_CONTROL.md).
-Bathroom light crossed the threshold during the repeat run. Both affected
-DHT11 sensors recovered. All four rooms then reported complete climate
-readings for five minutes. Recheck connectors before the final demo.
+nodes, Grafana and the [servo control](GRAFANA_SERVO_CONTROL.md).
+After rewiring Bathroom, all four light indicators agreed under normal
+room lighting. Confirm that the phone light brings Bathroom to 3679 or
+higher and that it falls below 3679 when the beam moves away. The Bathroom
+and Living room DHT11 sensors recovered. Recheck connectors before the demo.
 
 | PDF requirement | Current implementation / evidence |
 | --- | --- |

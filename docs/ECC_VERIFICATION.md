@@ -1,5 +1,34 @@
 # Steady acquisition and dashboard verification
 
+## December 15, 2026 · Grafana v66
+
+The earlier dashboard kept advancing during a 335-second browser check.
+A separate test reproduced a freeze when the chart first appeared late,
+its SQL request lacked range metadata and its resolved end time was old.
+The chart now checks the dashboard's live range in that case. The cause of
+the original browser incident remains unconfirmed.
+
+In the preview, a browser test withheld Bathroom Live messages for about
+50 seconds. The database continued receiving the actual device readings.
+Over 207 seconds, 41 checks of the two charts showed advancing time axes.
+All 164 light values displayed beside the four room names matched InfluxDB
+at the indicated second. Some consecutive checks showed the same sample
+during the interruption. The oldest displayed sample was about seven
+seconds old. The browser resumed Live updates without a reload.
+
+A second browser scrolled away for 128 seconds. When the chart came back
+into view, the four sample times were within two seconds of the browser
+clock. Zoom in, zoom out and Follow live worked. The automated continuity
+test also replayed 20 simulated minutes through the generated dashboard.
+
+After publication, both charts advanced at all 29 checks over 147 seconds.
+All 116 displayed room readings matched InfluxDB at the indicated second.
+The oldest displayed sample was 5.8 seconds old. The browser reported no
+page errors. COM5 matched 100 consecutive InfluxDB light values and states
+from 13:22:48 to 13:24:27 SGT. The 19 Bathroom labels observed during
+that capture matched both the serial readings and the database.
+This run covered room lighting only.
+
 ## December 15, 2026 · Bathroom after rewiring
 
 Between 13:06:47 and 13:10:46 SGT, 240 Bathroom samples ranged from
