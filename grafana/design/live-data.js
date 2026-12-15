@@ -17,11 +17,14 @@ function homeData() {
   function climate(row,now=Date.now()) {
     const time=epoch(row?.time);
     const fresh=Number.isFinite(time)&&time>=now-30000&&time<=now+5000;
-    const valid=fresh&&row.dht_valid!==false&&['temperature','humidity'].every(key=>
-      row[key]!=null&&Number.isFinite(Number(row[key])));
-    return {label:!fresh?'No recent data':valid?'Receiving data':'DHT unavailable',
-      temperature:valid?Number(row.temperature).toFixed(1) :'—',
-      humidity:valid?Number(row.humidity).toFixed(1) :'—'};
+    const present=key=>fresh&&row[key]!=null&&Number.isFinite(Number(row[key]));
+    const temp=present('temperature'),rh=present('humidity');
+    const both=temp&&rh&&row.dht_valid!==false;
+    const partial=row?.dht_partial===true&&temp!==rh;
+    return {label:!fresh?'No recent data':both?'Receiving data':!partial?'DHT unavailable':
+        temp?'Humidity invalid':'Temperature invalid',
+      temperature:both||partial&&temp?Number(row.temperature).toFixed(1):'—',
+      humidity:both||partial&&rh?Number(row.humidity).toFixed(1):'—'};
   }
   function lightRows(input,now=Date.now()) {
     return ids.map((id,i)=>{
@@ -52,7 +55,9 @@ function homeData() {
           const index=ids.indexOf(id);
           if(index<0)return;
           const dht=column('dht_valid')?.values?.[i], light=column('light_valid')?.values?.[i];
-          const valid=!(['temperature','humidity'].includes(metric)&&dht===false)&&!(metric==='light'&&light===false);
+          const partial=column('dht_partial')?.values?.[i]===true;
+          const valid=!(['temperature','humidity'].includes(metric)&&dht===false&&!partial)
+            &&!(metric==='light'&&light===false);
           const v=column(metric).values?.[i];
           point[index]=valid&&v!=null&&Number.isFinite(Number(v))?Number(v):null;
         } else names.forEach((name,index)=>{

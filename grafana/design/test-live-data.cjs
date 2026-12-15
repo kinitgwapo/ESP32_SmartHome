@@ -29,6 +29,13 @@ assert.equal(home.lightRows(rows,now+31000)[0]['Threshold state'],'No recent dat
 assert.equal(home.lightRows(rows,now)[1]['Threshold state'],'No recent data');
 stream.fields.find(f=>f.name==='dht_valid').values[0]=false;
 assert.equal(home.series([stream],'temperature',now-15000,now).fields[1].values[0],null);
+const partial={...sensor,humidity:null,dht_valid:false,dht_partial:true};
+assert.deepEqual(home.climate(partial,now),{label:'Humidity invalid',temperature:'0.0',humidity:'—'});
+assert.equal(home.climate({...partial,temperature:null,humidity:65},now).humidity,'65.0');
+stream.fields.push({name:'dht_partial',type:'boolean',values:[true]});
+stream.fields.find(f=>f.name==='humidity').values[0]=null;
+assert.equal(home.series([stream],'temperature',now-15000,now).fields[1].values[0],31.8);
+assert.equal(home.series([stream],'humidity',now-15000,now).fields[1].values[0],null);
 const historical=home.series([sql,stream],'temperature',now-10000,now-1000);
 assert(historical.fields[0].values.every(t=>t<=now-1000));
 console.log('Live data: SQL/stream merge, newest row, room isolation, zero/null, stale states and historical bounds passed.');

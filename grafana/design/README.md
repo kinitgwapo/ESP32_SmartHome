@@ -1,6 +1,6 @@
 # Approved gradient design
 
-The current deployment is **version 62**. Motion/light default to a two-minute live
+The current deployment is **version 63**. Motion/light default to a two-minute live
 window, with continuous matching sampled-state bands and explicit unknown gaps.
 Use + for a shorter time window, minus for longer, the slider for inspection,
 Follow live to resume, and Expand / Back for Grafana's larger view. Controls
@@ -156,6 +156,12 @@ Version 59 moves state-history controls below the subtitle and reserves a
 separate selected-time row. Scoped control styling also loads in native expanded
 history views. Actual expanded motion/light renders were inspected after
 publication; their subtitle, control and selected-time rows do not overlap.
+
+## Partial readings in version 63
+
+If a frame passes the checksum but only one value is usable, the room
+card keeps that value and identifies the missing metric. No previous
+reading fills the gap. The matching history keeps its valid samples.
 
 ## Live monitoring in version 62
 

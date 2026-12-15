@@ -84,7 +84,9 @@ WHERE {condition} AND time >= now() - INTERVAL '30 seconds' AND time <= now()
 ORDER BY time DESC LIMIT 1
 )
 SELECT '{room}' AS room, MAX(time) AS time, MAX(temperature) AS temperature,
-MAX(humidity) AS humidity, BOOL_AND(dht_valid) AS dht_valid FROM latest''')]
+MAX(humidity) AS humidity, BOOL_AND(dht_valid) AS dht_valid,
+(BOOL_AND(dht_valid) = false AND COUNT(temperature) + COUNT(humidity) = 1) AS dht_partial
+FROM latest''')]
         content = f'''<div class="sh-room sh-room--{room}" data-home-room="{room}">
 <div class="sh-room__head"><img class="sh-room__icon" src="{icon(symbol, color)}" alt="" />
 <h2 class="sh-room__name">{name}</h2><span class="sh-room__fresh">{{{{freshLabel}}}}</span></div>

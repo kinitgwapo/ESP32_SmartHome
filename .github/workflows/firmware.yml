@@ -13,6 +13,7 @@ on:
       - 'partitions.csv'
       - '.github/workflows/firmware.yml'
       - 'grafana/design/**'
+      - 'grafana/smart-home-dashboard*.json'
   pull_request:
     branches: [main]
 
@@ -34,6 +35,8 @@ jobs:
           node-version: '22'
       - name: Verify setup portal connection and error handling
         run: node tests/test_portal.cjs
+      - name: Check the published dashboard against its source
+        run: python3 tests/check_dashboard.py
       - name: Verify live data merging and timeline behavior
         run: |
           node grafana/design/test-live-data.cjs
