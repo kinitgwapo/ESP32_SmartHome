@@ -207,6 +207,20 @@ prototypes; this increases power consumption. Sampling begins before Wi-Fi
 provisioning and time synchronization. SNTP runs asynchronously. Disconnects
 clear the Wi-Fi event bit, while a synchronized clock continues tracking UTC.
 
+If the monitor stays at `NET:SYNCING CLOCK`, the board has an IP but lacks a
+usable timestamp. At startup it tries `time.cloudflare.com`, then switches to
+`pool.ntp.org` and `time.google.com` at 15-second intervals if needed. After
+the first round, it waits 60 seconds between changes. First sync ends the
+retry task. Normal SNTP refresh continues. A network that blocks all time
+requests can still fill the 60-sample queue. Check the drop counter and
+wait for both `CLOCK: SYNCED` and a successful upload before judging the
+dashboard.
+
+After a transport error the uploader closes the incomplete HTTP exchange.
+Live takes the newest available sample on its next attempt. The InfluxDB
+worker retries the same records with unchanged timestamps within its existing
+retry and age limits.
+
 ## InfluxDB and Grafana
 
 Use an InfluxDB deployment compatible with its v2 write API. Create a dedicated

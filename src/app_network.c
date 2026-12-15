@@ -9,6 +9,7 @@
 #include "esp_mac.h"
 #include "esp_netif.h"
 #include "esp_netif_sntp.h"
+#include "esp_sntp.h"
 #include "esp_timer.h"
 #include "esp_wifi.h"
 #include "esp_wifi_config.h"
@@ -21,6 +22,9 @@
 
 static const char *TAG = "network";
 static app_runtime_t *state;
+static const char *const time_servers[] = {
+    "time.cloudflare.com", "pool.ntp.org", "time.google.com"
+};
 
 static void time_synchronized(struct timeval *time)
 {
@@ -28,6 +32,32 @@ static void time_synchronized(struct timeval *time)
         xEventGroupSetBits(state->events, APP_TIME_READY);
         ESP_LOGI("CLOCK", "SYNCED | UTC timestamps ready; cloud upload may proceed");
     }
+}
+
+/* The board can have an IP while its first time server never replies.
+ * Change the single SNTP slot before the 60-s sample queue overflows.
+ * Stop rotating once we have a clock. Normal SNTP refresh remains active. */
+static void recover_startup_clock(void *unused)
+{
+    (void)unused;
+    unsigned server = 0;
+    uint32_t wait_ms = 15000;
+    for (;;) {
+        EventBits_t bits = xEventGroupWaitBits(state->events, APP_WIFI_READY | APP_TIME_READY,
+                                               pdFALSE, pdFALSE, portMAX_DELAY);
+        if (bits & APP_TIME_READY) break;
+        bits = xEventGroupWaitBits(state->events, APP_TIME_READY, pdFALSE, pdTRUE,
+                                   pdMS_TO_TICKS(wait_ms));
+        if (bits & APP_TIME_READY) break;
+        if (!(bits & APP_WIFI_READY)) continue;
+        server = (server + 1) % (sizeof time_servers / sizeof time_servers[0]);
+        esp_sntp_setservername(0, time_servers[server]);
+        esp_err_t err = esp_netif_sntp_start();
+        ESP_LOGW("CLOCK", "Still waiting for UTC | trying %s | %s",
+                 time_servers[server], esp_err_to_name(err));
+        if (server == 0) wait_ms = 60000;
+    }
+    vTaskDelete(NULL);
 }
 
 static void connection_event(void *arg, esp_event_base_t base, int32_t id, void *data)
@@ -170,7 +200,7 @@ void app_network_start(app_runtime_t *runtime)
     }
     ESP_ERROR_CHECK(esp_netif_init());
     ESP_ERROR_CHECK(esp_event_loop_create_default());
-    esp_sntp_config_t clock = ESP_NETIF_SNTP_DEFAULT_CONFIG("pool.ntp.org");
+    esp_sntp_config_t clock = ESP_NETIF_SNTP_DEFAULT_CONFIG(time_servers[0]);
     clock.start = false;
     clock.wait_for_sync = false;
     clock.sync_cb = time_synchronized;
@@ -207,6 +237,8 @@ void app_network_start(app_runtime_t *runtime)
     }
     err = esp_wifi_set_ps(WIFI_PS_NONE);
     if (err != ESP_OK) ESP_LOGW(TAG, "Wi-Fi power-save setting: %s", esp_err_to_name(err));
+    if (xTaskCreate(recover_startup_clock, "clock_retry", 4096, NULL, 2, NULL) != pdPASS)
+        ESP_LOGW("CLOCK", "Clock retry task unavailable. Default SNTP retry remains active.");
     if (strncmp(APP_INFLUX_URL, "https://", 8) || !APP_INFLUX_ORG[0] ||
         !APP_INFLUX_BUCKET[0] || !APP_INFLUX_TOKEN[0]) {
         ESP_LOGW(TAG, "Influx upload disabled: set private HTTPS configuration");
