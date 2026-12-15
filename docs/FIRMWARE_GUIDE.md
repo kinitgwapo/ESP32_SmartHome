@@ -9,12 +9,11 @@
 | Bedroom | bedroom | Classic ESP32 | bedroom-01 |
 | Living room | livingroom_s3 | ESP32-S3 N16R8 | livingroom-01 |
 
-These assignments are the proposed allocation because the boards were
-unassigned. The S3 build uses 16 MB flash. It does not enable or require PSRAM;
+These are the assigned boards. The S3 build uses 16 MB flash. It does not enable or require PSRAM;
 the N16R8 module's reserved flash/PSRAM pins are not used by the application.
 The application partition is 3 MB on both targets.
 
-Signal pin proposals, pending photographs and physical board identification:
+Signal pins for the [four wiring diagrams](WIRING.md)
 
 | Signal | Three classic boards | Living-room S3 |
 | --- | --- | --- |
@@ -28,7 +27,7 @@ signal levels first. Classic boards with PSRAM can reserve GPIO16/17; confirm
 the exact module before adopting this table. Each physical board needs its
 own pin table/photo in the final report.
 
-For a bare LDR, the proposed divider is `3.3 V -> LDR -> ADC node -> 10 kOhm
+For a bare LDR, the installed divider is `3.3 V -> LDR -> ADC node -> 10 kOhm
 resistor -> GND`. Its ADC reading rises with light. `light_raw` is a raw 12-bit
 ADC count from 0 to 4095. The firmware sets `light` when
 `light_raw >= APP_LIGHT_THRESHOLD`. Grafana displays that decision and the
@@ -44,7 +43,7 @@ values apply to the dividers tested on December 15, 2026.
 | --- | ---: | ---: | ---: |
 | Kitchen | 1103 | 2775 | 2048 |
 | Bedroom | 985 | 2896 | 2048 |
-| Bathroom | 3149 | Pending after rewiring | 3679 (estimated) |
+| Bathroom | 3149 | No steady bright median | 3679 (switching verified) |
 | Living room S3 | 2894 | 4095 | 3567 |
 
 The two reference boards averaged 1044 in room light and 2835.5 under
@@ -66,6 +65,11 @@ as bright. Using 3149 as the baseline and the ADC ceiling of 4095 as a
 temporary upper bound gives 3679. Replace 4095 in this calculation with
 a measured flashlight median when available. The raw ADC counts still
 come directly from each board. Only the bright/below decision changes.
+
+The [later light test](evidence/2026-12-15/README.md#separate-light-test-before-the-run)
+showed Bathroom switching at 3131 → 4019 → 4095 → 3600. This confirms both
+directions of the threshold decision. The short peak clipped at 4095, so it
+does not provide a steady bright reference for a new calculation.
 
 To repeat the test, record steady room light for one minute. Then hold
 the same flashlight 15 cm from each sensor for 15 seconds, one at a time.
@@ -92,8 +96,10 @@ final submission.
 Use a separate adequately rated servo supply if needed, with a common ground
 to the ESP32. Do not power the servo from the ESP32 3.3 V pin. Confirm the
 servo model's voltage, current and 3.3 V control compatibility before wiring.
-The proposed servo pulses are 1000 us locked and 1500 us unlocked at 50 Hz.
-These are configurable targets, not mechanically calibrated door positions.
+The source defaults are 1000 µs locked and 1500 µs unlocked at 50 Hz.
+The bench build overrides the unlocked target to 2500 µs. Read the
+[calibration notes](SERVO_CALIBRATION.md) before using a wider range.
+These pulse widths specify targets. There is no position sensor.
 
 ## Configure and build
 
@@ -194,6 +200,7 @@ calibrated lux. Dropped/invalid counters are cumulative since the last boot.
 | motion | 6 | 3072 | Core 1; wakes on rising/falling PIR interrupt notification |
 | influx | 3 | 12288 | Waits for Wi-Fi and UTC event bits; batches up to 10 records |
 | grafana_live | 3 | 12288 | Optional; waits for Wi-Fi, UTC and the newest sample |
+| clock_retry | 2 | 4096 | Startup only, rotates time servers until first UTC synchronization |
 | servo | 5 | 4096 | Living room, core 1; waits on command queue or return deadline |
 | mqtt_setup | 3 | 4096 | Living room; starts client and resubscribes on connection notification |
 
@@ -264,8 +271,9 @@ retry and age limits.
 
 ## InfluxDB and Grafana
 
-Use an InfluxDB deployment compatible with its v2 write API. Create a dedicated
-bucket with a documented retention period, for example seven days. Store only
+Use an InfluxDB deployment compatible with its v2 write API. The group's
+Cloud Serverless bucket is `home_monitoring` with 30-day retention as shown
+in the setup screenshot. Confirm the retention setting on a new deployment. Store only
 its scoped write token on the devices. Grafana should use separate read access.
 Grafana is the required monitoring dashboard; MQTT does not replace InfluxDB.
 
@@ -273,11 +281,13 @@ Measurement: `environment`. Tags: `room`, `device_id`.
 
 | Fields | Meaning |
 | --- | --- |
-| temperature, humidity | C and % RH; omitted when the DHT read is invalid |
+| temperature, humidity | °C and % RH. Omit each invalid channel. A failed checksum omits both. |
 | motion | Integer 0/1; actual PIR level |
 | light | Integer 0/1; calibrated light threshold state |
 | light_raw | ADC counts in analog mode; GPIO level in digital mode |
 | dht_valid, light_valid | Boolean validity indicators |
+| dht_partial | Present and true if only one DHT channel is usable |
+| servo_ready, servo_unlocked, mqtt_ready | S3 only, PWM initialized, target state and MQTT subscription acknowledgement |
 | rssi | Wi-Fi signal at upload, in dBm |
 | sequence | Per-boot sample counter |
 | dropped, invalid | Cumulative per-boot diagnostic counters |
