@@ -1,6 +1,6 @@
 # Approved gradient design
 
-Current deployment: **version 60**. Motion/light default to a two-minute live
+The current deployment is **version 62**. Motion/light default to a two-minute live
 window, with continuous matching sampled-state bands and explicit unknown gaps.
 Use + for a shorter time window, minus for longer, the slider for inspection,
 Follow live to resume, and Expand / Back for Grafana's larger view. Controls
@@ -156,6 +156,24 @@ Version 59 moves state-history controls below the subtitle and reserves a
 separate selected-time row. Scoped control styling also loads in native expanded
 history views. Actual expanded motion/light renders were inspected after
 publication; their subtitle, control and selected-time rows do not overlap.
+
+## Live monitoring in version 62
+
+The room cards show **DHT unavailable** when the node still sends samples
+but climate data is missing. **No recent data** means the last report is
+older than 30 seconds. Light, motion and door reports work independently.
+The light table requests one latest sample per room and retains the last
+sample time even when a room has gone offline.
+
+The shared Live client reconnects after a silent socket or stalled handshake.
+A change in the sensor columns no longer removes previous valid values.
+The database provides history when Live is unavailable.
+
+The door button requires fresh servo and MQTT reports plus dashboard operator
+permissions. A broker response only confirms submission. Check for a new
+unlocked target followed by a locked target and watch the actual servo arm.
+The dashboard does not retry commands. The alert badge checks the rule every
+minute and shows when the rule status cannot be read.
 
 ## Version 60: readable state intervals and persistent interaction
 

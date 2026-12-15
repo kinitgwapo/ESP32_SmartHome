@@ -58,6 +58,14 @@ async function fixture(options={}) {
     assert(!failed.text('feedback').startsWith('Command sent'));failed.tick(9000);await settle();
     assert.equal(failed.posts().length,1,'An uncertain result must never retry automatically');failed.detach();
   }
+  const cycle=await fixture();cycle.click();await settle();
+  cycle.tick(1000);cycle.change({servo_unlocked:true,time:cycle.host.Date.now()});
+  cycle.tick(5000);cycle.change({servo_unlocked:false,time:cycle.host.Date.now()});
+  assert.match(cycle.text('feedback'),/return to the locked target/);
+  cycle.detach();
+  const missing=await fixture();missing.click();await settle();missing.tick(16000);
+  assert.match(missing.text('feedback'),/No unlock report/);
+  assert.equal(missing.posts().length,1);missing.detach();
   let resolve;const hold=new Promise(r=>resolve=r),pending=await fixture({hold});
   pending.click();pending.click();assert.equal(pending.posts().length,1);assert(pending.button().disabled);
   pending.tick(9000);pending.change({time:pending.host.Date.now()});pending.click();

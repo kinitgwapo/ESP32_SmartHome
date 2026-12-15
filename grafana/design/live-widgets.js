@@ -17,11 +17,10 @@ function bindHomeWidget(context,live,home) {
     const rows=[...binding.stored,...ids.map(id=>live.latest(id)).filter(Boolean)];
     const card=element.querySelector('[data-home-room]');
     if(card) {
-      const row=home.latest(rows,card.dataset.homeRoom),time=home.epoch(row?.time);
-      const fresh=time>=Date.now()-30000&&time<=Date.now()+5000;
-      write(card.querySelector('.sh-room__fresh'),fresh?'Receiving data':'No recent data');
+      const climate=home.climate(home.latest(rows,card.dataset.homeRoom));
+      write(card.querySelector('.sh-room__fresh'),climate.label);
       for(const [i,metric] of ['temperature','humidity'].entries()) {
-        const value=fresh&&row?.dht_valid!==false&&row?.[metric]!=null?Number(row[metric]).toFixed(1):'—';
+        const value=climate[metric];
         const number=card.querySelectorAll('.sh-room__number')[i];
         // Keep the unit/icon nodes; update only the existing text node.
         if(number?.firstChild?.nodeType===3)number.firstChild.textContent=value;

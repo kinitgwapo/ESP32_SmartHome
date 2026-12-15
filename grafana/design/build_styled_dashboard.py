@@ -79,18 +79,12 @@ for panel in dashboard['panels']:
         room, name, color, symbol = rooms[panel['id'] - 101]
         condition = "room IN ('livingroom','living_room')" if room == 'livingroom' else "room = '" + room + "'"
         panel['targets'] = [target(f'''WITH latest AS (
-SELECT time, temperature, humidity FROM environment
-WHERE {condition} AND time <= now() ORDER BY time DESC LIMIT 1
+SELECT time, temperature, humidity, dht_valid FROM environment
+WHERE {condition} AND time >= now() - INTERVAL '30 seconds' AND time <= now()
+ORDER BY time DESC LIMIT 1
 )
 SELECT '{room}' AS room, MAX(time) AS time, MAX(temperature) AS temperature,
-MAX(humidity) AS humidity,
-COALESCE(CAST(ROUND(MAX(CASE WHEN time >= now() - INTERVAL '30 seconds'
-THEN temperature END),1) AS VARCHAR),'—') AS "temperatureText",
-COALESCE(CAST(ROUND(MAX(CASE WHEN time >= now() - INTERVAL '30 seconds'
-THEN humidity END),1) AS VARCHAR),'—') AS "humidityText",
-CASE WHEN MAX(time) >= now() - INTERVAL '30 seconds'
-THEN 'Receiving data' ELSE 'No recent data' END AS "freshLabel"
-FROM latest''')]
+MAX(humidity) AS humidity, BOOL_AND(dht_valid) AS dht_valid FROM latest''')]
         content = f'''<div class="sh-room sh-room--{room}" data-home-room="{room}">
 <div class="sh-room__head"><img class="sh-room__icon" src="{icon(symbol, color)}" alt="" />
 <h2 class="sh-room__name">{name}</h2><span class="sh-room__fresh">{{{{freshLabel}}}}</span></div>
@@ -108,16 +102,23 @@ FROM latest''')]
         panel['options']['renderMode'] = 'allData'
         panel['options']['helpers'] = 'const home = (' + HOME_FACTORY + ''')();
 context.handlebars.registerHelper('homeMetric', (data,room,metric) => {
-  const row=home.latest(home.rows(data),room),time=home.epoch(row?.time);
-  return row && time>=Date.now()-30000 && row.dht_valid!==false && row[metric]!=null
-    ? Number(row[metric]).toFixed(1) : '—';
+  return home.climate(home.latest(home.rows(data),room))[metric];
 });
 context.handlebars.registerHelper('homeFresh',(data,room) => {
-  const row=home.latest(home.rows(data),room);
-  return row && home.epoch(row.time)>=Date.now()-30000 ? 'Receiving data' : 'No recent data';
+  return home.climate(home.latest(home.rows(data),room)).label;
 });'''
         streaming(panel, [room])
     elif panel['id'] == 140:
+        # Limit each room independently so inactive rooms keep their last
+        # timestamp without a full retention-period rank/sort every refresh.
+        latest_lights = []
+        for room, *_ in rooms:
+            condition = "room IN ('livingroom','living_room')" if room == 'livingroom' else f"room = '{room}'"
+            latest_lights.append(f'''SELECT '{room}' AS room, MAX(time) AS time,
+MAX(light) AS light, BOOL_AND(light_valid) AS light_valid FROM (
+SELECT time, light, light_valid FROM environment WHERE {condition} AND time <= now()
+ORDER BY time DESC LIMIT 1) AS last_sample''')
+        panel['targets'] = [target('\nUNION ALL\n'.join(latest_lights))]
         content = '''<div class="sh-light sh-light-v2"><div class="sh-light-v2__head"><div><h2><img src="SUN_ICON" alt="" />Room light</h2><p>Photoresistor threshold · not lamp power</p></div><span class="sh-state-badge"><img src="CLOCK_ICON" alt="" />{{freshSummary data}}</span></div>
 <table><thead><tr><th>Room</th><th>Latest state</th><th>Last sample · SGT</th></tr></thead><tbody>
 {{#each (lightRows data)}}<tr><td><span class="sh-light__room" style="color:{{roomColor Room}}"><img src="{{roomIcon Room}}" alt="" />{{Room}}</span></td>
@@ -143,7 +144,12 @@ context.handlebars.registerHelper('sampleTime', value => {
         panel['options']['helpers'] = 'const home = (' + HOME_FACTORY + ')();\n' + panel['options']['helpers'] + "\ncontext.handlebars.registerHelper('lightRows', data => home.lightRows(home.rows(data)));"
         streaming(panel, [r[0] for r in rooms])
     elif panel['id'] == 150:
-        panel['targets'] = [target("SELECT time, room, servo_ready, servo_unlocked, mqtt_ready FROM environment WHERE room='livingroom' AND time>now()-INTERVAL '1 minute' ORDER BY time DESC LIMIT 1")]
+        panel['targets'] = [target('''SELECT 'livingroom' AS room, MAX(time) AS time,
+BOOL_AND(servo_ready) AS servo_ready, BOOL_AND(servo_unlocked) AS servo_unlocked,
+BOOL_AND(mqtt_ready) AS mqtt_ready FROM (
+SELECT time, servo_ready, servo_unlocked, mqtt_ready FROM environment
+WHERE room='livingroom' AND time > now()-INTERVAL '1 minute' AND time <= now()
+ORDER BY time DESC LIMIT 1) AS last_servo''')]
         content = f'''<div class="sh-door-v2"><div class="sh-door-v2__head"><h2><img src="{icon('lock-keyhole','#F5A623')}" alt="" />Door &amp; alerts</h2><span class="sh-alert-badge">Alert <span class="sh-alert-state">checking...</span></span></div>
 <div class="sh-door-v2__body"><div class="sh-door-v2__device"><div class="sh-door-v2__hero"><span class="sh-door-v2__lock"><img src="{icon('lock-keyhole','#F5A623')}" alt="" /></span><h3 data-door-state>No fresh servo report</h3></div><p class="sh-door-v2__pending" data-door-connection>Waiting for S3</p><p data-door-sample>Waiting for living-room telemetry</p></div>
 <div class="sh-door-v2__rule"><span>Temperature alert</span><strong>Above 35&deg;C</strong><span>for 1 minute</span><p class="sh-alert-note">Checking rule status...</p></div></div>
@@ -202,5 +208,5 @@ for panel in dashboard['panels']:
     elif panel['id'] in [120, 121, 130, 141]:
         render = panel['options']['getOption']
         panel['options']['getOption'] = LIVE_INSTANCE + 'const render = context => {\n' + render + '\n};\nreturn (' + CHART_BINDING + ')(context,render,live,(' + PANEL_TOOLS + '),' + str(panel['id']) + ');'
-destination.write_text(json.dumps(dashboard, indent=2) + '\n', encoding='utf-8')
+destination.write_text(json.dumps(dashboard, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
 print('Prepared', destination, 'with', sum(p['type'] == PLUGIN for p in dashboard['panels']), 'custom panels.')

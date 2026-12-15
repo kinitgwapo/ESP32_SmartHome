@@ -20,6 +20,23 @@ function bindHomeDoor(context,live,home,host=globalThis) {
     if(!element.isConnected){dispose();return;}
     const {row,time,ready}=reading(),online=ready&&row.mqtt_ready===true;
     const open=ready&&row.servo_unlocked===true;
+    if(command.watch && ready && time>command.baseline) {
+      if(open)command.sawOpen=true;
+      else if(command.sawOpen) {
+        command.watch=false;
+        command.message='S3 reported unlock and return to the locked target.';
+      }
+    }
+    if(command.watch&&!command.pending&&now()>=command.expires) {
+      command.watch=false;
+      command.message=command.sawOpen?'Return report missing. Check the servo.':'No unlock report. Check the S3 before retrying.';
+    }
+    if(binding.alert) {
+      const state=element.querySelector('.sh-alert-state'),note=element.querySelector('.sh-alert-note');
+      if(state&&state.textContent!==binding.alert)state.textContent=binding.alert;
+      const text=binding.alert==='status unavailable'?'Rule status unavailable':'Rule is '+binding.alert;
+      if(note&&note.textContent!==text)note.textContent=text;
+    }
     write('state',!ready?'No fresh servo report':open?'Unlocked target':'Locked target');
     write('connection',!ready?'Waiting for S3':online?'MQTT ready':'MQTT disconnected');
     write('sample',Number.isFinite(time)?'Latest report '+clock.format(new Date(time))+' SGT':'Waiting for living-room telemetry');
@@ -35,6 +52,7 @@ function bindHomeDoor(context,live,home,host=globalThis) {
   async function unlock() {
     const {row,ready}=reading();
     if(!binding.canControl||!ready||row.mqtt_ready!==true||row.servo_unlocked||command.pending||now()<command.until)return;
+    Object.assign(command,{watch:true,baseline:home.epoch(row.time),sawOpen:false,expires:now()+15000});
     command.pending=true;command.until=now()+8000;command.message='Sending unlock command…';draw();
     const query={refId:'unlock',datasource:{type:'yesoreyeram-infinity-datasource',uid},
       type:'json',source:'url',format:'table',parser:'backend',
@@ -55,8 +73,9 @@ function bindHomeDoor(context,live,home,host=globalThis) {
         throw new Error('No MQTT command subscriber is connected. Check the S3.');
       if(!fields.some(field=>field.name==='id'&&field.values.some(Boolean)))
         throw new Error('Delivery not confirmed. Check the reported state before trying again.');
-      command.message='Command sent. Watch the S3 report and the servo arm.';
+      if(command.watch)command.message='Command sent. Waiting for S3 report.';
     } catch(error) {
+      command.watch=false;
       command.message=error?.name==='AbortError'||error?.name==='TimeoutError'
         ?'Request timed out. Check the reported state before trying again.'
         :error?.message?.startsWith('No MQTT')?error.message:'Request not confirmed. Check the reported state before trying again.';
@@ -71,15 +90,19 @@ function bindHomeDoor(context,live,home,host=globalThis) {
       const scopes=permissions['datasources:write']??[];
       binding.canControl=scopes.some(scope=>['*','datasources:*','datasources:uid:*','datasources:uid:'+uid].includes(scope));draw();
     }).catch(()=>draw());
-  const alertState=element.querySelector('.sh-alert-state'),alertNote=element.querySelector('.sh-alert-note');
-  host.fetch('/api/v1/provisioning/alert-rules/bca152-high-temperature',{credentials:'same-origin'})
-    .then(response=>response.ok?response.json():Promise.reject())
-    .then(rule=>{if(alertState?.isConnected)alertState.textContent=rule.isPaused?'paused':'enabled';
-      if(alertNote?.isConnected)alertNote.textContent=rule.isPaused?'Rule is paused':'Rule is enabled';})
-    .catch(()=>{if(alertState?.isConnected)alertState.textContent='status unavailable';});
+  async function checkAlert() {
+    try {
+      const response=await host.fetch('/api/v1/provisioning/alert-rules/bca152-high-temperature',
+        {credentials:'same-origin',signal:host.AbortSignal.timeout(8000)});
+      const rule=response.ok?await response.json():null;
+      binding.alert=typeof rule?.isPaused!=='boolean'?'status unavailable':rule.isPaused?'paused':'enabled';
+    } catch {binding.alert='status unavailable';}
+    if(!closed)draw();
+  }
+  const alertTimer=host.setInterval(checkAlert,60000);
   const off=live.subscribe(draw),timer=host.setInterval(draw,1000);let closed=false;
-  function dispose(){if(closed)return;closed=true;off();host.clearInterval(timer);
+  function dispose(){if(closed)return;closed=true;off();host.clearInterval(timer);host.clearInterval(alertTimer);
     element.removeEventListener('click',click);delete element.__homeDoorBinding;}
   binding.draw=draw;binding.release=()=>{if(!element.isConnected)dispose();};
-  draw();return binding.release;
+  void checkAlert();draw();return binding.release;
 }

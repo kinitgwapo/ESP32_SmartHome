@@ -39,6 +39,14 @@ const factory=new Function('return ('+fs.readFileSync(file,'utf8')+')')();
   socket.message({});assert.deepEqual(socket.sent.at(-1),{},'Protocol heartbeat must be answered');
   assert.doesNotThrow(()=>socket.onmessage({data:'malformed'}));
   assert(events>=2);
+  now+=1000;
+  socket.message({push:{channel:sub.subscribe.channel,pub:{data:{
+    schema:{fields:[schema.fields[0],schema.fields[1],schema.fields[3]]},
+    data:{values:[['room=kitchen'],[now],[1]]}}}}});
+  assert.deepEqual(live.frames()[0].fields.find(f=>f.name==='temperature').values,[31.8,32,null]);
+  assert.equal(live.latest('kitchen').light,1);
+  const watchdog=[...timers.values()].find(t=>t.ms===45000);assert(watchdog);
+  watchdog.fn();assert(socket.closed,'A half-open stream must reconnect');
   socket.close();
   const reconnect=[...timers.values()].find(t=>t.ms===1000);assert(reconnect);
   reconnect.fn();await new Promise(setImmediate);assert.equal(sockets.length,2);

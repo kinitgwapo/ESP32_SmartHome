@@ -1,6 +1,13 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const home=new Function('return ('+fs.readFileSync(path.join(__dirname,'live-data.js'),'utf8')+')')()();
 const now=Date.now();
+const sensor={room:'livingroom',time:now,temperature:0,humidity:45};
+assert.equal(home.latest([{room:'livingroom',time:null},sensor],'livingroom'),sensor);
+assert.equal(home.climate(sensor,now).temperature,'0.0');
+assert.equal(home.climate({...sensor,dht_valid:false},now).label,'DHT unavailable');
+assert.equal(home.climate({...sensor,temperature:null},now).label,'DHT unavailable');
+assert.equal(home.climate(sensor,now+31000).label,'No recent data');
+assert.equal(home.climate(sensor,now-6000).temperature,'—');
 const sql={fields:[{name:'time',type:'time',values:[now-2000,now-1000]},
   {name:'Kitchen',type:'number',values:[20,null]}]};
 const stream={fields:[{name:'labels',type:'string',values:['device_id=kitchen-01,room=kitchen']},

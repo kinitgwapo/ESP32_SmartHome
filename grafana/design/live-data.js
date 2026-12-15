@@ -11,8 +11,17 @@ function homeData() {
     return (Array.isArray(input)?input.flat(Infinity):[]).filter(r=>r&&typeof r==='object');
   }
   function latest(input,id) {
-    return rows(input).filter(r=>room(r)===id).reduce((best,r)=>
+    return rows(input).filter(r=>room(r)===id&&Number.isFinite(epoch(r.time ?? r['Last sample']))).reduce((best,r)=>
       !best||epoch(r.time ?? r['Last sample'])>=epoch(best.time ?? best['Last sample'])?r:best,null);
+  }
+  function climate(row,now=Date.now()) {
+    const time=epoch(row?.time);
+    const fresh=Number.isFinite(time)&&time>=now-30000&&time<=now+5000;
+    const valid=fresh&&row.dht_valid!==false&&['temperature','humidity'].every(key=>
+      row[key]!=null&&Number.isFinite(Number(row[key])));
+    return {label:!fresh?'No recent data':valid?'Receiving data':'DHT unavailable',
+      temperature:valid?Number(row.temperature).toFixed(1) :'—',
+      humidity:valid?Number(row.humidity).toFixed(1) :'—'};
   }
   function lightRows(input,now=Date.now()) {
     return ids.map((id,i)=>{
@@ -69,5 +78,5 @@ function homeData() {
     }
     return [from,to];
   }
-  return {rows,latest,lightRows,series,range,epoch,room};
+  return {rows,latest,climate,lightRows,series,range,epoch,room};
 }
