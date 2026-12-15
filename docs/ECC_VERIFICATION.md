@@ -8,8 +8,12 @@ Both InfluxDB and Live now carry fresh commanded servo target and MQTT
 subscription readiness fields. [Servo control](GRAFANA_SERVO_CONTROL.md)
 records the precise limits and remaining user-observed button test.
 
-- Build: living-room S3 passed locally and was uploaded. Four-target regression
-  builds are being checked separately; build evidence is distinct from flashing.
+- Build: all four local native firmware builds passed: kitchen 380.831 s,
+  bathroom 165.756 s, bedroom 168.596 s and livingroom_s3 168.064 s. Only the
+  S3 was uploaded in this update. Build evidence is distinct from flashing.
+  GitHub host tests also passed, including AddressSanitizer/UndefinedBehaviorSanitizer;
+  [the code checkpoint CI run](https://github.com/kinitgwapo/ESP32_SmartHome/actions/runs/49432052824)
+  was still building its firmware matrix at the final local-build checkpoint.
 - Types/lint: plain JavaScript is used; generated scripts passed the regression
   harness. C host compilation passed `-Wall -Wextra -Werror -fanalyzer`.
 - Tests: all ten dashboard suites, the setup-portal suite and C host tests
