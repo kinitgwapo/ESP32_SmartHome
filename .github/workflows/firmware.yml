@@ -44,6 +44,8 @@ jobs:
           node grafana/design/test-chart-zoom.cjs
           node grafana/design/test-state-chart.cjs
           node grafana/design/test-state-bands.cjs
+          node grafana/design/test-history-follow.cjs
+          node grafana/design/test-door-widget.cjs
       - name: Compile strict C tests with static analysis
         run: >-
           gcc -std=c11 -Wall -Wextra -Werror -fanalyzer
