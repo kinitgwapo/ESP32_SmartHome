@@ -101,6 +101,13 @@ _Static_assert(APP_LIGHT_THRESHOLD > 0 && APP_LIGHT_THRESHOLD <= 4095,
 #define APP_DEVICE_ID APP_ROOM "-01"
 #define APP_COMMAND_TOPIC APP_TOPIC_NAMESPACE "/livingroom/door/set"
 #define APP_STATE_TOPIC APP_TOPIC_NAMESPACE "/livingroom/door/state"
+#define APP_ALARM_TOPIC APP_TOPIC_NAMESPACE "/alerts/temperature"
+#ifndef APP_BUZZER_PIN
+#define APP_BUZZER_PIN 5
+#endif
+_Static_assert(APP_ROOM_ID != 3 || (APP_BUZZER_PIN != APP_DHT_PIN &&
+               APP_BUZZER_PIN != APP_PIR_PIN && APP_BUZZER_PIN != APP_LIGHT_PIN &&
+               APP_BUZZER_PIN != APP_SERVO_PIN), "Buzzer needs a separate GPIO");
 
 _Static_assert(APP_DHT_PIN != APP_PIR_PIN && APP_DHT_PIN != APP_LIGHT_PIN &&
                APP_PIR_PIN != APP_LIGHT_PIN, "Sensor GPIOs must be distinct");

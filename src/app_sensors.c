@@ -79,6 +79,8 @@ static void sensor_task(void *argument)
         sample.servo_ready = atomic_load(&runtime->servo_ready);
         sample.servo_unlocked = atomic_load(&runtime->servo_unlocked);
         sample.mqtt_ready = atomic_load(&runtime->mqtt_ready);
+        sample.buzzer_ready = atomic_load(&runtime->buzzer_ready);
+        sample.buzzer_event = atomic_load(&runtime->buzzer_event);
         sample.acquired_us = esp_timer_get_time();
         struct timeval now;
         if (xEventGroupGetBits(runtime->events) & APP_TIME_READY) {

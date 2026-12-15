@@ -9,11 +9,14 @@ typedef struct {
     bool light, motion, dht_valid, light_valid;
     bool temperature_valid, humidity_valid;
     bool servo_ready, servo_unlocked, mqtt_ready;
+    bool buzzer_ready;
+    unsigned buzzer_event;
     int64_t timestamp_us, acquired_us;
     uint32_t sequence, dropped, invalid;
 } app_sample_t;
 
 typedef struct { bool unlocked; int64_t deadline_us; } app_door_state_t;
+unsigned app_alarm_event(const char *data, size_t len, size_t total, size_t offset, bool retained);
 bool app_door_update(app_door_state_t *door, int64_t now, bool unlock, int64_t hold_us);
 
 bool app_dht11_decode(const uint8_t bytes[5], float *temperature, float *humidity);

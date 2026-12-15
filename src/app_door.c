@@ -4,6 +4,7 @@
 #if APP_ROOM_ID == 3
 #include "app_logic.h"
 #include "driver/ledc.h"
+#include "driver/gpio.h"
 #include "esp_crt_bundle.h"
 #include "esp_log.h"
 #include "esp_timer.h"
@@ -15,11 +16,39 @@
 static const char *TAG = "door";
 static QueueHandle_t commands;
 static TaskHandle_t mqtt_manager_handle;
+static TaskHandle_t buzzer_handle;
 static esp_mqtt_client_handle_t client;
 static app_runtime_t *door_runtime;
 static atomic_bool connected;
 #define MQTT_CONNECTED_NOTIFY BIT0
 #define POSITION_NOTIFY BIT1
+
+/* The GPIO drives a transistor base through a resistor. The buzzer uses 5 V. */
+static void buzzer_task(void *unused)
+{
+    (void)unused;
+    int64_t allow_demo = 0;
+    for (;;) {
+        uint32_t events = 0;
+        xTaskNotifyWait(0, UINT32_MAX, &events, portMAX_DELAY);
+        bool demo = !(events & 15);
+        if (demo && esp_timer_get_time() < allow_demo) continue;
+        if (demo) allow_demo = esp_timer_get_time() + 8000000;
+        unsigned code = demo ? events : events & 15;
+        atomic_store(&door_runtime->buzzer_event, code);
+        ESP_LOGI("BUZZER", "%s | GPIO%d | event=%u", demo ? "DEMO 36 C" : "TEMP ALERT",
+                 APP_BUZZER_PIN, code);
+        unsigned pulses = demo ? 3 : 5;
+        for (unsigned i = 0; i < pulses; ++i) {
+            ESP_ERROR_CHECK(gpio_set_level(APP_BUZZER_PIN, 1));
+            vTaskDelay(pdMS_TO_TICKS(demo ? 250 : 500));
+            ESP_ERROR_CHECK(gpio_set_level(APP_BUZZER_PIN, 0));
+            vTaskDelay(pdMS_TO_TICKS(250));
+        }
+        atomic_store(&door_runtime->buzzer_event, 0);
+        ESP_LOGI("BUZZER", "OFF after %u pulses", pulses);
+    }
+}
 
 static void publish_position(void)
 {
@@ -76,24 +105,34 @@ static void mqtt_event(void *arg, esp_event_base_t base, int32_t id, void *data)
     (void)base;
     esp_mqtt_event_handle_t event = data;
     if (id == MQTT_EVENT_CONNECTED) {
+        atomic_store(&door_runtime->buzzer_ready, false);
         atomic_store(&connected, true);
         atomic_store(&door_runtime->mqtt_ready, false);
         xTaskNotify(mqtt_manager_handle, MQTT_CONNECTED_NOTIFY, eSetBits);
     } else if (id == MQTT_EVENT_DISCONNECTED) {
+        atomic_store(&door_runtime->buzzer_ready, false);
         atomic_store(&connected, false);
         atomic_store(&door_runtime->mqtt_ready, false);
         ESP_LOGW(TAG, "MQTT disconnected; automatic reconnect enabled");
     } else if (id == MQTT_EVENT_SUBSCRIBED) {
         // An MQTT 3 SUBACK can explicitly refuse the requested subscription.
-        if (!atomic_load(&connected) ||
-            (event->data && event->data_len > 0 && (uint8_t)event->data[0] >= 0x80)) {
-            atomic_store(&door_runtime->mqtt_ready, false);
-            ESP_LOGW(TAG, "Command subscription unavailable");
+        bool reply = atomic_load(&connected) && event->data && event->data_len == 2;
+        bool door = reply && (uint8_t)event->data[0] < 0x80;
+        bool alarm = reply && (uint8_t)event->data[1] < 0x80;
+        atomic_store(&door_runtime->mqtt_ready, door);
+        atomic_store(&door_runtime->buzzer_ready, alarm);
+        if (door) ESP_LOGI(TAG, "MQTT command subscription acknowledged");
+        if (alarm) ESP_LOGI("BUZZER", "Temperature subscription acknowledged");
+        if (!door || !alarm) ESP_LOGW(TAG, "Subscription failed | door=%d alarm=%d", door, alarm);
+    } else if (id == MQTT_EVENT_DATA) {
+        if (event->topic && event->topic_len == sizeof(APP_ALARM_TOPIC) - 1 &&
+            !memcmp(event->topic, APP_ALARM_TOPIC, sizeof(APP_ALARM_TOPIC) - 1)) {
+            unsigned code = app_alarm_event(event->data, event->data_len, event->total_data_len,
+                                             event->current_data_offset, event->retain);
+            if (code) xTaskNotify(buzzer_handle, code, eSetBits);
+            else ESP_LOGW("BUZZER", "Rejected malformed or retained alarm");
             return;
         }
-        atomic_store(&door_runtime->mqtt_ready, true);
-        ESP_LOGI(TAG, "MQTT command subscription acknowledged");
-    } else if (id == MQTT_EVENT_DATA) {
         if (!app_unlock_valid(event->topic, event->topic_len, event->data,
             event->data_len, event->total_data_len, event->current_data_offset,
             event->retain, APP_COMMAND_TOPIC)) {
@@ -136,15 +175,19 @@ static void mqtt_manager(void *argument)
     for (;;) {
         uint32_t notifications = 0;
         // A lost SUBACK need not wait for the next Wi-Fi disconnect.
-        bool waiting = atomic_load(&connected) && !atomic_load(&runtime->mqtt_ready);
+        bool waiting = atomic_load(&connected) && (!atomic_load(&runtime->mqtt_ready) ||
+                                                   !atomic_load(&runtime->buzzer_ready));
         BaseType_t notified = xTaskNotifyWait(0, UINT32_MAX, &notifications,
             waiting ? pdMS_TO_TICKS(10000) : portMAX_DELAY);
         if (!atomic_load(&connected)) continue;
         if ((notifications & MQTT_CONNECTED_NOTIFY) ||
-            (!notified && !atomic_load(&runtime->mqtt_ready))) {
-            int message = esp_mqtt_client_subscribe_single(client, APP_COMMAND_TOPIC, 1);
+            (!notified && waiting)) {
+            static const esp_mqtt_topic_t topics[] = {
+                {.filter = APP_COMMAND_TOPIC, .qos = 1}, {.filter = APP_ALARM_TOPIC, .qos = 1}
+            };
+            int message = esp_mqtt_client_subscribe_multiple(client, topics, 2);
             if (message < 0) ESP_LOGW(TAG, "Subscribe failed; retrying in 10 seconds");
-            else ESP_LOGI(TAG, "Requested subscription to %s", APP_COMMAND_TOPIC);
+            else ESP_LOGI(TAG, "Requested door and temperature subscriptions");
         }
         if (notified) publish_position();
     }
@@ -153,6 +196,10 @@ static void mqtt_manager(void *argument)
 void app_door_start(app_runtime_t *runtime)
 {
     door_runtime = runtime;
+    ESP_ERROR_CHECK(gpio_set_level(APP_BUZZER_PIN, 0));
+    ESP_ERROR_CHECK(gpio_set_direction(APP_BUZZER_PIN, GPIO_MODE_OUTPUT));
+    if (xTaskCreate(buzzer_task, "buzzer", 3072, NULL, 3, &buzzer_handle) != pdPASS)
+        ESP_ERROR_CHECK(ESP_ERR_NO_MEM);
     ledc_timer_config_t timer = {.speed_mode = LEDC_LOW_SPEED_MODE,
         .duty_resolution = LEDC_TIMER_14_BIT, .timer_num = LEDC_TIMER_0,
         .freq_hz = 50, .clk_cfg = LEDC_AUTO_CLK};

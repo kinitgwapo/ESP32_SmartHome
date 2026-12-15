@@ -16,6 +16,8 @@ void app_main(void)
     atomic_init(&runtime.servo_ready, false);
     atomic_init(&runtime.servo_unlocked, false);
     atomic_init(&runtime.mqtt_ready, false);
+    atomic_init(&runtime.buzzer_ready, false);
+    atomic_init(&runtime.buzzer_event, 0);
     runtime.samples = xQueueCreate(APP_SAMPLE_QUEUE_LENGTH, sizeof(app_sample_t));
     if (APP_GRAFANA_URL[0] && APP_GRAFANA_TOKEN[0]) {
         runtime.live_samples = xQueueCreate(1, sizeof(app_sample_t));

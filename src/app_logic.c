@@ -4,6 +4,22 @@
 #include <stdio.h>
 #include <string.h>
 
+/* Low nibble = real, high nibble = simulation. No alarm input is a door command. */
+unsigned app_alarm_event(const char *data, size_t len, size_t total, size_t offset, bool retained)
+{
+    static const char *const rooms[] = {"kitchen", "bathroom", "bedroom", "livingroom"};
+    if (!data || retained || offset || len != total || len > 18) return 0;
+    bool demo = len >= 8 && memcmp(data, "DEMO:36:", 8) == 0;
+    if (!demo && (len < 4 || memcmp(data, "HOT:", 4))) return 0;
+    size_t prefix = demo ? 8 : 4;
+    for (unsigned i = 0; i < 4; ++i) {
+        size_t n = strlen(rooms[i]);
+        if (len == prefix + n && !memcmp(data + prefix, rooms[i], n))
+            return 1u << (i + (demo ? 4u : 0u));
+    }
+    return 0;
+}
+
 bool app_door_update(app_door_state_t *door, int64_t now, bool unlock, int64_t hold_us)
 {
     if (!door || hold_us <= 0) return false;
@@ -185,7 +201,7 @@ int app_format_record(char *buffer, size_t capacity, const char *room,
         return -1;
     if (rh && (!isfinite(s->humidity) || s->humidity < 20 || s->humidity > 90))
         return -1;
-    char dht[80] = "", light[64] = "", servo[80] = "";
+    char dht[80] = "", light[64] = "", servo[128] = "";
     if (temp)
         snprintf(dht, sizeof(dht), ",temperature=%.1f", (double)s->temperature);
     if (rh) {
@@ -196,8 +212,10 @@ int app_format_record(char *buffer, size_t capacity, const char *room,
     if (s->light_valid)
         snprintf(light, sizeof(light), ",light=%di,light_raw=%di", s->light, s->light_raw);
     if (s->servo_ready && !strcmp(room, "livingroom"))
-        snprintf(servo, sizeof(servo), ",servo_ready=true,servo_unlocked=%s,mqtt_ready=%s",
-                 s->servo_unlocked ? "true" : "false", s->mqtt_ready ? "true" : "false");
+        snprintf(servo, sizeof(servo), ",servo_ready=true,servo_unlocked=%s,mqtt_ready=%s"
+                 ",buzzer_ready=%s,buzzer_event=%ui", s->servo_unlocked ? "true" : "false",
+                 s->mqtt_ready ? "true" : "false", s->buzzer_ready ? "true" : "false",
+                 s->buzzer_event);
     int n = snprintf(buffer, capacity,
         "environment,room=%s,device_id=%s motion=%di,dht_valid=%s,light_valid=%s"
         "%s%s%s,rssi=%di,sequence=%" PRIu32 "i,dropped=%" PRIu32
