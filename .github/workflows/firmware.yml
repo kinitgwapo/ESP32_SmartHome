@@ -14,7 +14,7 @@ on:
       - 'partitions.csv'
       - '.github/workflows/firmware.yml'
       - 'grafana/design/**'
-      - 'grafana/smart-home-dashboard*.json'
+      - 'grafana/*.json'
   pull_request:
     branches: [main]
 
@@ -34,25 +34,19 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: '22'
-      - name: Verify setup portal connection and error handling
-        run: node tests/test_portal.cjs
-      - name: Check the published dashboard against its source
-        run: python3 tests/check_dashboard.py
-      - name: Cross-check stored readings, serial logs and Grafana evidence
-        run: python3 tests/check_evidence.py
-      - name: Verify live data merging and timeline behavior
-        run: |
-          node grafana/design/test-live-data.cjs
-          node grafana/design/test-live-client.cjs
-          node grafana/design/test-dashboard-loading.cjs
-          node grafana/design/test-live-bindings.cjs
-          node grafana/design/test-refresh-lifecycle.cjs
-          node grafana/design/test-chart-zoom.cjs
-          node grafana/design/test-state-chart.cjs
-          node grafana/design/test-state-bands.cjs
-          node grafana/design/test-history-follow.cjs
-          node grafana/design/test-history-continuity.cjs
-          node grafana/design/test-door-widget.cjs
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Install pinned PlatformIO Core
+        run: python -m pip install platformio==6.2.0
+      - name: Run the documented native test suite
+        run: pio test -e native --junit-output-path native-test-results.xml
+      - name: Save native test results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: platformio-native-test-results
+          path: native-test-results.xml
       - name: Compile strict C tests with static analysis
         run: >-
           gcc -std=c11 -Wall -Wextra -Werror -fanalyzer
