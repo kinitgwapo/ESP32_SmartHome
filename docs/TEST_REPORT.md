@@ -97,7 +97,7 @@ the controlled regressions do not prove every browser/network fault is resolved.
 The PDF was reread on December 14. See [lab checkpoint](LAB_CHECKPOINT.md) for
 requirements, evidence limits and remaining acceptance tests.
 
-### Latest dashboard checkpoint: loading regression repaired
+### Earlier dashboard checkpoint: loading regression repaired
 
 The user's screenshot exposed blank sensor panels after version 54. Direct
 SQL tests, native-frame adapter tests and the earlier preview value check had
@@ -126,7 +126,7 @@ all panels appeared, including fresh kitchen light state and advancing history.
 The paused alert was preserved. No firmware was changed or flashed for this fix.
 Local screenshots remain outside Git. Test fixtures never enter InfluxDB.
 
-### Latest firmware checkpoint: native Live streaming
+### Earlier firmware checkpoint: native Live streaming
 
 Firmware revision `a375c0c9d14dc2f83a4f7f47f0707f5048e1ad65` passed host
 tests and all four firmware builds in
@@ -258,18 +258,24 @@ verify sensor timing, physical power, servo travel or live service behavior.
 
 ## Hardware and live services
 
+This matrix reflects the recorded evidence after the checkpoints above.
+See the [dashboard development captures](evidence/development/README.md) for
+the visual checks and the [lab checklist](LAB_CHECKPOINT.md) for remaining
+hardware and submission evidence.
+
 | Test | Required evidence | Result |
 | --- | --- | --- |
-| Board identity | Four boards, room IDs and serial boot logs | Pending |
+| Board identity | Four boards, room IDs and serial boot logs | Distinct room and device tags in [the four-room capture](evidence/2026-12-15/README.md) |
 | Wiring | Per-board photo, pin table, verified supply/signal voltages | Pending |
-| DHT | Compare valid values and unplug sensor to show invalid read handling | Pending |
-| PIR | Trigger rising/falling changes, including sustained HIGH | Pending |
-| Light | Cover/illuminate every LDR and record raw/threshold values | Pending |
+| DHT | Compare valid values and unplug sensor to show invalid read handling | Valid readings on all four boards in the run. Host tests cover partial and invalid frames. A controlled unplug test is still open |
+| PIR | Trigger rising/falling changes, including sustained HIGH | Both input levels recorded in all four rooms. A timed hold test is still open |
+| Light | Cover/illuminate every LDR and record raw/threshold values | [Both crossings measured on every board](evidence/2026-12-15/light.csv) |
 | InfluxDB | Current UTC-tagged records from all four simultaneous nodes | 300 consecutive samples from each room in the same five minutes |
-| Grafana | Current/history panels, units, room legends and tested alert | v65 saved and rendered. All 11 queries passed at three ranges. Alert firing and recovery pending |
+| Grafana | Current/history panels, units, room legends and tested alert | [Dashboard](evidence/2026-12-15/rooms.png) and [controlled alert firing/recovery](evidence/2026-12-15/alert.csv) recorded |
 | Valid unlock | MQTT client command, servo movement and five-second return | One recorded S3 cycle passed; user observed move/return; repeatability and mechanical calibration pending |
 | Invalid command | Wrong payload/topic and retained command produce no motion | Pending |
 | Concurrent RTOS | Sensor sequence advances throughout servo hold | S3 serial sequences 1383..1389 at 1 s; five acquisitions during the 5,000 ms software hold |
+| Buzzer simulation | Dashboard command, S3 pulse sequence and audible response | [Simulation and pulse log](BUZZER.md#recorded-check-on-15-december-2026) recorded. Operator subsequently confirmed audible output |
 | Wi-Fi recovery | Disconnect/reconnect without manual board reset | Pending |
 | MQTT recovery | Broker disconnect/reconnect; command works again afterward | Pending |
 | Integrated run | Four concurrent nodes for at least five minutes | Passed on December 15, 11:11:12 to 11:16:12 SGT. See [measured results](ECC_VERIFICATION.md) |
