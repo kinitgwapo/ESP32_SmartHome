@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="142" height="54" viewBox="0 0 142 54" role="img" aria-labelledby="title">
+  <title id="title">InfluxDB · Cloud Serverless</title>
+  <defs>
+    <linearGradient id="body" x2="0" y2="1">
+      <stop stop-color="#363b42"/><stop offset=".48" stop-color="#202328"/><stop offset="1" stop-color="#101215"/>
+    </linearGradient>
+    <linearGradient id="rim" x2=".95" y2="1">
+      <stop stop-color="#a4a9b1"/><stop offset=".46" stop-color="#575b62"/><stop offset="1" stop-color="#777a80"/>
+    </linearGradient>
+    <radialGradient id="shine" cx=".04" cy="0" r=".86">
+      <stop stop-color="#fff" stop-opacity=".19"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x="1" y="1" width="140" height="52" rx="12" fill="url(#body)" stroke="url(#rim)"/>
+  <rect x="2" y="2" width="138" height="50" rx="11" fill="url(#shine)"/>
+  <path d="M12 23v8" stroke="#8ccefd" opacity=".7" stroke-linecap="round"/>
+  <g transform="translate(20 17) scale(.83)" color="#8ccefd" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14a8 3 0 0 0 16 0V5M4 12a8 3 0 0 0 16 0"/></g>
+  <g font-family="Inter, Segoe UI, Arial, sans-serif">
+    <text x="48" y="21" font-size="11" fill="#c4c8d0">InfluxDB</text>
+    <text x="48" y="39" font-size="11.4" font-weight="650" fill="#f5f7fb">Cloud SQL</text>
+  </g>
+</svg>

@@ -1,13 +1,29 @@
+<p align="center">
+  <img src="docs/assets/readme/hero.svg" alt="BCA152 final project. ESP32 Smart Home monitors the kitchen, bathroom, bedroom and living room." width="896">
+</p>
+
+<p align="center">
+  <a href="#hardware"><img src="docs/assets/readme/esp32.svg" alt="ESP32 · 3 × ESP32 + S3" width="142"></a>
+  <a href="docs/FIRMWARE_GUIDE.md"><img src="docs/assets/readme/esp-idf.svg" alt="ESP-IDF · 5.5.3" width="142"></a>
+  <a href="platformio.ini"><img src="docs/assets/readme/platformio.svg" alt="PlatformIO · 6.2.0" width="142"></a>
+  <a href="src/main.c"><img src="docs/assets/readme/firmware.svg" alt="Firmware · Native C" width="142"></a>
+  <br>
+  <a href="#build-and-run"><img src="docs/assets/readme/wifi.svg" alt="Wi-Fi · 2.4 GHz" width="142"></a>
+  <a href="#freertos-scheduling"><img src="docs/assets/readme/freertos.svg" alt="FreeRTOS · RTOS tasks" width="142"></a>
+  <a href="docs/FIRMWARE_GUIDE.md#influxdb-and-grafana"><img src="docs/assets/readme/influxdb.svg" alt="InfluxDB · Cloud SQL" width="142"></a>
+  <a href="grafana/README.md"><img src="docs/assets/readme/grafana.svg" alt="Grafana · Live dashboard" width="142"></a>
+</p>
+
 # ESP32 Smart Home
 
-**BCA152 Project 3** · Kitchen · Bathroom · Bedroom · Living room
+Four ESP32 nodes monitor temperature, humidity, motion and light. The
+living-room ESP32-S3 adds an MQTT-controlled servo and a shared
+temperature-alert buzzer. InfluxDB stores readings and Grafana displays
+the room histories.
 
-Four ESP32 boards measure temperature, relative humidity, motion and light once
-a second. Each board sends its own time-stamped records to InfluxDB. The
-living-room ESP32-S3 also operates a **bench servo** over MQTT while sampling
-continues. The project uses native **ESP-IDF C and FreeRTOS** throughout.
+[Wiring](docs/WIRING.md) · [Firmware](docs/FIRMWARE_GUIDE.md) · [Dashboard](grafana/README.md) · [Test report](docs/TEST_REPORT.md) · [Lab checklist](docs/LAB_CHECKPOINT.md)
 
-[Wiring](docs/WIRING.md) · [Firmware guide](docs/FIRMWARE_GUIDE.md) · [Dashboard](grafana/README.md) · [Test report](docs/TEST_REPORT.md) · [Lab checklist](docs/LAB_CHECKPOINT.md)
+## Four-room dashboard
 
 ![Grafana showing the four physical boards, 15 December 2026](docs/evidence/2026-12-15/rooms.png)
 
@@ -47,9 +63,11 @@ flowchart LR
   I -->|SQL| G[Grafana dashboard and temperature rule]
   W -.->|Optional Live stream| G
   M[MQTTX] -->|UNLOCK| E[EMQX broker]
+  G -->|Temperature alert| E
   E -->|MQTT over TLS| S
   S -->|Reported target| E
   S -->|PWM| A[SG90]
+  S -->|GPIO5| Z[Alert buzzer]
 ```
 
 The boards share no sensor bus. InfluxDB stores acquisition time in UTC in
@@ -138,6 +156,26 @@ validates the message and queues one command without waiting for movement.
    five jobs passed in the [15 December run](https://github.com/kinitgwapo/ESP32_SmartHome/actions/runs/49478720180).
 
 ## Offline checks
+
+[![Firmware verification on main](https://img.shields.io/github/actions/workflow/status/kinitgwapo/ESP32_SmartHome/firmware.yml?branch=main&style=plastic&logo=githubactions&logoColor=white&label=Firmware%20verification&labelColor=24282e)](https://github.com/kinitgwapo/ESP32_SmartHome/actions/workflows/firmware.yml?query=branch%3Amain)
+
+In the PlatformIO terminal, run both commands from the project root.
+
+```powershell
+pio check --skip-packages --fail-on-defect high --fail-on-defect medium
+pio test -e native
+```
+
+The [static scan](https://docs.platformio.org/en/latest/core/userguide/cmd_check.html)
+checks project firmware for the four default rooms. It excludes vendor packages
+and reports low-priority style notes while failing on medium or high findings.
+The [native test command](https://docs.platformio.org/en/latest/core/userguide/cmd_test.html)
+runs one host suite on the laptop. The final summary counts the two C suites,
+Wi-Fi portal, eleven dashboard suites and two Python checks separately.
+Use `pio test -e native -v` for detailed output. No USB board is needed.
+PlatformIO may fetch missing tools on first use.
+
+### Standalone Python alternative
 
 Open a terminal in the repository root, next to `platformio.ini`. Have Python 3,
 GCC with `-fanalyzer`, Cppcheck and Node.js on PATH. The Windows run used
