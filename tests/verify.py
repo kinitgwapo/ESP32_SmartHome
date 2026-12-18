@@ -25,7 +25,7 @@ def label(text):
 def scan_firmware(temp):
     config = configparser.ConfigParser(interpolation=None)
     config.read("platformio.ini", encoding="utf-8")
-    rooms = [s for s in config.sections() if s.startswith("env:")]
+    rooms = [s for s in config.sections() if s.startswith("env:") and "board" in config[s]]
     if not rooms:
         raise SystemExit("No firmware environments in platformio.ini")
 
@@ -59,7 +59,7 @@ def check_scripts():
         json.loads(path.read_bytes())
 
 
-def check_c(temp, analyze, test):
+def c_suites(temp, analyze):
     flags = ["-std=c11", "-Wall", "-Wextra", "-Werror"]
     if analyze:
         flags.append("-fanalyzer")
@@ -68,25 +68,35 @@ def check_c(temp, analyze, test):
         "http": ["-I", "tests/fakes", "tests/test_http_post.c"],
     }
     for name, sources in suites.items():
-        label(f"GCC {'-fanalyzer ' if analyze else ''}/ {name}")
         exe = temp / (name + (".exe" if os.name == "nt" else ""))
-        run("gcc", *flags, "-I", "include", *sources, "-o", exe)
+        yield name, exe, ["gcc", *flags, "-I", "include", *sources, "-o", exe]
+
+
+def check_c(temp, analyze, test):
+    for name, exe, command in c_suites(temp, analyze):
+        label(f"GCC {'-fanalyzer ' if analyze else ''}/ {name}")
+        run(*command)
         if test:
             run(exe)
 
 
-def check_dashboard():
-    label("Setup portal and Grafana tests")
-    scripts = sorted(DESIGN.glob("test-*.cjs"))
+def script_suites():
+    scripts = sorted((ROOT / DESIGN).glob("test-*.cjs"))
     if not scripts:
-        raise SystemExit("No Grafana tests found")
-    run("node", "tests/test_portal.cjs")
+        raise RuntimeError("No Grafana tests found")
+    yield "Wi-Fi portal", ["node", "tests/test_portal.cjs"]
     for script in scripts:
-        run("node", script)
-    label("Dashboard export and recorded evidence")
-    run(sys.executable, "tests/check_dashboard.py")
-    run(sys.executable, "tests/check_evidence.py")
-    print(f"Passed 2 C suites, 1 portal suite, {len(scripts)} Grafana suites and 2 Python checks.")
+        yield f"Grafana / {script.stem}", ["node", script]
+    yield "Dashboard export", [sys.executable, "tests/check_dashboard.py"]
+    yield "Recorded evidence", [sys.executable, "tests/check_evidence.py"]
+
+
+def check_dashboard():
+    label("Setup portal, Grafana and recorded evidence")
+    suites = list(script_suites())
+    for _, command in suites:
+        run(*command)
+    print(f"Passed 2 C suites, 1 portal suite, {len(suites)-3} Grafana suites and 2 Python checks.")
 
 
 def main():

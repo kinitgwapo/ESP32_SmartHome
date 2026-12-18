@@ -2,7 +2,7 @@ name: Firmware verification
 
 on:
   push:
-    branches: [feature/project3-realtime-firmware]
+    branches: [main, feature/project3-realtime-firmware]
     paths:
       - 'src/**'
       - 'include/**'
