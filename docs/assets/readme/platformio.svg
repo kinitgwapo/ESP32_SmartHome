@@ -14,7 +14,8 @@
   <rect x="1" y="1" width="140" height="52" rx="12" fill="url(#body)" stroke="url(#rim)"/>
   <rect x="2" y="2" width="138" height="50" rx="11" fill="url(#shine)"/>
   <path d="M12 23v8" stroke="#ffc99d" opacity=".7" stroke-linecap="round"/>
-  <g transform="translate(20 17) scale(.83)" color="#ffc99d" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m6 9 3 3-3 3m6 0h5"/></g>
+  <g transform="translate(20 17) scale(0.83)" fill="none" stroke="#ffc99d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8" />
+  <path d="m4 17 6-6-6-6" /></g>
   <g font-family="Inter, Segoe UI, Arial, sans-serif">
     <text x="48" y="21" font-size="11" fill="#c4c8d0">PlatformIO</text>
     <text x="48" y="39" font-size="11.4" font-weight="650" fill="#f5f7fb">6.2.0</text>

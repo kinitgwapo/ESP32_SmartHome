@@ -14,7 +14,12 @@
   <rect x="1" y="1" width="140" height="52" rx="12" fill="url(#body)" stroke="url(#rim)"/>
   <rect x="2" y="2" width="138" height="50" rx="11" fill="url(#shine)"/>
   <path d="M12 23v8" stroke="#ffc792" opacity=".7" stroke-linecap="round"/>
-  <g transform="translate(20 17) scale(.83)" color="#ffc792" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v17h18M6 14l4-4 4 3 6-7m-4 0h4v4"/></g>
+  <g transform="translate(20 17) scale(0.83)" fill="none" stroke="#ffc792" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16v5" />
+  <path d="M16 14.639V21" />
+  <path d="M20 10.656V21" />
+  <path d="m22 3-8.646 8.646a.5.5 0 0 1-.708 0L9.354 8.354a.5.5 0 0 0-.707 0L2 15" />
+  <path d="M4 18.463V21" />
+  <path d="M8 14.656V21" /></g>
   <g font-family="Inter, Segoe UI, Arial, sans-serif">
     <text x="48" y="21" font-size="11" fill="#c4c8d0">Grafana</text>
     <text x="48" y="39" font-size="11.4" font-weight="650" fill="#f5f7fb">Live dashboard</text>

@@ -1,208 +1,272 @@
-<p align="center">
-  <img src="docs/assets/readme/hero.svg" alt="BCA152 final project. ESP32 Smart Home monitors the kitchen, bathroom, bedroom and living room." width="896">
-</p>
-
-<p align="center">
-  <a href="#hardware"><img src="docs/assets/readme/esp32.svg" alt="ESP32 · 3 × ESP32 + S3" width="142"></a>
-  <a href="docs/FIRMWARE_GUIDE.md"><img src="docs/assets/readme/esp-idf.svg" alt="ESP-IDF · 5.5.3" width="142"></a>
-  <a href="platformio.ini"><img src="docs/assets/readme/platformio.svg" alt="PlatformIO · 6.2.0" width="142"></a>
-  <a href="src/main.c"><img src="docs/assets/readme/firmware.svg" alt="Firmware · Native C" width="142"></a>
-  <br>
-  <a href="#build-and-run"><img src="docs/assets/readme/wifi.svg" alt="Wi-Fi · 2.4 GHz" width="142"></a>
-  <a href="#freertos-scheduling"><img src="docs/assets/readme/freertos.svg" alt="FreeRTOS · RTOS tasks" width="142"></a>
-  <a href="docs/FIRMWARE_GUIDE.md#influxdb-and-grafana"><img src="docs/assets/readme/influxdb.svg" alt="InfluxDB · Cloud SQL" width="142"></a>
-  <a href="grafana/README.md"><img src="docs/assets/readme/grafana.svg" alt="Grafana · Live dashboard" width="142"></a>
-</p>
-
 # ESP32 Smart Home
 
-Four ESP32 nodes monitor temperature, humidity, motion and light. The
-living-room ESP32-S3 adds an MQTT-controlled servo and a shared
-temperature-alert buzzer. InfluxDB stores readings and Grafana displays
-the room histories.
+<p align="center">
+  <img src="docs/assets/readme/hero.svg" alt="BCA152 Project 3. Four ESP32 room nodes feed InfluxDB and Grafana." width="896">
+</p>
 
-[Wiring](docs/WIRING.md) · [Firmware](docs/FIRMWARE_GUIDE.md) · [Dashboard](grafana/README.md) · [Test report](docs/TEST_REPORT.md) · [Lab checklist](docs/LAB_CHECKPOINT.md)
+<p align="center">
+  <a href="#hardware--simulated-components"><img src="docs/assets/readme/esp32.svg" alt="ESP32, three classic boards and an S3" width="142"></a>
+  <a href="#freertos-architecture"><img src="docs/assets/readme/esp-idf.svg" alt="ESP-IDF 5.5.3" width="142"></a>
+  <a href="#building-the-project"><img src="docs/assets/readme/platformio.svg" alt="PlatformIO 6.2.0" width="142"></a>
+  <a href="src/main.c"><img src="docs/assets/readme/firmware.svg" alt="Native C firmware" width="142"></a>
+  <br>
+  <a href="#getting-started"><img src="docs/assets/readme/wifi.svg" alt="2.4 GHz Wi-Fi" width="142"></a>
+  <a href="#task-design"><img src="docs/assets/readme/freertos.svg" alt="FreeRTOS task scheduling" width="142"></a>
+  <a href="#system-architecture"><img src="docs/assets/readme/influxdb.svg" alt="InfluxDB Cloud SQL" width="142"></a>
+  <a href="#functional-verification"><img src="docs/assets/readme/grafana.svg" alt="Grafana live dashboard" width="142"></a>
+</p>
 
-## Four-room dashboard
+[Architecture](#system-architecture) · [Setup](#getting-started) · [Build](#building-the-project) · [Tests](#unit-testing) · [Evidence](#functional-verification) · [Development notes](#engineering-decisions)
 
-![Grafana showing the four physical boards, 15 December 2026](docs/evidence/2026-12-15/rooms.png)
+## Project Overview
 
-On 15 December, the boards logged **1,200 valid samples in five minutes**.
-The [run report](docs/evidence/2026-12-15/README.md) includes serial logs,
-SQL results, screenshots, and alert evaluations. The [live dashboard](https://gracefuldahlia3470.grafana.net/d/levzskv/smart-home-monitoring?from=now-15m&to=now)
-requires access to the group's Grafana instance.
+This is our BCA152 Project 3 submission. Four physical nodes monitor the kitchen, bathroom, bedroom, and living room. Each board acquires temperature, relative humidity, motion, and light about once per second. The living-room ESP32-S3 also controls a bench servo and sounds a shared buzzer for temperature alerts from any room.
 
-## Hardware
+We built on our group's original room branches and consolidated the room settings into one native ESP-IDF C application. In the recorded five-minute run, each board delivered 300 sensor rows. [Open the run report and CSVs](docs/evidence/2026-12-15/README.md).
 
-| Quantity | Part | Use |
-| ---: | --- | --- |
-| 3 | Classic ESP32 development boards | Kitchen, Bathroom and Bedroom |
-| 1 | ESP32-S3 N16R8 | Living room and servo |
-| 4 | DHT11 modules | One temperature and humidity sensor per board |
-| 4 | PIR modules | Digital motion input |
-| 4 each | Bare photoresistor and 10 kΩ resistor | Light voltage divider |
-| 1 | Tower Pro SG90 | Demonstration lock on GPIO16 of the S3 |
-| 1 set | 5 V active buzzer, 2N2222A, base resistor and protection as required | [Shared temperature alert on S3 GPIO5](docs/BUZZER.md) |
-| As needed | Breadboards, jumpers, USB data cables, board power and a suitable 5 V servo supply | Independent nodes, with the servo and S3 sharing ground |
-| As needed | DHT data pull-ups to 3V3 | Only when the module lacks one |
+## Features
 
-The assignment lists DHT22s and LDR modules. The group reports instructor
-approval to use DHT11s and bare photoresistors. These readings have different
-precision and the divider measures relative light. The count is not lux.
-See [each board's circuit and pin table](docs/WIRING.md).
+- **Monitoring.** Each sample carries a room and device ID, UTC acquisition time, validity flags, and a sequence number.
+- **History.** Grafana shows per-room climate, motion, and light. InfluxDB supplies stored data, with an optional Grafana Live stream for new samples.
+- **Provisioning.** Each board can start its own password-protected setup portal for 2.4 GHz Wi-Fi.
+- **Actuators.** A validated MQTT command unlocks the bench servo for five seconds. The buzzer has separate real-alert and simulation messages.
+- **Diagnostics.** Serial logs show sensor values, network state, queue depth, invalid readings, and dropped samples.
 
-## How the four boards communicate
+## Learning Objectives
+
+1. Schedule local acquisition and output deadlines while network work waits or retries.
+2. Use a GPIO interrupt, task notifications, queues, and event-group bits to communicate across FreeRTOS tasks.
+3. Trace one sample from its physical sensor through InfluxDB to the dashboard. Explain why acquisition and display times can differ.
+4. Exercise the pure C logic on a host and verify physical behavior separately on the boards.
+
+<a name="how-the-four-boards-communicate"></a>
+
+## System Architecture
 
 ```mermaid
 flowchart LR
-  K[Kitchen] --> W[Wi-Fi]
-  B[Bathroom] --> W
-  R[Bedroom] --> W
-  S[Living room S3] --> W
-  W -->|HTTPS| I[(InfluxDB)]
-  I -->|SQL| G[Grafana dashboard and temperature rule]
-  W -.->|Optional Live stream| G
-  M[MQTTX] -->|UNLOCK| E[EMQX broker]
-  G -->|Temperature alert| E
-  E -->|MQTT over TLS| S
-  S -->|Reported target| E
-  S -->|PWM| A[SG90]
-  S -->|GPIO5| Z[Alert buzzer]
+    R["Kitchen · Bathroom · Bedroom · Living room"] -->|"HTTPS over Wi-Fi"| I[("InfluxDB")]
+    I -->|"SQL history"| G["Grafana"]
+    R -.->|"Optional Live push"| G
+    X["MQTTX or authorized dashboard controls"] --> E["EMQX broker"]
+    G -->|"Temperature alarm"| E
+    E -->|"MQTT over TLS"| S["Living-room ESP32-S3"]
+    S -->|"Target state"| E
+    S -->|"GPIO16 PWM"| D["SG90 servo"]
+    S -->|"GPIO5 + driver"| B["5 V buzzer"]
 ```
 
-The boards share no sensor bus. InfluxDB stores acquisition time in UTC in
-the `home_monitoring` bucket with 30-day retention. The `environment` measurement
-uses tags `room` and `device_id`. Fields include `temperature` (°C), `humidity`
-(% RH), `motion`, `light`, `light_raw` (0–4095), validity flags, sequence and
-health counters. [Schema and timing](docs/FIRMWARE_GUIDE.md#influxdb-and-grafana).
+Each room has its own input circuitry and publishes its own samples. The boards share no sensor bus. InfluxDB stores the `environment` measurement in `home_monitoring`. The dashboard labels match the firmware's `room` and `device_id` tags. [Read the schema and timing notes](docs/FIRMWARE_GUIDE.md#influxdb-and-grafana).
 
-## Build and run
+## FreeRTOS Architecture
 
-1. Open this directory in PlatformIO. The shared [platformio.ini](platformio.ini)
-   pins Espressif32 6.13.0. The entry point is [app_main](src/main.c).
-2. With power off, wire one board using its diagram. Verify its labels and
-   choose its environment below. USB port numbers can change.
-3. Copy [the example configuration](include/app_secrets.example.h) to
-   `include/app_secrets.h` locally. Set the private setup password, database
-   URL, organization, bucket and scoped write credentials. Use a separate read
-   credential for Grafana. Configure the S3's MQTT TLS endpoint, credentials
-   and unique topic. Keep the private header out of Git. For a different
-   write token per board, select its token before building that environment.
-4. Run the commands below in the PlatformIO terminal. Replace `kitchen` and
-   `COM3` with the matching environment and detected port for each board.
+[The entry point](src/main.c) creates the sample queues and readiness bits, then starts local acquisition and actuator tasks before the network tasks. A network or clock problem therefore leaves local sampling active. The motion, sensor, and servo tasks are pinned to core 1. The ESP-IDF scheduler places the remaining application tasks.
 
-| Environment | Device | DHT11 | PIR | Light | Bright at |
-| --- | --- | ---: | ---: | ---: | ---: |
-| kitchen | kitchen-01 | 18 | 17 | 34 | 2048 |
-| bathroom | bathroom-01 | 18 | 17 | 34 | 3679 |
-| bedroom | bedroom-01 | 18 | **27** | 34 | 2048 |
-| livingroom_s3 | livingroom-01 | 18 | 17 | **4** | 3567 |
+The sensor task uses `xTaskDelayUntil` for a 1,000 ms acquisition period. The servo task uses a monotonic deadline for its return. UTC is used for sample timestamps and cloud records.
 
-```console
+## Hardware / Simulated Components
+
+| Qty | Component | Use |
+| ---: | --- | --- |
+| 3 | Classic ESP32 dev boards | Kitchen, bathroom, and bedroom |
+| 1 | ESP32-S3 N16R8 | Living room, servo, and buzzer |
+| 4 | DHT11 modules | Temperature and humidity |
+| 4 | PIR modules | Motion input |
+| 4 each | Bare photoresistor and 10 kΩ resistor | Analog light divider |
+| 1 | SG90 servo and suitable 5 V supply | Bench door mechanism |
+| 1 set | 5 V active buzzer, 2N2222A, and rated driver parts | Shared temperature alarm |
+
+The team reports permission to use DHT11 modules and bare photoresistors with dividers in the physical build. The temperature simulation sends a simulated 36 °C alarm command. It leaves the sensor history intact. The host HTTP tests use a fake client to exercise timeout and retry paths. [See the buzzer driver and simulation steps](docs/BUZZER.md).
+
+## Pin Configuration
+
+| Environment | Device ID | DHT11 | PIR | Light ADC | Bright at | Outputs |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| `kitchen` | `kitchen-01` | GPIO18 | GPIO17 | GPIO34 | 2048 | — |
+| `bathroom` | `bathroom-01` | GPIO18 | GPIO17 | GPIO34 | 3679 | — |
+| `bedroom` | `bedroom-01` | GPIO18 | GPIO27 | GPIO34 | 2048 | — |
+| `livingroom_s3` | `livingroom-01` | GPIO18 | GPIO17 | GPIO4 | 3567 | GPIO16 servo, GPIO5 buzzer driver |
+
+Thresholds are 12-bit ADC counts. Connect grounds as shown and check the markings on your actual board before applying power. [Open the room wiring diagrams](docs/WIRING.md).
+
+<a name="freertos-scheduling"></a>
+
+## Task Design
+
+Higher priorities run first when runnable tasks compete for the same core. The values below are the stack allocations in bytes passed to the ESP-IDF FreeRTOS API.
+
+| Task | Priority | Stack | Work |
+| --- | ---: | ---: | --- |
+| `motion` | 6 | 3,072 | Wakes on a PIR edge and reads the pin |
+| `servo` | 5 | 4,096 | Applies valid S3 unlocks and returns at the deadline |
+| `sensors` | 4 | 4,096 | Reads sensors and emits one sample per period |
+| `influx` | 3 | 12,288 | Sends queued samples over HTTPS in batches |
+| `grafana_live` | 3 | 12,288 | Sends the newest sample when Live is configured |
+| `mqtt_setup` | 3 | 4,096 | Manages the S3 broker connection and publishes target changes |
+| `buzzer` | 3 | 3,072 | Handles alarm events on the S3 |
+| `clock_retry` | 2 | 4,096 | Retries time synchronization until it succeeds |
+
+## Inter-Task Communication
+
+| Mechanism | Sender → receiver | Behavior |
+| --- | --- | --- |
+| Task notification | PIR ISR → motion task | Wakes the task on either edge |
+| Sample queue | Sensor task → Influx task | Up to 60 samples. The oldest is dropped if the queue fills |
+| Overwrite queue | Sensor task → Grafana Live task | Holds only the newest sample |
+| Event-group bits | Wi-Fi and clock callbacks → network tasks | Signal connectivity and a synchronized clock |
+| Door command queue | MQTT callback → servo task | Holds a pending unlock. A full queue rejects further commands |
+| Alarm notification and atomic flags | MQTT callback and output tasks → buzzer or sample task | Delivers alarms and reports targets, readiness, and counters |
+
+See [shared runtime data](include/app_runtime.h) and the [firmware guide](docs/FIRMWARE_GUIDE.md) for the implementation.
+
+## State Machine
+
+```mermaid
+stateDiagram-v2
+    [*] --> Locked: Boot applies locked PWM
+    Locked --> Unlocked: Valid UNLOCK starts five-second timer
+    Unlocked --> Locked: Return deadline reached
+    Unlocked --> Unlocked: Duplicate command keeps original deadline
+```
+
+The S3 validates the exact topic and payload before enqueueing the command. Retained, fragmented, malformed, and stale commands are ignored. The servo state reports the commanded PWM target. The SG90 has no shaft-position sensor. [Review command validation and transitions](src/app_logic.c).
+
+## Repository Structure
+
+| Path | Contents |
+| --- | --- |
+| [`src/`](src/) | Firmware tasks, network code, and Wi-Fi setup portal |
+| [`include/`](include/) | Configuration template, interfaces, and shared runtime state |
+| [`platformio.ini`](platformio.ini) | Four ESP-IDF environments and the native host test environment |
+| [`grafana/`](grafana/) | Dashboard exports, alert definition, widget sources, and tests |
+| [`tests/`](tests/) | Host C tests, PlatformIO runner, portal tests, and evidence replay |
+| [`docs/`](docs/) | Wiring, firmware design, lab checklist, development history, and verification evidence |
+| [`.github/workflows/`](.github/workflows/) | Native test job and firmware build matrix |
+
+<a name="build-and-run"></a>
+
+## Getting Started
+
+1. Clone the repository and open its folder in VS Code with PlatformIO. For the review version, check out `feature/project3-realtime-firmware`.
+2. Wire the selected board; see [the diagrams](docs/WIRING.md). Connect USB and run `pio device list` to find its port.
+3. Copy [`include/app_secrets.example.h`](include/app_secrets.example.h) to `include/app_secrets.h` for live deployment. Set the setup password, InfluxDB target and scoped write token. Configure the S3's TLS MQTT connection and unique topics. The private header is ignored by Git.
+4. After uploading, join `Home-ROOM-XXXX` with the setup password. Open `192.168.4.1` and choose your 2.4 GHz network.
+5. Configure the [Grafana data source and dashboard](grafana/README.md). Import the supplied dashboard export and point it at your own data source.
+
+## Building the Project
+
+The project uses ESP-IDF 5.5.3 with Espressif32 6.13.0. From the PlatformIO terminal:
+
+```powershell
+pio run -e kitchen -e bathroom -e bedroom -e livingroom_s3
+```
+
+To load one board, replace `kitchen` and `COM3` with the selected environment and detected USB port.
+
+```powershell
 pio device list
-pio run -e kitchen
 pio run -e kitchen -t upload --upload-port COM3
 pio device monitor --port COM3 --baud 115200
 ```
 
-5. At first boot, join `Home-ROOM-XXXX` using the configured setup password.
-   Open `192.168.4.1`, unlock setup and choose the 2.4 GHz network. Check
-   `HOME` for the room ID, `READ` for changing samples, `CLOCK: SYNCED` for
-   time and `CLOUD: DELIVERED` for upload acknowledgement.
-6. Configure the [Grafana data source, dashboard and alert](grafana/README.md).
-   The [styled dashboard](grafana/smart-home-dashboard.styled.json) includes
-   four room cards, climate trends, motion, light and the S3 target. Grafana
-   Live is optional. SQL supplies history and fallback. See the separate
-   [server-side button setup](docs/GRAFANA_SERVO_CONTROL.md) for authorized users.
+Look for the room ID in `HOME`, sample lines under `READ`, then `CLOCK: SYNCED` and a cloud delivery acknowledgement. [Open the firmware setup guide](docs/FIRMWARE_GUIDE.md).
 
-## FreeRTOS scheduling
+<a name="offline-checks"></a>
 
-Higher numbers mean higher priority. Each task has its own stack. Motion
-notifications and the return deadline take priority over network work.
+## Unit Testing
 
-| Task | Priority | Stack bytes | Wake-up and work |
-| --- | ---: | ---: | --- |
-| motion | 6 | 3072 | Core 1, notified by either edge on the PIR pin |
-| servo | 5 | 4096 | S3 core 1, waits for a command or the five-second return deadline |
-| sensors | 4 | 4096 | Core 1, acquires and validates data every 1,000 ms |
-| influx | 3 | 12288 | Uploads when data is ready, up to ten queued records per request |
-| grafana_live | 3 | 12288 | Optional, uploads the latest sample as it becomes available |
-| mqtt_setup | 3 | 4096 | S3, starts MQTT, resubscribes and publishes target changes |
-| buzzer | 3 | 3072 | S3, waits for temperature alerts and simulation commands from any room |
-| clock_retry | 2 | 4096 | Switches time servers after 15 s, then 60 s after the first round, exits on sync |
-
-The Wi-Fi and time event bits let network tasks wait while local sampling runs.
-The Influx queue holds 60 samples. When full, the oldest is discarded and the
-drop counter increases. Live uses a separate one-item overwrite queue.
-The PIR interrupt wakes a task and the sensor task samples the actual pin
-level. Atomic flags share device health and servo state. The MQTT callback
-validates the message and queues one command without waiting for movement.
-
-## Demonstrate and verify
-
-1. Run all four boards for at least five minutes. Compare the sequences and
-   times using the [report query](docs/evidence/2026-12-15/README.md#recheck-and-limitations).
-2. Trigger one PIR and change the light over one divider. Match the room,
-   sample time and state in the serial output, database and Grafana.
-3. Show the [temperature rule](grafana/README.md#alert) and its separate test.
-   The temperature rule has no control over the servo.
-4. Follow the [MQTT client steps](docs/MQTT_CONTROL.md) and
-   [physical demo checklist](docs/LAB_CHECKPOINT.md). The firmware accepts
-   `UNLOCK` and returns automatically after five seconds. Check movement
-   visually because the SG90 provides no position feedback.
-5. Run `python tests/verify.py` for the [offline checks](#offline-checks). The
-   [CI workflow](.github/workflows/firmware.yml) also tests the portal,
-   dashboard and C logic and builds all four firmware environments. All
-   five jobs passed in the [15 December run](https://github.com/kinitgwapo/ESP32_SmartHome/actions/runs/49478720180).
-
-## Offline checks
-
-[![Firmware verification on main](https://img.shields.io/github/actions/workflow/status/kinitgwapo/ESP32_SmartHome/firmware.yml?branch=main&style=plastic&logo=githubactions&logoColor=white&label=Firmware%20verification&labelColor=24282e)](https://github.com/kinitgwapo/ESP32_SmartHome/actions/workflows/firmware.yml?query=branch%3Amain)
-
-In the PlatformIO terminal, run both commands from the project root.
+Run these from the repository root with GCC and Node.js on your PATH. The native runner executes on the computer.
 
 ```powershell
-pio check --skip-packages --fail-on-defect high --fail-on-defect medium
 pio test -e native
 ```
 
-The [static scan](https://docs.platformio.org/en/latest/core/userguide/cmd_check.html)
-checks project firmware for the four default rooms. It excludes vendor packages
-and reports low-priority style notes while failing on medium or high findings.
-The [native test command](https://docs.platformio.org/en/latest/core/userguide/cmd_test.html)
-runs one host suite on the laptop. The final summary counts the two C suites,
-Wi-Fi portal, eleven dashboard suites and two Python checks separately.
-Use `pio test -e native -v` for detailed output. No USB board is needed.
-PlatformIO may fetch missing tools on first use.
+The 16 checks cover command validation, sensor parsing, serialization, servo deadlines, HTTP retry handling, the Wi-Fi portal, the live dashboard, the dashboard export, and the recorded evidence. PlatformIO groups them under one host suite.
 
-### Standalone Python alternative
+![Live PowerShell terminal running pio test -e native with 16 successful checks](docs/evidence/platformio/unit-testing.png)
 
-Open a terminal in the repository root, next to `platformio.ini`. Have Python 3,
-GCC with `-fanalyzer`, Cppcheck and Node.js on PATH. The Windows run used
-Python 3.14, GCC 15.2, Cppcheck 2.16 and Node.js 25.
+## Static Code Analysis
 
 ```powershell
-python tests/verify.py
+pio check --skip-packages --fail-on-defect high --fail-on-defect medium
 ```
 
-| Command | Coverage |
+Cppcheck analyzes the four room builds. The displayed run reported zero medium or high findings and 68 low-severity style findings across the environments. The command leaves those style findings visible.
+
+![Live PowerShell terminal showing the PlatformIO check summary for all four rooms](docs/evidence/platformio/static-analysis.png)
+
+[![Firmware verification on main](https://img.shields.io/github/actions/workflow/status/kinitgwapo/ESP32_SmartHome/firmware.yml?branch=main&style=plastic&logo=githubactions&logoColor=white&label=Firmware%20verification&labelColor=24282e)](https://github.com/kinitgwapo/ESP32_SmartHome/actions/workflows/firmware.yml?query=branch%3Amain)
+
+<a name="demonstrate-and-verify"></a>
+
+## Functional Verification
+
+| Check | Recorded result |
 | --- | --- |
-| `python tests/verify.py static` | Cppcheck on application C and public headers for each room, GCC analysis of both host suites, and JavaScript, Python and JSON syntax checks |
-| `python tests/verify.py test` | C logic and HTTP tests, setup portal, dashboard behavior, dashboard export and replay of recorded evidence |
+| Four concurrent physical rooms | 1,200 valid rows in five minutes, 300 per room. Largest acquisition interval was 1.001 s |
+| Motion and light | Both motion levels appeared. Each light channel crossed its threshold in both directions |
+| Grafana | Room cards, climate, and state histories populated. 64 browser readings matched cloud records in the earlier comparison |
+| Temperature rule | A controlled lower-threshold test fired and recovered in all four rooms. The main rule is configured above 35 °C for one minute |
+| Servo and concurrent sampling | The operator observed motion and return at the earlier 1000/1500 µs range. Five samples occurred during the hold |
+| Buzzer simulation | Grafana and the S3 acknowledged the Kitchen simulation. The firmware produced three pulses, and the operator later confirmed the buzzer sounded after checking the wiring |
 
-The default command runs both stages. A failed check exits with a nonzero
-status. The runner uses temporary build files and excludes private settings,
-generated firmware and vendor components. It needs no board or cloud login.
-Use `pio run` separately for the four ESP-IDF builds. The physical demo
-still checks wiring, sensor response, servo movement and buzzer sound.
+![Grafana room cards and sensor histories during the four-board run](docs/evidence/2026-12-15/rooms.png)
 
-## Contributions and license
+<details>
+<summary>Additional dashboard and alarm screenshots</summary>
 
-The group's original sensor, Wi-Fi and InfluxDB implementations remain on
-`Bedroom`, `Bathroom`, `Kitchen` and `Livingroom`. The shared C application
-adapts that work and adds timing, validation, MQTT and servo handling.
-See the [original branch review](docs/BRANCH_REVIEW.md).
+**Motion and light history**
 
-Wi-Fi provisioning uses the native C component from
-[esp_wifi_config](https://github.com/WiFiConfig/esp_wifi_config/tree/648b887d11abadfd24514e2e7a8d90f15760d807)
-under its MIT license. No Arduino framework or Arduino library is used.
+![Grafana history charts showing motion and light from all four rooms](docs/evidence/2026-12-15/history.png)
+
+**Temperature simulation**
+
+![Grafana showing the Kitchen temperature simulation acknowledged by the S3](docs/evidence/buzzer-simulation.png)
+
+**Earlier four-room capture and light checks**
+
+![Earlier four-room dashboard verification](docs/evidence/earlier-four-room-run/01-room-cards.png)
+
+![First earlier light-state capture](docs/evidence/earlier-four-room-run/02-light-at-121212.png)
+
+![Second earlier light-state capture](docs/evidence/earlier-four-room-run/03-light-at-121428.png)
+
+</details>
+
+The [verification report](docs/TEST_REPORT.md) links the [samples](docs/evidence/2026-12-15/samples.csv), [light transitions](docs/evidence/2026-12-15/light.csv), [serial log](docs/evidence/2026-12-15/serial.log), and [physical checklist](docs/LAB_CHECKPOINT.md). The [development screenshot gallery](docs/evidence/development/README.md) records the dashboard fixes across versions. The [live dashboard](https://gracefuldahlia3470.grafana.net/d/levzskv/smart-home-monitoring?from=now-15m&to=now) requires group access.
+
+## Engineering Decisions
+
+| What we encountered | What changed | How we checked it |
+| --- | --- | --- |
+| Local startup waited for Wi-Fi and time sync. | Started the acquisition tasks first and moved connectivity and clock waiting into network tasks. | Compared `READ`, `WIFI`, and `CLOCK` messages during startup and confirmed cloud delivery after sync. |
+| Partial or invalid DHT11 frames could obscure which field had failed. | Checked pulse timing and checksum, tracked temperature and humidity validity separately, and reported empty captures as no response. | Tested valid, short, empty, invalid, and partially valid frames in the host suite. |
+| An HTTP timeout could leave a previous response pending. | Isolated failed requests before reusing the client, and tracked the batch that each response acknowledges. | Reproduced the timeout with a fake HTTP client and checked the original retry body and queue acknowledgement. [Timeout investigation](docs/ECC_VERIFICATION.md#timeout-handling). |
+| Grafana sometimes stopped advancing a timeline or showed a stale room. | Separated the live stream from the SQL query, used stored data as a fallback, and repaired history follow mode after dragging or leaving a panel. | Ran the live client, refresh, and history regression tests and compared browser readings with InfluxDB. [Dashboard investigation](docs/ECC_VERIFICATION.md). |
+| The same light threshold behaved differently across boards. | Recalibrated thresholds per room after the sensor wiring checks. | Covered and illuminated each photoresistor and recorded crossings in both directions. [Light data](docs/evidence/2026-12-15/light.csv). |
+| The buzzer command reached the S3 while the physical buzzer stayed silent. | Verified that the buzzer sounded under its rated DC supply, then checked the transistor circuit and shared ground. | Compared the dashboard acknowledgement and GPIO pulse log with the operator's subsequent audio check. [Buzzer notes](docs/BUZZER.md). |
+
+## Limitations
+
+- DHT11 accuracy and response depend on the module and environment. Light readings are ADC counts, and PIR readings report motion state.
+- A long network interruption can fill the 60-sample Influx queue. Grafana updates also depend on the connection and refresh interval.
+- A PWM target shows what the S3 requested. Actual shaft travel needs a physical check. The extended 2500 µs bench setting remains experimental.
+- The alert is a classroom demonstration. An actual sustained high-temperature event through to audible output still needs a recorded test.
+- The available evidence covers the recorded tests. Photos of the physical boards, the final demo video, and deliberate network recovery and invalid-command checks on hardware are listed in the [lab checklist](docs/LAB_CHECKPOINT.md).
+
+## Future Improvements
+
+- Measure the servo travel and add position feedback to verify each movement.
+- Record controlled Wi-Fi and MQTT interruption tests while all four boards remain powered.
+- Calibrate the light channels against a common reference and compare DHT11 readings with a reference instrument.
+- Evaluate persistent storage for periods longer than the RAM queue can cover.
+
+<a name="contributions-and-license"></a>
+
+## References and Acknowledgments
+
+- BCA152 Project 3 handout and the work contributed by the Kitchen, Bathroom, Bedroom, and Livingroom branch authors. [Original branch review](docs/BRANCH_REVIEW.md).
+- [ESP-IDF 5.5.3 documentation](https://docs.espressif.com/projects/esp-idf/en/v5.5.3/esp32/) and [FreeRTOS documentation](https://www.freertos.org/Documentation/RTOS_book.html).
+- [PlatformIO Unit Testing](https://docs.platformio.org/en/latest/advanced/unit-testing/index.html) and [Static Code Analysis](https://docs.platformio.org/en/latest/advanced/static-code-analysis/index.html).
+- [InfluxDB Cloud Serverless](https://docs.influxdata.com/influxdb3/cloud-serverless/) and [Grafana documentation](https://grafana.com/docs/grafana/latest/).
+- [esp_wifi_config](https://github.com/WiFiConfig/esp_wifi_config/tree/648b887d11abadfd24514e2e7a8d90f15760d807) provides the native Wi-Fi component under its MIT license. [Lucide license](grafana/design/LUCIDE-LICENSE.txt).
