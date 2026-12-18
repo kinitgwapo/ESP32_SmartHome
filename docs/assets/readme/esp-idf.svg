@@ -14,7 +14,9 @@
   <rect x="1" y="1" width="140" height="52" rx="12" fill="url(#body)" stroke="url(#rim)"/>
   <rect x="2" y="2" width="138" height="50" rx="11" fill="url(#shine)"/>
   <path d="M12 23v8" stroke="#ffb4a5" opacity=".7" stroke-linecap="round"/>
-  <g transform="translate(20 17) scale(.83)" color="#ffb4a5" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 10 5-10 5L2 7l10-5Zm-10 10 10 5 10-5M2 17l10 5 10-5"/></g>
+  <g transform="translate(20 17) scale(0.83)" fill="none" stroke="#ffb4a5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" />
+  <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" />
+  <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" /></g>
   <g font-family="Inter, Segoe UI, Arial, sans-serif">
     <text x="48" y="21" font-size="11" fill="#c4c8d0">ESP-IDF</text>
     <text x="48" y="39" font-size="11.4" font-weight="650" fill="#f5f7fb">5.5.3</text>
