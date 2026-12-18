@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark"><meta name="referrer" content="no-referrer">
+  <title>Smart Home · Wi-Fi setup</title>
+  <link rel="stylesheet" href="/setup.css"><script defer src="/setup.js"></script>
+</head>
+<body><main>
+  <header><span class="eyebrow">ESP32 · SMART HOME</span><h1>Connect your room.</h1>
+    <p>Give this board internet access so it can send sensor readings to your dashboard.</p></header>
+  <div id="message" class="notice" role="status" aria-live="polite">Stay connected to the ESP32's Home- hotspot during setup. “No internet” is expected.</div>
+  <form id="login" class="card">
+    <span class="step">01 / UNLOCK SETUP</span><h2>Your setup password</h2>
+    <p>Use the same password you used to join this ESP32's hotspot.</p>
+    <label for="setup-password">Setup password</label>
+    <input id="setup-password" type="password" autocomplete="current-password" required>
+    <button id="unlock" type="submit">Unlock setup <span aria-hidden="true">→</span></button>
+  </form>
+  <div id="setup" hidden>
+    <section class="card connection"><span class="dot" aria-hidden="true"></span><div><h2 id="state">Checking connection…</h2><p id="detail"></p></div></section>
+    <section id="discovery" class="card"><div class="heading"><div><span class="step">02 / FIND YOUR NETWORK</span><h2>Nearby Wi-Fi</h2></div>
+      <button id="scan" type="button" class="secondary">Scan networks</button></div>
+      <p>This ESP32 uses 2.4 GHz Wi-Fi. Scan may take up to 15 seconds.</p>
+      <div id="networks" class="networks">Press Scan networks to begin.</div>
+    </section>
+    <form id="connect-form" class="card">
+      <span class="step">03 / SAVE & CONNECT</span><h2>Network details</h2>
+      <p>Choose a scanned network or enter the exact name of a hidden network.</p>
+      <label for="ssid">Wi-Fi network name</label><input id="ssid" autocomplete="off" required>
+      <label class="check"><input id="open" type="checkbox"> This network has no password</label>
+      <label id="wifi-password-label" for="wifi-password">Wi-Fi password</label><input id="wifi-password" type="password" autocomplete="off" required>
+      <label id="show-password-label" class="check"><input id="show-password" type="checkbox"> Show Wi-Fi password</label>
+      <button id="connect" type="submit">Save & connect <span aria-hidden="true">→</span></button>
+    </form>
+  </div>
+  <footer>Setup runs on your ESP32. Passwords are never included in serial logs.<br>After connecting, the setup hotspot closes automatically.</footer>
+</main></body></html>

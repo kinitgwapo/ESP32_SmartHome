@@ -1,0 +1,89 @@
+name: Firmware verification
+
+on:
+  push:
+    branches: [main, feature/project3-realtime-firmware]
+    paths:
+      - 'src/**'
+      - 'include/**'
+      - 'tests/**'
+      - 'docs/evidence/2026-12-15/**'
+      - 'platformio.ini'
+      - 'CMakeLists.txt'
+      - 'sdkconfig*'
+      - 'partitions.csv'
+      - '.github/workflows/firmware.yml'
+      - 'grafana/design/**'
+      - 'grafana/smart-home-dashboard*.json'
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: firmware-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  host-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - name: Verify setup portal connection and error handling
+        run: node tests/test_portal.cjs
+      - name: Check the published dashboard against its source
+        run: python3 tests/check_dashboard.py
+      - name: Cross-check stored readings, serial logs and Grafana evidence
+        run: python3 tests/check_evidence.py
+      - name: Verify live data merging and timeline behavior
+        run: |
+          node grafana/design/test-live-data.cjs
+          node grafana/design/test-live-client.cjs
+          node grafana/design/test-dashboard-loading.cjs
+          node grafana/design/test-live-bindings.cjs
+          node grafana/design/test-refresh-lifecycle.cjs
+          node grafana/design/test-chart-zoom.cjs
+          node grafana/design/test-state-chart.cjs
+          node grafana/design/test-state-bands.cjs
+          node grafana/design/test-history-follow.cjs
+          node grafana/design/test-history-continuity.cjs
+          node grafana/design/test-door-widget.cjs
+      - name: Compile strict C tests with static analysis
+        run: >-
+          gcc -std=c11 -Wall -Wextra -Werror -fanalyzer
+          -I include src/app_logic.c tests/test_logic.c -o tests/logic_tests
+      - name: Run analyzed tests
+        run: ./tests/logic_tests
+      - name: Verify HTTP retries cannot acknowledge the wrong sample
+        run: |
+          gcc -std=c11 -Wall -Wextra -Werror -fanalyzer -I tests/fakes -I include tests/test_http_post.c -o /tmp/http_post_tests
+          /tmp/http_post_tests
+      - name: Compile memory and undefined behavior checks
+        run: >-
+          gcc -std=c11 -Wall -Wextra -Werror
+          -fsanitize=address,undefined -fno-omit-frame-pointer
+          -I include src/app_logic.c tests/test_logic.c -o tests/logic_tests
+      - name: Run boundary and protocol tests
+        run: ./tests/logic_tests
+
+  firmware:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        environment: [kitchen, bathroom, bedroom, livingroom_s3]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Install pinned PlatformIO Core
+        run: python -m pip install platformio==6.2.0
+      - name: Build native ESP-IDF firmware
+        run: pio run -e ${{ matrix.environment }}

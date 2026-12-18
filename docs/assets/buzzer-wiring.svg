@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 620" width="960" height="620" role="img" aria-labelledby="t d">
+<title id="t">Living room ESP32-S3 and 5 V active buzzer</title>
+<desc id="d">Switch off all power first. GPIO5 controls the 2N2222A base via 2 kilohms. Emitter connects to common ground, collector to buzzer negative. Buzzer positive connects to regulated 5 volts. For an inductive load the protection diode stripe faces positive.</desc>
+<style>
+text {font: 17px 'Segoe UI',sans-serif;fill:#d6e6f4}
+.h {font-size:26px;font-weight:700;fill:white}
+.label {font-size:18px;font-weight:600;fill:white}
+.small {font-size:15px;fill:#bbcddd}
+.line {fill:none;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+.gnd {stroke:#93a9bc}
+.v {stroke:#ff9b87}
+.s {stroke:#62dbb6}
+</style>
+<rect x="1" y="1" width="958" height="618" rx="17" fill="#101b2b" stroke="#405275"/>
+<text x="35" y="46" class="h">Living room  /  5 V active buzzer</text>
+<text x="35" y="78">Disconnect power first. Match B, C and E to the datasheet for your exact transistor.</text>
+<rect x="36" y="137" width="185" height="358" rx="14" fill="#192e40" stroke="#405a75"/>
+<text x="57" y="176" class="label">ESP32-S3</text>
+<text x="57" y="204" class="small">Living room</text>
+<text x="57" y="241" class="small">Leave the servo</text>
+<text x="57" y="263" class="small">on GPIO16.</text>
+<text x="131" y="355" class="label">GPIO5</text>
+<text x="144" y="462" class="label">GND</text>
+<path class="line s" d="M217 349H270M358 349H535"/>
+<rect x="270" y="338" width="88" height="22" fill="#133738" stroke="#62dbb6" stroke-width="3"/>
+<text x="289" y="323" class="label">2 kΩ</text>
+<circle cx="217" cy="349" r="6" fill="#62dbb6"/>
+<path class="line gnd" d="M217 456H250V510H872"/>
+<circle cx="217" cy="456" r="6" fill="#93a9bc"/>
+<circle cx="572" cy="349" r="71" stroke="#5d7792" stroke-width="2" fill="#1d3044"/>
+<path d="M535 307V391" stroke="white" stroke-width="6"/>
+<path d="M535 332L610 288M535 365L610 410" fill="none" stroke="white" stroke-width="3"/>
+<path d="M600 404L578 401L586 387Z" fill="white"/>
+<text x="475" y="337" class="label">B</text>
+<text x="618" y="283" class="label">C</text>
+<text x="618" y="430" class="label">E</text>
+<text x="661" y="348" class="label">2N2222A</text>
+<text x="661" y="372" class="small">B = base</text>
+<text x="661" y="395" class="small">C = collector</text>
+<text x="661" y="418" class="small">E = emitter</text>
+<path class="line gnd" d="M610 410V510"/>
+<circle cx="610" cy="510" r="5.5" fill="#93a9bc"/>
+<text x="448" y="542" class="small">Shared ground</text>
+<text x="729" y="493" class="label">5 V supply −</text>
+<path class="line v" d="M610 159V124H872M765 124V166"/>
+<text x="690" y="111" class="label">Regulated +5 V</text>
+<circle cx="610" cy="193" r="34" fill="#2d2d38" stroke="#fbb391" stroke-width="3"/>
+<text x="603" y="186" class="label">+</text>
+<text x="603" y="215" class="label">−</text>
+<text x="406" y="188" class="label">Active buzzer</text>
+<text x="406" y="211" class="small">5 V, up to 10 mA*</text>
+<path class="line" stroke="#f7c28b" d="M610 227V288M610 251H765V216"/>
+<rect x="754" y="166" width="22" height="50" rx="4" stroke="#ddd" fill="#080a10"/>
+<rect x="754" y="172" width="22" height="7" fill="#fefdfd"/>
+<text x="790" y="177" class="small">Stripe ↑</text>
+<text x="790" y="204" class="small">1N4007</text>
+<text x="790" y="227" class="small">For an inductive</text>
+<text x="790" y="248" class="small">load</text>
+<circle cx="765" cy="124" r="5.5" fill="#ff9b87"/>
+<circle cx="610" cy="251" r="5.5" fill="#f7c28b"/>
+<text x="36" y="579" class="small">* Example design target. Verify the actual current rating and protection requirements before applying power.</text>
+<text x="36" y="601" class="small">GPIO5 drives the base through the resistor. Never connect a 5 V rail to GPIO5.</text>
+</svg>

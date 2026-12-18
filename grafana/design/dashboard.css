@@ -1,0 +1,178 @@
+/* Business Text owns the contents; Grafana navigation remains native. */
+.sh-panel-tools { display: flex; justify-content: flex-end; align-items: center; gap: 6px;
+  padding: 5px 10px; flex-shrink: 0; color: #edf4fc; font: 12px Inter,sans-serif; background: #172333; }
+.sh-panel-tools button,.sh-panel-tools a { box-sizing: border-box; display: inline-flex;
+  align-items: center; justify-content: center; min-width: 32px; min-height: 32px; padding: 5px 9px;
+  border: 1px solid #738aa4; border-radius: 6px; background: #23364b; color: #f4f8ff;
+  font: inherit; text-decoration: none; cursor: pointer; white-space: nowrap; }
+.sh-panel-tools button[data-view="in"],.sh-panel-tools button[data-view="out"] { font-size: 20px; padding: 0 6px; }
+.sh-panel-tools button:hover,.sh-panel-tools a:hover { background: #385473; border-color: #c8d9ec; }
+.sh-panel-tools button:disabled { opacity: .5; cursor: default; }
+.sh-panel-tools :focus-visible { outline: 2px solid #ffd174; outline-offset: 2px; }
+.sh-chart-tools { position: absolute; left: 18px; top: 61px; z-index: 5; padding: 0; background: transparent; }
+.sh-chart-tools--state { top: 76px; }
+& { padding: 0; margin: 0; height: 100%; }
+body:has(.sh-brand) [data-testid$=" panel"] {
+  background: radial-gradient(ellipse at 100% 0%, #28364a99 0%, transparent 62%),
+    linear-gradient(135deg, #18212d, #10171f 70%) !important;
+  border: 1px solid #53647966 !important;
+  border-radius: 12px !important;
+  box-shadow: 0 5px 16px #00000024;
+}
+body:has(.sh-brand) [data-testid="Temperature history panel"] {
+  background: radial-gradient(ellipse at 100% 0%, #18667b66, transparent 62%),
+    linear-gradient(140deg, #18212b, #10171f) !important;
+}
+body:has(.sh-brand) [data-testid="Humidity history panel"] {
+  background: radial-gradient(ellipse at 100% 0%, #32755b66, transparent 62%),
+    linear-gradient(140deg, #18212b, #10171f) !important;
+}
+body:has(.sh-brand) [data-testid="Motion history panel"] {
+  background: radial-gradient(ellipse at 100% 0%, #65522d55, transparent 66%),
+    linear-gradient(140deg, #18212b, #10171f) !important;
+}
+body:has(.sh-brand) [data-testid="Room light panel"] {
+  background: radial-gradient(ellipse at 100% 0%, #344f7866, transparent 60%),
+    linear-gradient(140deg, #18212b, #10171f) !important;
+}
+body:has(.sh-brand) .react-grid-layout {
+  background: radial-gradient(ellipse at 16% 0%, #8b4a101b, transparent 30%),
+    radial-gradient(ellipse at 45% 0%, #1578951c, transparent 32%),
+    radial-gradient(ellipse at 75% 0%, #65468720, transparent 30%);
+}
+.sh-brand, .sh-room, .sh-door {
+  box-sizing: border-box; width: 100%; height: 100%;
+  font-family: Inter, sans-serif; color: #f7f9fc;
+}
+.sh-brand {
+  padding: 15px 20px;
+  background: radial-gradient(ellipse at 60% 0%, #254f6838, transparent 65%);
+}
+.sh-brand h1 { font-size: 26px; font-weight: 650; margin: 0 0 5px; letter-spacing: -.02em; }
+.sh-brand p { margin: 0; color: #c9d4df; font-size: 13px; line-height: 1.5; }
+.sh-room { padding: 15px 18px; border-radius: 11px; overflow: hidden; }
+.sh-room--kitchen {
+  background: radial-gradient(ellipse at 100% 0%, #99610a 0%, transparent 74%),
+    linear-gradient(120deg, #291b10, #6b3c11);
+}
+.sh-room--bathroom {
+  background: radial-gradient(ellipse at 100% 0%, #0a7299 0%, transparent 74%),
+    linear-gradient(120deg, #102332, #11526b);
+}
+.sh-room--bedroom {
+  background: radial-gradient(ellipse at 100% 0%, #795e9f 0%, transparent 74%),
+    linear-gradient(120deg, #211b31, #4d385d);
+}
+.sh-room--livingroom {
+  background: radial-gradient(ellipse at 100% 0%, #3e7952 0%, transparent 74%),
+    linear-gradient(120deg, #15271f, #30543e);
+}
+.sh-room__head { display: flex; align-items: center; gap: 9px; margin-bottom: 15px; }
+.sh-room__icon { width: 23px; height: 23px; flex-shrink: 0; }
+.sh-room__name { margin: 0; font-size: 17px; font-weight: 650; }
+.sh-room__fresh { margin-left: auto; font-size: 11px; white-space: nowrap; color: #f5f7fa; }
+.sh-room__values { display: flex; align-items: center; gap: 18px; }
+.sh-room__metric { flex: 1; min-width: 0; }
+.sh-room__metric + .sh-room__metric { border-left: 1px solid #ffffff3b; padding-left: 18px; }
+.sh-room__number { font-size: 27px; line-height: 1.15; font-weight: 650; letter-spacing: -.02em; }
+.sh-room__unit { font-size: 15px; font-weight: 500; padding-left: 4px; }
+.sh-room__label { margin-top: 5px; font-size: 12px; color: #f1f4f8; }
+.sh-door {
+  padding: 14px 18px; border-radius: 11px;
+  background: radial-gradient(ellipse at 100% 0%, #a06a245e, transparent 67%),
+    linear-gradient(135deg, #1c2938, #131b25);
+}
+.sh-door__title { display: flex; align-items: center; gap: 9px; margin: 0 0 12px; font-size: 17px; font-weight: 650; }
+.sh-door__title img { width: 23px; height: 23px; }
+.sh-door__line { display: flex; align-items: flex-start; gap: 9px; margin: 0 0 10px; font-size: 12px; line-height: 1.35; }
+.sh-door__line img { width: 19px; height: 19px; flex-shrink: 0; margin-top: 1px; }
+.sh-door__line strong { font-weight: 600; }
+.sh-door__trigger { margin: -4px 0 12px 28px; color: #e2e8f0; font-size: 12px; }
+.sh-door__link { display: inline-block; color: #9ad9ff; border-top: 1px solid #8e9eb44a; padding-top: 9px; width: 100%; text-underline-offset: 3px; font-size: 12px; }
+.sh-door__link:focus-visible { outline: 2px solid #9ad9ff; outline-offset: 3px; }
+.sh-door__note { font-size: 10px; color: #c7d3df; line-height: 1.3; margin: 8px 0 0; }
+.sh-light { box-sizing: border-box; height: 100%; padding: 14px 18px; border-radius: 11px;
+  background: radial-gradient(ellipse at 100% 0%, #344f7866, transparent 70%), linear-gradient(135deg, #1a2633, #131b25); }
+.sh-light__head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 11px; }
+.sh-light__head h2 { margin: 0; font-size: 17px; color: #f3f7fb; }
+.sh-light__head span { color: #c6d2df; font-size: 11px; }
+.sh-light table { width: 100%; border: 1px solid #6a7b9044; border-collapse: collapse; table-layout: auto; }
+.sh-light th { color: #f3f7fb; font-weight: 600; background: #ffffff08; }
+.sh-light td, .sh-light th { text-align: left; padding: 7px 10px; border: 0; border-bottom: 1px solid #6a7b9030; font-size: 12px; }
+.sh-light td { color: #d5dee9; white-space: nowrap; }
+.sh-light__room { display: flex; align-items: center; gap: 8px; }
+.sh-light img { width: 18px; height: 18px; }
+.sh-light-v2 { padding: 20px 22px; background: radial-gradient(ellipse at 100% 0%, #73501e66, transparent 65%), linear-gradient(135deg,#192b3e,#101a26); }
+.sh-light-v2__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+.sh-light-v2__head h2 { margin: 0; display: flex; align-items: center; gap: 10px; color: #f6f8fc; font-size: 22px; }
+.sh-light-v2__head h2 img { width: 26px; height: 26px; }
+.sh-light-v2__head p { margin: 7px 0 0; font-size: 12px; color: #cad7e5; }
+.sh-state-badge { display: inline-flex; align-items: center; gap: 7px; padding: 6px 9px; border: 1px solid #8da1b65c; border-radius: 7px; color: #e1eaf4; background: #53677c26; font-size: 12px; white-space: nowrap; }
+.sh-light-v2 td, .sh-light-v2 th { padding: 10px 12px; font-size: 14px; }
+.sh-light-v2 td:nth-child(n+3) { font-variant-numeric: tabular-nums; }
+.sh-light-v2 { container-type: inline-size; }
+@container (max-width: 620px) {
+  .sh-light-v2 td, .sh-light-v2 th { padding: 7px 5px; font-size: 12px; white-space: normal; }
+  .sh-light-v2 .sh-light__room { font-size: 12px; gap: 5px; }
+  .sh-light-v2 .sh-state-badge { white-space: normal; }
+  .sh-light-v2__head { flex-wrap: wrap; margin-bottom: 10px; }
+}
+.sh-light-v2 .sh-light__room { font-size: 15px; font-weight: 600; gap: 10px; }
+.sh-light-v2 .sh-light__room img { width: 22px; height: 22px; }
+.sh-light-v2__foot { display: flex; align-items: center; gap: 8px; font-size: 11px; color: #c7d6e6; margin: 10px 0 0; }
+.sh-door-v2 { box-sizing: border-box; display: flex; flex-direction: column; height: 100%; width: 100%; padding: 20px 22px; border-radius: 11px; container-type: inline-size;
+  color: #f6f8fc; font-family: Inter, sans-serif;
+  background: radial-gradient(ellipse at 100% 0%,#9c621b6b,transparent 68%),linear-gradient(135deg,#152438,#111923); }
+.sh-door-v2__head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 22px; }
+.sh-door-v2__head h2 { margin: 0; display: flex; align-items: center; gap: 10px; font-size: 21px; font-weight: 650; }
+.sh-door-v2__head h2 img { height: 24px; width: 24px; }
+.sh-alert-badge { display: inline-flex; align-items: center; gap: 6px; color: #ffd174; border: 1px solid #b9893d; padding: 6px 9px; border-radius: 8px; font-size: 12px; white-space: nowrap; }
+.sh-alert-badge img { width: 17px; height: 17px; }
+.sh-door-v2__body { display: grid; grid-template-columns: 1.25fr 1fr; gap: 20px; margin-bottom: 22px; }
+.sh-door-v2__hero { display: flex; align-items: center; gap: 13px; }
+.sh-door-v2__lock { display: flex; align-items: center; justify-content: center; width: 60px; height: 67px; flex-shrink: 0; border: 1px solid #c28b32; border-radius: 17px; background: linear-gradient(135deg,#8a632a66,#c98b1933); }
+.sh-door-v2__lock img { width: 42px; height: 42px; }
+.sh-door-v2__hero h3 { margin: 0; font-size: 24px; line-height: 1.15; font-weight: 650; letter-spacing: -.02em; }
+.sh-door-v2__device p { margin: 13px 0 13px; font-size: 12px; line-height: 1.4; color: #cbd8e8; }
+.sh-door-v2__pending { display: flex; align-items: center; gap: 8px; color: #cad9e9; font-size: 12px; }
+.sh-door-v2__pending img { width: 19px; height: 19px; }
+.sh-door-v2__rule { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; border-left: 1px solid #8ca1ba66; padding-left: 20px; color: #c9d7e7; font-size: 14px; }
+.sh-door-v2__rule strong { font-size: 27px; line-height: 1.2; color: #f6f8fc; font-weight: 650; }
+.sh-door-v2__rule .sh-alert-note { margin: 8px 0 0; color: #ffd174; font-size: 13px; }
+.sh-door-v2__foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: auto; border-top: 1px solid #8497af66; padding-top: 17px; }
+.sh-door-v2__foot > span { display: flex; align-items: center; gap: 7px; font-size: 11px; color: #c8d8e9; }
+.sh-door-v2__foot img { width: 18px; height: 18px; }
+.sh-door-v2__foot a { display: inline-flex; align-items: center; gap: 8px; padding: 9px 12px; border: 1px solid #9eb4ce; border-radius: 8px; color: #eef4fa; background: #7289a21c; text-decoration: none; font-size: 12px; white-space: nowrap; }
+.sh-door-v2__foot a:focus-visible { outline: 2px solid #ffd174; outline-offset: 3px; }
+.sh-door-control { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 0 0 18px; }
+.sh-door-control button { min-height: 42px; border: 1px solid #ffd174; border-radius: 9px; padding: 10px 16px;
+  background: linear-gradient(120deg,#f5bd51,#cf8a23); color: #152030; font: 650 13px Inter,sans-serif; cursor: pointer; }
+.sh-door-control button:hover:enabled { background: linear-gradient(120deg,#ffdc8c,#e5a441); }
+.sh-door-control button:disabled { background: #29394b; border-color: #7e90a6; color: #c7d3e1; cursor: default; }
+.sh-door-control button:focus-visible { outline: 3px solid #9addff; outline-offset: 3px; }
+.sh-door-control p { flex: 1 1 170px; margin: 0; min-height: 32px; font-size: 12px; line-height: 1.4; color: #d2e0ef; }
+[data-door-connection][data-ready="true"] { color: #a8e5b8; }
+@container (max-width: 480px) {
+  .sh-door-v2__head { margin-bottom: 10px; flex-wrap: wrap; gap: 6px; }
+  .sh-door-v2__head h2 { font-size: 18px; }
+  .sh-door-v2__lock { width: 40px; height: 42px; border-radius: 12px; }
+  .sh-door-v2__lock img { width: 28px; height: 28px; }
+  .sh-door-v2__device p { margin: 5px 0; }
+  .sh-door-control { gap: 6px; margin-bottom: 8px; }
+  .sh-door-control button { padding: 6px 10px; min-height: 36px; }
+  .sh-door-v2__body { grid-template-columns: 1fr; gap: 6px; margin-bottom: 10px; }
+  .sh-door-v2__hero h3 { font-size: 22px; }
+  .sh-door-v2__rule { border-left: 0; border-top: 1px solid #8ca1ba55; padding: 12px 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .sh-door-v2__rule strong { font-size: 22px; }
+  .sh-door-v2__rule .sh-alert-note { margin: 0; }
+  .sh-door-v2__foot { flex-wrap: wrap; padding-top: 6px; gap: 5px; }
+}
+@media (max-width: 1100px) {
+  .sh-room { padding: 12px; }
+  .sh-room__head { display: grid; grid-template-columns: 23px 1fr; column-gap: 6px; row-gap: 2px; margin-bottom: 8px; }
+  .sh-room__name { font-size: 16px; }
+  .sh-room__fresh { margin-left: 0; grid-column: 2; }
+  .sh-room__number { font-size: 23px; }
+  .sh-room__values { gap: 10px; }
+  .sh-room__metric + .sh-room__metric { padding-left: 10px; }
+}

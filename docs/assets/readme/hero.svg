@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="896" height="264" viewBox="0 0 896 264" role="img" aria-labelledby="title desc">
+  <title id="title">ESP32 Smart Home</title>
+  <desc id="desc">BCA152 Final Project. Four independent sensor nodes in the kitchen, bathroom, bedroom and living room. The living room uses an ESP32-S3.</desc>
+  <defs>
+    <linearGradient id="surface" x2="1" y2="1"><stop stop-color="#20252d"/><stop offset="1" stop-color="#101217"/></linearGradient>
+    <pattern id="grid" patternUnits="userSpaceOnUse" width="24" height="24"><path d="M0 24V0h24" fill="none" stroke="#f2f4fa" stroke-opacity=".06"/></pattern>
+    <radialGradient id="wash" cx=".25" cy=".17" r=".73"><stop stop-color="#556374" stop-opacity=".3"/><stop offset="1" stop-color="#556374" stop-opacity="0"/></radialGradient>
+    <clipPath id="frame"><rect x=".5" y=".5" width="895" height="263" rx="20"/></clipPath>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="896" height="264" fill="url(#surface)"/>
+    <rect width="896" height="264" fill="url(#grid)"/>
+    <rect width="896" height="264" fill="url(#wash)"/>
+    <path d="M48 74h37m-37 104h411m-411 40h24" fill="none" stroke="#9daaba" stroke-opacity=".6"/>
+    <g font-family="Inter, Segoe UI, Arial, sans-serif">
+      <text x="48" y="58" fill="#c8cfda" font-size="12" font-weight="650" letter-spacing="2.6">BCA152 / FINAL PROJECT</text>
+      <text x="46" y="132" fill="#f7f8fa" font-size="48" font-weight="720" letter-spacing="-1.9">ESP32 Smart Home</text>
+      <text x="48" y="158" fill="#c4cbd6" font-size="16">Real-time monitoring and control across four rooms</text>
+      <text x="84" y="222" fill="#bec7d4" font-size="12" font-weight="550" letter-spacing=".8">1 SAMPLE / SECOND PER ROOM</text>
+    </g>
+    <rect x="546" y="36" width="328" height="190" rx="15" fill="#151920" stroke="#4b525f"/>
+    <path d="M710 36v190m-164-95h328" stroke="#4b525f"/>
+    <g transform="translate(566 49)" color="#e9af68">
+      <circle cx="5" cy="49" r="3" fill="#e9af68"/><path d="M11 49h23" stroke="#e9af68" opacity=".5"/>
+      <g transform="scale(.85)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 8h25M4 8v10a3 3 0 0 0 3 3h13a3 3 0 0 0 3-3V8M6 4l15-3M1 12h3m19 0h3"/></g>
+      <text x="36" y="14" fill="#f2f3f6" font-size="14" font-weight="650" font-family="Inter, Segoe UI, Arial, sans-serif">Kitchen</text>
+      <text x="36" y="34" fill="#e9af68" font-size="10" font-weight="600" letter-spacing="1" font-family="Consolas, monospace">ESP32</text>
+    </g>
+    <g transform="translate(730 49)" color="#80c5de">
+      <circle cx="5" cy="49" r="3" fill="#80c5de"/><path d="M11 49h23" stroke="#80c5de" opacity=".5"/>
+      <g transform="scale(.85)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2l5 5m-2 8 12-12m-12 12a8 8 0 0 1 12-12m-5 13 1-1m3 4 1-1m4-2 1-1m-2-4 1-1"/></g>
+      <text x="36" y="14" fill="#f2f3f6" font-size="14" font-weight="650" font-family="Inter, Segoe UI, Arial, sans-serif">Bathroom</text>
+      <text x="36" y="34" fill="#80c5de" font-size="10" font-weight="600" letter-spacing="1" font-family="Consolas, monospace">ESP32</text>
+    </g>
+<g transform="translate(566 133)" color="#c0a6e3">
+      <circle cx="5" cy="49" r="3" fill="#c0a6e3"/><path d="M11 49h23" stroke="#c0a6e3" opacity=".5"/>
+      <g transform="scale(.85)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19V8a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v11M3 14h20M13 5v9M3 19h20M3 19v3m20-3v3"/></g>
+      <text x="36" y="14" fill="#f2f3f6" font-size="14" font-weight="650" font-family="Inter, Segoe UI, Arial, sans-serif">Bedroom</text>
+      <text x="36" y="34" fill="#c0a6e3" font-size="10" font-weight="600" letter-spacing="1" font-family="Consolas, monospace">ESP32</text>
+    </g>
+    <g transform="translate(730 133)" color="#a5d3ad">
+      <circle cx="5" cy="49" r="3" fill="#a5d3ad"/><path d="M11 49h23" stroke="#a5d3ad" opacity=".5"/>
+      <g transform="scale(.85)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11V5a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v6M4 20v3m20-3v3M3 11a3 3 0 0 1 6 0v3h10v-3a3 3 0 0 1 6 0v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></g>
+      <text x="36" y="14" fill="#f2f3f6" font-size="14" font-weight="650" font-family="Inter, Segoe UI, Arial, sans-serif">Living room</text>
+      <text x="36" y="34" fill="#a5d3ad" font-size="10" font-weight="600" letter-spacing="1" font-family="Consolas, monospace">ESP32-S3</text>
+    </g>
+  </g>
+  <rect x=".5" y=".5" width="895" height="263" rx="20" fill="none" stroke="#68717c"/>
+</svg>

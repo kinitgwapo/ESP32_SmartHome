@@ -1,0 +1,89 @@
+{
+  "uid": "bca152-high-temperature",
+  "title": "Smart home / temperature above 35 C",
+  "folderUID": "bca152-smart-home",
+  "ruleGroup": "Smart home",
+  "orgID": 1,
+  "condition": "C",
+  "for": "1m",
+  "noDataState": "NoData",
+  "execErrState": "Error",
+  "isPaused": false,
+  "notification_settings": {
+    "receiver": "BCA152 temperature buzzer",
+    "group_by": ["grafana_folder", "alertname", "room"],
+    "group_wait": "5s",
+    "group_interval": "1m",
+    "repeat_interval": "5m"
+  },
+  "annotations": {
+    "summary": "Room temperature is above the demonstration threshold",
+    "description": "The peak temperature in the latest 30 seconds has exceeded 35 C at each evaluation for one minute. Check the room and its DHT11 reading."
+  },
+  "labels": {
+    "project": "bca152",
+    "severity": "warning"
+  },
+  "data": [
+    {
+      "refId": "A",
+      "relativeTimeRange": {
+        "from": 60,
+        "to": 0
+      },
+      "datasourceUid": "ag6n7vyl2sbnka",
+      "model": {
+        "datasource": {
+          "type": "influxdb",
+          "uid": "ag6n7vyl2sbnka"
+        },
+        "refId": "A",
+        "rawQuery": true,
+        "rawSql": "SELECT CASE WHEN room = 'living_room' THEN 'livingroom' ELSE room END AS room, MAX(temperature) AS temperature FROM environment WHERE time >= now() - INTERVAL '30 seconds' AND time <= now() AND temperature IS NOT NULL GROUP BY 1",
+        "format": "table",
+        "editorMode": "code",
+        "dataset": "iox"
+      }
+    },
+    {
+      "refId": "C",
+      "relativeTimeRange": {
+        "from": 0,
+        "to": 0
+      },
+      "datasourceUid": "__expr__",
+      "model": {
+        "refId": "C",
+        "type": "threshold",
+        "expression": "A",
+        "datasource": {
+          "type": "__expr__",
+          "uid": "__expr__"
+        },
+        "conditions": [
+          {
+            "evaluator": {
+              "type": "gt",
+              "params": [
+                35
+              ]
+            },
+            "operator": {
+              "type": "and"
+            },
+            "query": {
+              "params": [
+                "C"
+              ]
+            },
+            "reducer": {
+              "type": "last",
+              "params": []
+            },
+            "type": "query"
+          }
+        ]
+      }
+    }
+  ]
+}
