@@ -41,9 +41,10 @@ The [S3 serial extract](evidence/servo-cycle.log) shows unlock at uptime
 1,383,783 ms and return at 1,388,783 ms. Samples 1384 through 1388 arrived
 between those targets. The operator saw the arm move and return. This was
 the earlier 1000/1500 µs configuration. The [current configuration](SERVO_CALIBRATION.md)
-needs a separate physical check. Before submission, add the four node photos,
-the invalid command and recovery observations, and the video link from the
-[demonstration checklist](LAB_CHECKPOINT.md#record-the-remaining-demonstration).
+needs a separate physical check. The [final demo gallery](evidence/final-demo/README.md)
+contains the circuit photos and the Grafana recording. The invalid-command
+and recovery observations are still on the
+[demonstration checklist](LAB_CHECKPOINT.md#physical-demonstration-checklist).
 
 ## Computer-side verification
 

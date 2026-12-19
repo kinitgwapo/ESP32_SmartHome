@@ -201,6 +201,24 @@ Cppcheck analyzes the four room builds. The displayed run reported zero medium o
 
 ## Functional Verification
 
+### Circuit photos
+
+| Circuit overview | Servo and buzzer wiring |
+| --- | --- |
+| [![Overhead view of the assembled circuits](docs/evidence/final-demo/circuit-overview.jpg)](docs/evidence/final-demo/circuit-overview.jpg) | [![Angled close-up of the actuator breadboard](docs/evidence/final-demo/actuator-breadboard-angle.jpg)](docs/evidence/final-demo/actuator-breadboard-angle.jpg) |
+
+[See all five circuit angles](docs/evidence/final-demo/README.md).
+
+### Demo video
+
+The 46-second recording shows the Grafana room readings, motion history, light states, and door and alert panel.
+
+https://github.com/user-attachments/assets/802b2127-12ea-4735-95a5-a843aaa35f39
+
+[Download the MP4](docs/evidence/final-demo/esp32-smart-home-demo.mp4?raw=true) if the attachment asks for a GitHub sign-in.
+
+### Recorded results
+
 | Check | Recorded result |
 | --- | --- |
 | Four concurrent physical rooms | 1,200 valid rows in five minutes, 300 per room. Largest acquisition interval was 1.001 s |
@@ -252,7 +270,7 @@ The [verification report](docs/TEST_REPORT.md) links the [samples](docs/evidence
 - A long network interruption can fill the 60-sample Influx queue. Grafana updates also depend on the connection and refresh interval.
 - A PWM target shows what the S3 requested. Actual shaft travel needs a physical check. The extended 2500 µs bench setting remains experimental.
 - The alert is a classroom demonstration. An actual sustained high-temperature event through to audible output still needs a recorded test.
-- The available evidence covers the recorded tests. Photos of the physical boards, the final demo video, and deliberate network recovery and invalid-command checks on hardware are listed in the [lab checklist](docs/LAB_CHECKPOINT.md).
+- Deliberate network recovery and invalid-command checks on hardware are still listed in the [lab checklist](docs/LAB_CHECKPOINT.md).
 
 ## Future Improvements
 
